@@ -466,7 +466,10 @@ body.embed .controls{margin:.4rem 0 .6rem;padding-bottom:.8rem}
   }
 
   function pickCompare(name){
-    if(isAntarctica(name))return;if(cmp.length>=2)cmp=[];if(cmp.indexOf(name)===-1)cmp.push(name);
+    var f=feat(name);if(!f)return;
+    // 남극은 한 나라 모드와 같은 이유(극점 포함, 면적 측정 불가)로 비교 대상에서 뺀다. 이미 고른 나라는 그대로 둔다.
+    if(isAntarctica(f)){showPanel(false);setRO('<div class="ro-country">'+nameKo(name)+'<span class="en">'+name+'</span></div><div class="ro-body"><div class="ro-txt">이 지역은 극점을 포함해 이 도법에서 면적을 잴 수 없어 비교할 수 없다. 다른 나라를 클릭하자.</div></div>');return;}
+    if(cmp.length>=2)cmp=[];if(cmp.indexOf(name)===-1)cmp.push(name);
     if(cmp.length===1){showPanel(false);hlCompare(cmp[0],null);setRO('<div class="ro-country"><span class="pchip a">①</span> '+nameKo(cmp[0])+'</div><div class="ro-body"><div class="ro-txt">비교할 <b>두 번째 나라</b>를 클릭하자.</div></div>');}
     else{hlCompare(cmp[0],cmp[1]);showCompare(cmp[0],cmp[1]);}
   }
