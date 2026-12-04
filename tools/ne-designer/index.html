@@ -467,13 +467,15 @@ function render(d,noScroll){
 /* ── markdown 내보내기 ── */
 function md(d,st,hrs){
   var from=1,L=[];
+  /* 표 셀: 줄바꿈은 공백으로, |는 \|로 바꿔 행이 깨지지 않게 */
+  var cell=function(v){return String(v).replace(/\s*[\r\n]+\s*/g,' ').replace(/\|/g,'\\|')};
   L.push('# 《'+d.book+'》 노벨 엔지니어링 프로젝트');
   L.push(d.gradeLabel+' · 총 '+d.hours+'차시 · 구현: '+(d.build.join(', ')||'—'));
   L.push('','## 7단계 수업 루틴','',
     '| 단계 | 구분 | 차시 | 핵심 활동 | 교사 확인 질문 |','|---|---|---|---|---|');
   st.forEach(function(s,i){
     var range=hrs[i]===1?String(from):from+'–'+(from+hrs[i]-1);from+=hrs[i];
-    L.push('| '+(i+1)+'. '+s.name+' | '+(s.b==='ne'?'NE 클래식':'AI 새 활동')+' | '+range+'차시 | '+s.act+' | '+s.chk+' |');
+    L.push('| '+(i+1)+'. '+s.name+' | '+(s.b==='ne'?'NE 클래식':'AI 새 활동')+' | '+range+'차시 | '+cell(s.act)+' | '+cell(s.chk)+' |');
   });
   d.chars.forEach(function(c){
     L.push('','## Gems 프롬프트 — '+c.name,'','```',gemPrompt(d,c),'```');
