@@ -495,8 +495,9 @@ function copy(text,msg){
 function fallbackCopy(text,msg){
   var ta=document.createElement('textarea');ta.value=text;
   ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);
-  ta.select();try{document.execCommand('copy');toast(msg)}catch(e){toast('복사에 실패했다')}
+  ta.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}
   document.body.removeChild(ta);
+  toast(ok?msg:'복사에 실패했다. 내용을 직접 선택해 복사해 달라');
 }
 
 /* ── 예시 ── */
