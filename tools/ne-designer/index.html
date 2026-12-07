@@ -48,8 +48,8 @@ h1 em{font-style:normal;color:var(--persimmon)}
 
 /* ── 본문 그리드 ───────────────────── */
 main{max-width:1180px;margin:0 auto;padding:1.8rem 1.4rem 4rem;
-  display:grid;grid-template-columns:minmax(300px,378px) 1fr;gap:clamp(1.4rem,3vw,2.8rem);align-items:start}
-@media(max-width:900px){main{grid-template-columns:1fr}}
+  display:grid;grid-template-columns:minmax(300px,378px) minmax(0,1fr);gap:clamp(1.4rem,3vw,2.8rem);align-items:start}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
 
 /* ── 폼 ───────────────────────────── */
 form{position:sticky;top:1rem}
@@ -146,6 +146,8 @@ h3.sec{
 h3.sec::after{content:"";flex:1;border-top:1px solid var(--paper-line)}
 
 table{width:100%;border-collapse:collapse;font-size:.85rem}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.table-wrap table{min-width:600px}
 th{font-size:.72rem;letter-spacing:.08em;color:var(--ink-faint);font-weight:500;
   text-align:left;padding:.4rem .55rem;border-bottom:1px solid var(--ink)}
 td{padding:.65rem .55rem;border-bottom:1px solid var(--paper-line);vertical-align:top}
@@ -190,6 +192,8 @@ footer a{color:var(--ink-soft)}
   main{display:block;padding:0;max-width:none}
   .doc{border:none;box-shadow:none;padding:0}
   .prompt-card pre{max-height:none;overflow:visible}
+  .table-wrap{overflow:visible}
+  .table-wrap table{min-width:0}
 }
 </style>
 </head>
@@ -436,7 +440,7 @@ function render(d,noScroll){
     '<button type="button" onclick="window.print()">인쇄 · PDF 저장</button>'+
   '</div>'+
   '<h3 class="sec">7단계 수업 루틴</h3>'+
-  '<div style="overflow-x:auto"><table><thead><tr>'+
+  '<div class="table-wrap"><table><thead><tr>'+
   '<th>단계</th><th>구분</th><th>차시</th><th>핵심 활동</th><th>교사 확인 질문</th>'+
   '</tr></thead><tbody>'+rows+'</tbody></table></div>'+
   '<h3 class="sec">Gems 캐릭터 프롬프트</h3>'+prompts+
@@ -463,13 +467,15 @@ function render(d,noScroll){
 /* ── markdown 내보내기 ── */
 function md(d,st,hrs){
   var from=1,L=[];
+  /* 표 셀: 줄바꿈은 공백으로, |는 \|로 바꿔 행이 깨지지 않게 */
+  var cell=function(v){return String(v).replace(/\s*[\r\n]+\s*/g,' ').replace(/\|/g,'\\|')};
   L.push('# 《'+d.book+'》 노벨 엔지니어링 프로젝트');
   L.push(d.gradeLabel+' · 총 '+d.hours+'차시 · 구현: '+(d.build.join(', ')||'—'));
   L.push('','## 7단계 수업 루틴','',
     '| 단계 | 구분 | 차시 | 핵심 활동 | 교사 확인 질문 |','|---|---|---|---|---|');
   st.forEach(function(s,i){
     var range=hrs[i]===1?String(from):from+'–'+(from+hrs[i]-1);from+=hrs[i];
-    L.push('| '+(i+1)+'. '+s.name+' | '+(s.b==='ne'?'NE 클래식':'AI 새 활동')+' | '+range+'차시 | '+s.act+' | '+s.chk+' |');
+    L.push('| '+(i+1)+'. '+s.name+' | '+(s.b==='ne'?'NE 클래식':'AI 새 활동')+' | '+range+'차시 | '+cell(s.act)+' | '+cell(s.chk)+' |');
   });
   d.chars.forEach(function(c){
     L.push('','## Gems 프롬프트 — '+c.name,'','```',gemPrompt(d,c),'```');
@@ -489,8 +495,9 @@ function copy(text,msg){
 function fallbackCopy(text,msg){
   var ta=document.createElement('textarea');ta.value=text;
   ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);
-  ta.select();try{document.execCommand('copy');toast(msg)}catch(e){toast('복사에 실패했다')}
+  ta.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){}
   document.body.removeChild(ta);
+  toast(ok?msg:'복사에 실패했다. 내용을 직접 선택해 복사해 달라');
 }
 
 /* ── 예시 ── */

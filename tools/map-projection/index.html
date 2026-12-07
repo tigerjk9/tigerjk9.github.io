@@ -338,6 +338,9 @@ body.embed .controls{margin:.4rem 0 .6rem;padding-bottom:.8rem}
 
   var KO={"Greenland":"그린란드","Canada":"캐나다","Russia":"러시아","United States of America":"미국","China":"중국","India":"인도","Brazil":"브라질","Australia":"오스트레일리아","Argentina":"아르헨티나","Kazakhstan":"카자흐스탄","Algeria":"알제리","Dem. Rep. Congo":"콩고민주공화국","Saudi Arabia":"사우디아라비아","Mexico":"멕시코","Indonesia":"인도네시아","Sudan":"수단","Libya":"리비아","Iran":"이란","Mongolia":"몽골","Peru":"페루","Chad":"차드","Niger":"니제르","Angola":"앙골라","Mali":"말리","South Africa":"남아프리카 공화국","Colombia":"콜롬비아","Ethiopia":"에티오피아","Bolivia":"볼리비아","Mauritania":"모리타니","Egypt":"이집트","Nigeria":"나이지리아","Norway":"노르웨이","Sweden":"스웨덴","Finland":"핀란드","Germany":"독일","France":"프랑스","Spain":"스페인","Ukraine":"우크라이나","Turkey":"튀르키예","Japan":"일본","South Korea":"대한민국","North Korea":"북한","Thailand":"태국","Vietnam":"베트남","Iceland":"아이슬란드","United Kingdom":"영국","Italy":"이탈리아","Poland":"폴란드","Pakistan":"파키스탄","Afghanistan":"아프가니스탄","Myanmar":"미얀마","Somalia":"소말리아","Kenya":"케냐","Tanzania":"탄자니아","Namibia":"나미비아","Botswana":"보츠와나","Chile":"칠레","Venezuela":"베네수엘라","Antarctica":"남극","New Zealand":"뉴질랜드"};
   function nameKo(n){return KO[n]||n;}
+  /* 받침 유무로 조사 고르기: josa("중국","이","가") → "이". 한글이 아니면 숫자 읽기·영문 끝 글자로 어림한다 */
+  function josa(w,yes,no){w=String(w||"").replace(/[^0-9A-Za-z가-힣]+$/,"");if(!w)return no;var c=w.charCodeAt(w.length-1),ch=w.slice(-1).toLowerCase();
+    if(c>=0xAC00&&c<=0xD7A3)return (c-0xAC00)%28>0?yes:no;if(/[0-9]/.test(ch))return "013678".indexOf(ch)>=0?yes:no;return /[bcklmnpt]/.test(ch)?yes:no;}
 
   var LV={
     general:{
@@ -463,14 +466,17 @@ body.embed .controls{margin:.4rem 0 .6rem;padding-bottom:.8rem}
   }
 
   function pickCompare(name){
-    if(isAntarctica(name))return;if(cmp.length>=2)cmp=[];if(cmp.indexOf(name)===-1)cmp.push(name);
+    var f=feat(name);if(!f)return;
+    // 남극은 한 나라 모드와 같은 이유(극점 포함, 면적 측정 불가)로 비교 대상에서 뺀다. 이미 고른 나라는 그대로 둔다.
+    if(isAntarctica(f)){showPanel(false);setRO('<div class="ro-country">'+nameKo(name)+'<span class="en">'+name+'</span></div><div class="ro-body"><div class="ro-txt">이 지역은 극점을 포함해 이 도법에서 면적을 잴 수 없어 비교할 수 없다. 다른 나라를 클릭하자.</div></div>');return;}
+    if(cmp.length>=2)cmp=[];if(cmp.indexOf(name)===-1)cmp.push(name);
     if(cmp.length===1){showPanel(false);hlCompare(cmp[0],null);setRO('<div class="ro-country"><span class="pchip a">①</span> '+nameKo(cmp[0])+'</div><div class="ro-body"><div class="ro-txt">비교할 <b>두 번째 나라</b>를 클릭하자.</div></div>');}
     else{hlCompare(cmp[0],cmp[1]);showCompare(cmp[0],cmp[1]);}
   }
   function showCompare(a,b){
     var def=PROJ.find(function(p){return p.id===leftId;}),mr=mapRel(a,b),tr=trueRel(a,b);
     if(mr==null||tr==null){setRO('<div class="ro-body"><div class="ro-txt">이 조합은 비교할 수 없다(극지 포함).</div></div>');return;}
-    function phrase(r,na,nb,seem){var big=seem?"커 보인다":"크다",sim=seem?"비슷해 보인다":"비슷하다";if(r>=1.1)return '<b>'+na+'</b>가 <b>'+nb+'</b>보다 약 '+round1(r)+'배 '+big;if(r<=0.91)return '<b>'+nb+'</b>가 <b>'+na+'</b>보다 약 '+round1(1/r)+'배 '+big;return '<b>'+na+'</b>와 <b>'+nb+'</b>가 '+sim;}
+    function phrase(r,na,nb,seem){var big=seem?"커 보인다":"크다",sim=seem?"비슷해 보인다":"비슷하다";if(r>=1.1)return '<b>'+na+'</b>'+josa(na,'이','가')+' <b>'+nb+'</b>보다 약 '+round1(r)+'배 '+big;if(r<=0.91)return '<b>'+nb+'</b>'+josa(nb,'이','가')+' <b>'+na+'</b>보다 약 '+round1(1/r)+'배 '+big;return '<b>'+na+'</b>'+josa(na,'과','와')+' <b>'+nb+'</b>'+josa(nb,'이','가')+' '+sim;}
     var ka=nameKo(a),kb=nameKo(b),mislead=(mr>=1.1&&tr<=0.91)||(mr<=0.91&&tr>=1.1)||(Math.abs(Math.log(mr)-Math.log(tr))>0.5);
     var concl=mislead?'지도에서 보이는 크기 관계가 <b>실제와 뒤집히거나 크게 다르다</b>. 눈에 보이는 것을 그대로 믿으면 안 되는 이유다.':'이 도법에서는 두 나라의 크기 관계가 실제와 <b>대체로 일치</b>한다.';
     setRO('<div class="ro-country"><span class="pchip a">A</span> '+ka+' <span style="color:var(--ink-3)">vs</span> <span class="pchip b">B</span> '+kb+'</div><div class="ro-body"><div class="ro-txt"><b>'+def.label+' 지도에서는</b> — '+phrase(mr,ka,kb,true)+'.</div><div class="ro-txt"><b>실제로는</b> — '+phrase(tr,ka,kb,false)+'.</div><div class="ro-txt" style="margin-top:.45rem;border-top:1px dashed var(--edge);padding-top:.45rem">'+concl+'</div></div>');overlayCountries(a,b);
@@ -521,7 +527,7 @@ body.embed .controls{margin:.4rem 0 .6rem;padding-bottom:.8rem}
     drawLayer(big,K,.5,.5,aBig?OC.warp:OC.cmpb,aBig?OC.warpD:OC.cmpbD,.42,nameKo(aBig?a:b),true);
     drawLayer(small,K,.5,.5,aBig?OC.cmpb:OC.warp,aBig?OC.cmpbD:OC.warpD,.95,nameKo(aBig?b:a),false);
     var r=Math.round(areaOf(big)/areaOf(small)*10)/10;
-    document.getElementById("overlayCap").innerHTML="같은 배율로 가운데 포갠 실제 크기다. <b>"+nameKo(aBig?a:b)+"</b>가 <b>"+nameKo(aBig?b:a)+"</b>보다 약 <b>"+r+"배</b> 크다 — 세계지도의 왜곡 없이 진짜 크기를 견줄 수 있다.";
+    document.getElementById("overlayCap").innerHTML="같은 배율로 가운데 포갠 실제 크기다. <b>"+nameKo(aBig?a:b)+"</b>"+josa(nameKo(aBig?a:b),"이","가")+" <b>"+nameKo(aBig?b:a)+"</b>보다 약 <b>"+r+"배</b> 크다 — 세계지도의 왜곡 없이 진짜 크기를 견줄 수 있다.";
     showPanel(true);
   }
   function africaSpot(){

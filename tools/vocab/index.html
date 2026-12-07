@@ -147,7 +147,7 @@
   .gloss.orig{background:#F1EDE0}
   .gloss.easy{background:var(--c)}
   .gloss .body{font-size:15px;font-weight:500}
-  .gloss.orig .body{font-size:14px}
+  .gloss.orig .body{font-size:14px;white-space:pre-line} /* 사전 뜻풀이의 「1」「2」 줄바꿈 유지 */
 
   .ex{margin-top:14px;display:grid;gap:9px}
   .ex div{font-size:14.5px;font-weight:500;border-left:6px solid var(--line);
@@ -487,14 +487,19 @@
     var r = view[Number(b.dataset.i)];
     if (!r) return;
     var text = plain(r);
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function () { toast('복사했습니다 — ' + r.word); });
-    } else {
-      var ta = document.createElement('textarea');
-      ta.value = text; document.body.appendChild(ta); ta.select();
-      try { document.execCommand('copy'); toast('복사했습니다 — ' + r.word); } catch (x) {}
+    var done = function () { toast('복사했습니다 — ' + r.word); };
+    var fail = function () { toast('복사하지 못했습니다 — 글자를 직접 선택해 복사해 주세요'); };
+    var legacy = function () {
+      var ta = document.createElement('textarea'), ok = false;
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { ok = document.execCommand('copy'); } catch (x) {}
       document.body.removeChild(ta);
-    }
+      (ok ? done : fail)();
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, legacy);
+    } else legacy();
   });
 
   Array.prototype.forEach.call(document.querySelectorAll('.chip[data-grade]'), function (b) {
