@@ -118,7 +118,7 @@ JS 수정 방법:
 
 ## 자동화 포스트 후처리 QA 체크리스트
 
-`/paper`·`/video`·`/paraph`·`/yeonsu`와 `/edit-*`·`/plain-*` 파생은 Gemini 초안을 스크립트가 그대로 commit·push한다. 생성된 `_posts/*.md`는 항상 아래를 점검·교정한 뒤 별도 커밋한다. 단계별 설명·검출 방법·운영 노트(추출 실패 시 환각 포스트 처리, `--notes` 전달)는 `docs/claude/automation-common.md`, `/paper` 고유 점검(그림 참조 환각, 표·어미)은 `docs/claude/paper.md`에 있다.
+`/paper`·`/video`·`/paraph`·`/yeonsu`와 `/edit-*`·`/plain-*` 파생은 Gemini 초안을 스크립트가 그대로 commit·push한다. 생성된 `_posts/*.md`는 항상 아래를 점검·교정한 뒤 별도 커밋한다. 단계별 설명·검출 방법·운영 노트(추출 실패 시 환각 포스트 처리, `--notes` 전달)는 `docs/claude/automation-common.md`, `/paper` 고유 점검(그림 참조 환각, 표·어미)은 `docs/claude/paper.md`에 있다. 1~7번은 모든 자동화에 공통이고 8번은 논문 글에만 붙는다(전역 커맨드·스킬이 말하는 "7단계"가 이것이다). 전역 스킬 `blog-post-qa`에도 같은 체크리스트가 있고, 둘이 어긋나면 이 저장소 쪽이 최신이다.
 
 1. front matter 닫는 `---` 다음 줄에 남은 코드펜스(` ``` `)를 지운다. 두면 본문 전체가 코드블록이 된다.
 2. 출처를 원문으로 교정한다. 임시 파일 경로·애그리게이터(`news.hada.io`) URL은 원문으로 바꾸고, 확인 안 된 저자명은 쓰지 않는다. arXiv ID·DOI는 웹 검색으로 대조해 맞으면 고치고 확인이 안 되면 뺀다.
