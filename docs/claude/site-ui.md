@@ -1,0 +1,78 @@
+# 테마·커스텀 UI·소개 페이지·정적 도구 페이지
+
+> CLAUDE.md에서 옮긴 상세 기록(2026-12-08 분리). 실측으로 얻은 함정·교훈 보존용이다. 이 영역을 고치거나 자동화를 돌리기 전에 읽는다.
+
+**기본 화면 배율 (2026-08-04)**: 크롬 80% 줌으로 보던 밀도를 100%의 기본값으로 삼았다. `main.scss` 최상단(테마 import 앞)에서 `$doc-font-size*` 4개를 덮어씀 — 16 / 18 / 20 / 22px → **16 / 16 / 16 / 17.6px**. 모바일(<768px)은 가독성 하한 때문에 16px 유지, 데스크톱 구간만 축소. 이 변수는 `_reset.scss`의 `html { font-size }`와 `em()` 함수 기본 컨텍스트에만 쓰이는데 `em()`은 실사용처가 없고, 브레이크포인트는 breakpoint gem이 자체 16px 기준으로 em 변환(`@include breakpoint-set("to ems", true)`)하므로 **폰트 스케일을 바꿔도 브레이크포인트는 이동하지 않는다**. 사이드바 폭(`$right-sidebar-width` 300px)은 의도적으로 유지 — 줄이면 미니 그래프·서재 위젯(5열 표지 그리드)이 좁아진다. 커스텀 UI의 하드코딩 px(버튼·토스트·토글 14~18px)도 그대로라 본문만 작아지고 컨트롤 크기는 보존된다. 재조정은 `-x-large`(≥1280px)·`-large` 두 값만 만지면 된다. 검증: 라이브 HTML에 `<base>` + 오버라이드 `<style>`을 주입한 정적 하네스를 Edge 헤드리스로 캡처해 **진짜 80% 줌**(`--window-size=1920,1125 --force-device-scale-factor=0.8`)과 픽셀 비교.
+
+### Custom UI Features
+
+| 기능 | 주요 파일 |
+|------|----------|
+| 다크/라이트 모드 토글 | `assets/js/theme-toggle.js`, `_includes/masthead.html` |
+| 모바일 사이드바 테마 토글 | `assets/js/sidebar-toggle.js` (`injectMobileSidebarHeader`) |
+| 본문 복사 버튼 (상단) | `assets/js/post-copy.js`, `_layouts/single.html` |
+| 소셜 공유 패널 (카카오톡·X·링크드인·페이스북·스레드·링크복사) | `_includes/post-share.html`, `assets/js/post-share.js`, `assets/css/main.scss`, `_config.yml`(kakao_js_key) |
+| 포스트 미니 그래프 뷰 (TOC 위 sticky, Quartz 스타일) | `assets/js/post-graph.js`, `_layouts/single.html`, `assets/css/main.scss` |
+| 최근 방문 포스트 사이드바 (localStorage, 8개) | `_includes/sidebar/recent-posts.html`, `assets/css/main.scss` |
+| 사이드바 섹션 접기/펼치기 | `assets/js/sidebar-toggle.js` (`initSectionCollapse`), `_includes/sidebar.html` |
+| 웰빙 코너 | `assets/js/wellbeing.js`, `wellbeing.md`, `_includes/footer.html`, `assets/css/main.scss` |
+| 리서치 허브 (논문 탐색+AI 검색) | `research.md`, `scripts/build_research_db.py`, `scripts/build_embeddings.py`, `assets/research-*.json` |
+| 프롬프트 라이브러리 (교육자용 큐레이션) | `prompt-library.md`(`/prompts/`), `scripts/build_prompt_library.py`, `assets/prompt-library.json` |
+| 자료실 (강의+도서+교실자료 허브) | `_pages/lectures.md`, `_data/lectures.yml`, `_data/books.yml`, `_data/resources.yml`, `scripts/gen_book_covers.py`, `_sass/_lectures.scss` |
+| AI에게 묻기 (RAG 챗봇, 주인장 키 + 방문자 BYOK) | `ask.md`, `research-ask/` (Vercel `dotconnector-ask`) |
+| 주간 다이제스트 자동화 | `scripts/weekly_digest.py`, `.github/workflows/weekly-digest.yml`, `/digest` |
+| NE 수업 디자이너 (노벨 엔지니어링 수업 설계기) | `tools/ne-designer/index.html` (front matter 없는 정적 단독 HTML) |
+| 학습자 친화적 어휘 사전 (497개, 등급 대조) | `tools/vocab/index.html`, `assets/vocab-db.json` |
+| 지도 도법 교육 웹앱 (메르카토르↔Equal Earth·실제 크기 겹쳐보기) | `tools/map-projection/index.html`(+`vendor/` self-host), `scripts/map-projection-prd.md` |
+| 학습과학 아틀라스 (학습과학 연구 162편 3D 계보 지도, 상단 탭) | `tools/learning-science-atlas/index.html`(Three.js r147, 데이터·vendor 파일을 한 폴더에 평면 배치), 상단 탭 래퍼 `learning-science-atlas.md`(layout wide, `?inblog=1` iframe), 내려받기 `assets/learning-science-atlas/`(요약집 PDF·bib·csv), 시리즈 글 `_posts/2026-11-19-learning-science-atlas*.md` 11편 |
+| 포스트 번호 표시 (홈·단일·검색 공통 넘버링) | `_layouts/single.html`, `_includes/archive-single.html`, `assets/js/lunr/lunr-store.js`·`lunr-en.js`, `assets/css/main.scss` |
+| 검색 키보드 단축키 (`/`·`Ctrl/Cmd+K`) | `assets/js/search-shortcut.js`, `_includes/search/search_form.html`, `_includes/scripts.html` |
+| 소개 페이지 캐리커처 히어로 (버블헤드 3레이어 + 말풍선 + 섹션 노드) · 1분 소개 영상 | `_pages/about.md`, `_layouts/about.html`, `assets/about-buddy-*.webp`, `assets/about-showreel-60s.mp4` |
+| 이미 읽은 글 표시 (localStorage `readPosts`) | `assets/js/read-tracker.js`, `_includes/scripts.html`, `assets/css/main.scss` |
+
+**독자 편의 UI (2026-07-25)** — 기조(다크 에디토리얼·블루 액센트·미니멀) 유지하며 추가:
+- **포스트 넘버링**: 홈 리스트(`archive-single.html` seq)·단일 글(`single.html` 헤더, `page.collection == 'posts'` 게이트 후 `site.posts`에서 위치 탐색)·검색 결과 모두 **`전체수 − index0`** 동일 공식(최신글=총편수, 3자리 zero-pad). 검색은 `lunr-store.js`가 **`site.posts` 순회**로 seq·date를 스토어에 담아야 정확(컬렉션 docs 순서 아님) → `lunr-en.js`가 홈과 동일 카드(`.recent-posts` 상속, `.search-results` 래퍼)로 렌더
+- **리스트 발췌 제거 (2026-08-03)**: 리스트 카드에서 발췌(`post.excerpt`)를 뺐다 — 이미지로 시작하는 글은 캡션/빈칸, 텍스트 글은 도입문이 나와 카드마다 제각각이라 어수선했다. 이제 제목 중심으로 통일(홈 카드는 번호·카테고리·날짜·제목·해시태그). 적용 범위: ① 홈 = `archive-single.html` **seq 분기**에서 excerpt `<p>` 제거 ② 카테고리/태그 = else 분기 excerpt를 `{% unless include.hide_excerpt %}`로 감싸고 `posts-category.html`·`posts-tag.html`·`posts-taxonomy.html` 세 곳에서 `hide_excerpt=true` 전달. **관련 글(`page__related`, grid)·컬렉션(`documents-collection`)·`posts.html` 아카이브는 플래그 미전달이라 발췌 유지**. 향후 자동화·테마 업스트림 병합이 되살리지 않도록 주의
+- **페이지네이션**: `paginator-v1.html` 노출 창 ±2→±3, 임계값 5로 인접 페이지 사이 가짜 `…` 제거. `.pagination--numbered` 클래스로 숫자형만 스코프(단일 글 `.pagination--pager`와 분리), 중앙정렬 개별 라운드 칩
+- **검색 단축키**: `/`·`Ctrl/Cmd+K`로 오버레이 열기(`.search__toggle` click 재사용). 자동 포커스·Esc 닫기는 테마 `main.min.js`가 이미 처리, 입력 중이면 무시. 오버레이에 `.search-hint` kbd 힌트
+- **읽은 글 표시**: 방문 글을 `readPosts` localStorage에 기록(기존 `recentPosts`는 8개 한정이라 **별도 키**). 리스트·검색에서 `.is-read` + 넘버 옅게 채움 + `.entry-read` "읽음" 배지. 검색 결과는 `MutationObserver`로 비동기 렌더 대응
+- **본문 이미지 지연 로딩**: `single.html`에서 `{{ content | replace: '<img ', '<img loading="lazy" decoding="async" ' }}` **빌드타임 주입**. end-of-body JS로는 이미 로드가 시작돼 늦으므로 Liquid 필터로 처리(508편 수정·재빌드 불필요)
+- **프로필**(`_includes/author-profile.html`): 이메일은 mailto 링크 대신 주소(`faithfuljk@naver.com`) 표시 + 클릭 복사(onclick, no-JS mailto 폴백). 소셜 링크(Website·Facebook·GitHub·Instagram = `author.links`)에 `target="_blank"` → 새 탭
+- **모바일 사이드바 토글**: `@media max-width:1023px` 안에 좌하단 FAB(2026-07-24) 뒤로 남아 있던 `.sidebar-toggle { top:70px }` 스테일 오버라이드 제거 → FAB가 상단으로 튀어 포스트 번호와 겹치던 문제 해소
+
+**소개 페이지 (2026-08-22 재설계)**: `/about/`은 layout `about`(`_layouts/about.html` — layout `default` 기반, `#about-app` 스코프 CSS/JS 전체 보유) + `_pages/about.md`(콘텐츠). 히어로는 하프톤 도트 초상(기존 `assets/dot-connector-portrait.png`를 클라이언트 캔버스로 렌더, 원형 액자 없음) + 성과 위성 노드 그래프(노드 = 섹션 앵커 내비, innerWidth ≥1260 JS 그래프 모드 — 헤드 블록 실측 충돌 회피 포함·미만은 스택 폴백). 숫자 밴드는 Liquid 동적(`site.posts | size`·`site.data.published_books | size`·연차 `minus: 2006`). **본문 마크다운은 전부 사전 렌더링 HTML로 커밋됨** — kramdown 중첩 `markdown="1"` 의존 제거 목적이므로 활동 기록 추가는 해당 시대 `details` 안 `<li>`로 하고 summary 건수·`ab-sub` 총계(현재 224건)를 함께 갱신한다. Pretendard는 jsDelivr dynamic-subset CSS를 About 한정 로드. **연결선(그래프 모드)**: 하프톤 렌더 시 방향별 실루엣 반경을 실측(`SILH`)해 선이 흉상 가장자리에서 출발 — 사진 교체 시 자동 추종. **출발점 흔들림 수정 (2026-08-25)**: 초기 구현은 ① 실루엣을 *그려진 도트*에서 재고 ② 5° 버킷을 *최근접*으로 조회했다. 도트는 디더링·페이드·테마(`v=light?1-L:L`)로 빠지고, 목 옆 오목한 구간 때문에 반경 프로파일에 절벽(20°→25°에서 46→117px)이 생겨 **각도가 3°만 달라져도 출발점이 70.6px 튀고 8개 중 4개가 얼굴 안쪽(28~80px)에서 출발**했다(실측). 노드는 상시 미세 진동+마우스 패럴랙스로 각도가 계속 바뀌므로 로드·조작마다 다른 지점으로 보였다. → ① 실루엣을 **원본 사진의 피사체 마스크**(배경색 거리 판정)에서 2° 180버킷으로 재고 ② 빈 방향 최근접 채움 → ±28° 러닝맥스로 오목부 메움 → ±20° 이동평균 2패스 (`buildSilhouette`) ③ 조회는 이웃 버킷 **선형 보간** + 링 반경 대비 밴드 `[0.86R, 1.05R]` 클램프(`silRadius`). 결과 3° 민감도 70.6→**7.0px**, 반경 103~126px로 항상 링 가장자리, 다크/라이트 동일. 추가로 히어로·헤드 블록에 `ResizeObserver`를 걸어 스크롤바 등장·지연 폰트로 폭이 바뀌면 재배치한다. 검증은 라이브 HTML의 히어로 스크립트만 패치본으로 갈아끼운 로컬 하네스 + Edge 헤드리스(초상 이미지는 canvas taint 회피용 동일 출처 로컬 사본, `python -m http.server`) — DOM 프로브로 출발점 좌표를 3회 덤프해 0.1px 동일 확인. 색은 오로라 그라디언트(앰버→로즈→바이올렛→시안블루, 다크/라이트 팔레트 분리) + 드로우-인(진입 시 순차) + 흐르는 빛 입자(선당 1, 호버 시 그 선 증폭) + 곡률 미세 진동, 숫자 밴드는 스크롤 진입 카운트업. 모바일 스택은 CSS 세로 줄기+가지(같은 오로라 팔레트, `.ab-nodes::before/::after`). 헤드라인 "점과 점을 잇는 사람"(점 아닌 연결이 핵심 — 사용자 확정), 웹 도구 노드는 "40+"(바이브코딩 컬렉션 37+블로그 6−중복 1=실측 42, 증가 감안 표기). **`overflow-x:hidden` 함정**: 한 축 hidden이면 다른 축이 auto로 계산돼 요소가 스크롤 컨테이너가 되어 내부 스크롤바가 생김(이중 스크롤바 실측) → `overflow-x:clip` 사용. 설계 상세는 `docs/superpowers/specs/2026-08-22-about-redesign-design.md`. **바디 폴리시 (2026-08-25)**: 히어로는 유지하고 본문만 다듬음 — 시대별 "전체 기록 N건 보기"를 폼컨트롤형 회색 바에서 `fit-content` 알약 버튼+펼침 패널로, 현직 박스(`.ab-now`)의 좌측 색상 보더 클리셰를 오로라 상단 스레드+2단 컬럼(`columns:2` ≥760px)으로, 타임라인 스파인(`.ab-tl::before`)을 히어로 연결선과 같은 오로라 그라디언트로(다크/라이트 분리), 라이트 모드 히어로에 옅은 오로라 radial 틴트 3겹. 리서치 허브와 같은 오로라 아이덴티티로 수렴시키는 작업.
+
+**히어로 캐리커처 교체 + 소개 영상 (2026-11-24)**: 위의 하프톤 초상·연결선·혜성 입자·궤도 링·모바일 줄기선 코드는 **전부 걷어냈다**(사용자: "연결선이 프로필로 지저분하게 연결되는 거 말고 깔끔하게, 익살스럽게"). 지금 히어로는 손 흔드는 캐리커처 한 명이다. `assets/about-buddy-{body,hand,head}.webp`는 **같은 캔버스 크기(371×894)의 투명 레이어 3장**이라 CSS로 겹치기만 하면 되고, 회전축은 `transform-origin`(머리 = 목 밑동 57.41% 42.95%, 손 = 손목 14.29% 48.55%)으로 준다. JS가 머리를 감쇠 스프링(회전 ±15°·위로 솟는 목 스프링)으로 흔들고, 누르면 깡충 뛰며 출렁인다. 노드에 올리면 그쪽으로 갸웃하고 말풍선이 노드의 `data-say` 대사를 친다(평소 대사는 버튼의 `data-lines`, 누를 때는 `data-poke`, `|` 구분). 캔버스는 별 배경만 그린다. 레이어 분리의 함정: ① 머리를 턱선에서 자르면 몸통에 남은 턱 가장자리 피부가 기울 때 선반처럼 남는다 → 컷 라인 아래 턱 피부를 색(피부 판정)으로 머리 레이어에 옮김 ② 그 자리가 비면 턱이 들릴 때 배경이 비친다 → 정지 상태에 **가려지는 픽셀에만** 실제 목 텍스처를 칠한 목 기둥을 둠(보이는 픽셀을 칠하면 정지 화면이 달라짐) ③ 손목·목 페더 행은 몸통에서 지우지 않아야 정지 합성이 원본과 픽셀 단위로 같다(검증: 원본 컷아웃과 3레이어 합성의 최대 차이 0). 배경 제거는 `rembg`(isnet-general-use, `py -3.12`). 새 `#reel` 섹션은 세로 1분 쇼릴을 720p로 다시 인코딩(24MB→12.5MB, `-movflags +faststart`)해 `assets/about-showreel-60s.mp4`로 저장소에 둔다 — 릴리스 자산은 `application/octet-stream`이라 Safari `<video>` 재생을 장담할 수 없어 같은 출처를 택했다. `preload="none"`+포스터라 방문만으로는 영상을 받지 않는다. 영상은 `object-fit:contain`이어야 한다 — `cover`로 두면 전체화면(가로 화면)에서 세로 영상이 잘린 채 확대된다(사용자 지적, `:fullscreen`·`:-webkit-full-screen` 규칙도 함께 둠).
+
+**`tools/` 정적 단독 페이지**: front matter 없는 `tools/<슬러그>/index.html`은 Jekyll이 정적 파일로 그대로 복사한다(exclude 목록에 없음). 테마 CSS·`sidebar-toggle.js`가 로드되지 않아 라이트모드 앵커 색·플로팅 ☰ 버튼 함정이 원천 차단된다 — layout default 커스텀 페이지에 필요한 `#앱ID` 스코핑도 불필요. 첫 사례가 NE 수업 디자이너(`/tools/ne-designer/`), 두 번째가 어휘 사전(`/tools/vocab/`), 세 번째가 지도 도법 웹앱(`/tools/map-projection/` — D3+vendor/ self-host, `?embed=1`로 Equal Earth 글에 iframe 삽입·postMessage 자동 높이, 실제 크기 겹쳐보기 오버레이). 검증은 스크래치패드 복사 후 Edge 헤드리스 `#demo` 해시 렌더 캡처(메모리 `project_tools_static_pages`·`project_map_projection_tool`). **모바일 검증은 window-size 최소폭 아티팩트 때문에 390px iframe 하네스로 캡처**(SVG 오버레이 라벨은 viewBox 단위라 좁은 화면에서 작아짐 → `@media(max-width:480px) .ovlab` 폰트 상향). 한글 줄바꿈 고아 방지는 `word-break:keep-all`. 데이터 fetch가 절대경로(`/assets/...`)면 로컬 file:// 에서 안 잡히므로 `window.fetch`를 목데이터로 덮어쓴 사본을 만들어 캡처한다.
+
+> **`[hidden]` 무력화 함정 (2026-08-04 실측)**: 저자 CSS에서 `display`를 지정한 요소는 UA 스타일시트의 `[hidden]{display:none}`을 **이겨서** JS의 `el.hidden = true`가 통하지 않는다. 어휘 사전 `.more{display:block}`이 그래서 결과가 0건일 때도 "더 보기" 단추를 계속 보여줬다(누르면 라벨이 `더 보기 (0개 남음)`으로 바뀜). `display`를 주는 셀렉터마다 `&[hidden]{display:none}`을 짝으로 붙인다. `display` 미지정 요소(`.clr`·`.kbd`)는 무영향.
+
+**다크/라이트 모드**: `html[data-theme="light"]` CSS 레이어 방식. 컴파일된 dark skin 위에 light 오버라이드 덮기. anti-FOUC 인라인 스크립트를 `_includes/head.html` CSS `<link>` 이전에 삽입. `theme-toggle.js`는 이벤트 위임 방식 — masthead와 모바일 사이드바의 `.theme-toggle` 버튼 모두 처리.
+
+**모바일 사이드바**: `injectMobileSidebarHeader()`가 사이드바 최상단에 `.sidebar-mobile-header`(테마 토글 포함)를 주입. iOS Safari dvh 버그는 `height: 100dvh; max-height: 100dvh`로 수정.
+
+**본문 복사**: `.page__content` DOM 클론 → `.sidebar__right`, `[rel="permalink"]`, `.sr-only` 제거 → `innerText` 복사. 복사 텍스트에 `원문링크: <decoded URL>` 자동 삽입 (`## 출처` 섹션 앞, 없으면 맨 끝). URL은 `decodeURIComponent(window.location.href)`로 한글 디코딩.
+
+**출처 섹션**: 모든 자동화 포스트의 출처는 `## 출처` 헤딩으로 통일한다(기존 `<출처>` 태그 폐기 · 2026-04-28 프롬프트 7개·기존 포스트 54편 전량 변환).
+
+**링크 복사**: 포스트 URL만 단독 복사. raw `window.location.href` 사용 (NFC 인코딩 형태). iOS Safari는 한글을 NFD로 클립보드에 저장해 카카오톡·메모앱 등 NFC 기대 환경에서 깨지므로 디코딩된 한글 URL은 모바일에서 위험. 본문 복사 안의 "원문링크:" 표시는 사람이 읽는 텍스트라 디코딩 유지. **링크복사 버튼은 상단이 아니라 하단 소셜 공유 패널에 있음**(아래 참고). 상단 `.post-copy-wrap`엔 본문 복사만 남김.
+
+**소셜 공유 패널** (`_includes/post-share.html` · `assets/js/post-share.js` · `main.scss`의 `.post-share`/`.share-btn`, 2026-07-11): 포스트 하단(`single.html`에서 `page.date` 있는 글, footer meta 뒤·pagination 앞)에 카카오톡·X·링크드인·페이스북·스레드·링크복사 버튼. 테마 기본 `social-share.html`(X·FB·LinkedIn·Bluesky)은 중복이라 제거. `window.__currentPost`(title/url/description/image, `seo.html` OG 이미지 재사용)를 JS가 소비. X·링크드인·페이스북·스레드는 표준 인텐트 URL 팝업(키 불필요).
+- **CSS float 함정**: `.post-share`는 테마 `.page__meta`/`.page__share`처럼 `float:inline-start; width:100%; clear:both` 필수(`_sass/minimal-mistakes/_page.scss:55-63`). 없으면 float된 `.page__content` 옆에 끼어 "오른쪽에 붙은" 것처럼 렌더됨.
+- **카카오톡 = 도메인 2곳 + 키 일치 (에러 4019, 비직관)**: `Kakao.Share.sendDefault`는 ① 제품 링크 관리→웹 도메인(링크 이동) ② 플랫폼 키→JavaScript 키→**JavaScript SDK 도메인**(SDK 인증, 4019 담당) **두 곳** 등록 필요. `_config.yml`의 `kakao_js_key`는 **SDK 도메인이 등록된 바로 그 키**여야 함(JS 키 여러 개면 엉뚱한 키 등록으로 4019 지속 — 실제 `9751bcbf…`→`9e4827c8…` 교체로 해결). 도메인은 scheme+host만(경로/슬래시 자동 제거). JS 키는 도메인 제한 공개 클라이언트 키라 커밋 안전(REST API/Admin 키는 금지). SDK는 `kakao_js_key` 설정 시에만 로드, 미설정 시 카카오 버튼은 OS 공유시트→링크복사 폴백.
+
+**사이드바 섹션 높이**: 데스크톱 `max-height: calc(60vh - 120px) !important` — 최근 방문 8개가 잘리지 않도록 확대 (2026-07-11, 이전 `calc(50vh - 175px)`). 내부 스크롤(얇은 4px 스크롤바) 유지.
+
+**웰빙 코너**: `assets/js/wellbeing.js`가 IIFE `(function(W){...})(window.WB = window.WB || {})`로 실행됨. 내부 `$` 헬퍼는 `id => document.getElementById(id)` (jQuery 아님). `W.init()`에서 각 모듈 호출을 개별 `try/catch`로 래핑해 한 모듈 오류가 나머지에 영향 없음.
+- **`/wellbeing/` 페이지**: `wellbeing.md` — meta refresh + JS로 `https://comma-for-wellbeing.vercel.app/` 즉시 리디렉트. 상단 네비게이션 "쉼표" 메뉴도 동일 외부 URL 직접 연결
+- **푸터**: `_includes/footer.html` — 로고+저작권만. `max-width:400px; margin:0 auto; text-align:center` 인라인 style 컨테이너로 중앙 정렬. CSS 클래스 방식은 인라인 style에 특이성이 져서 HTML 인라인으로 직접 지정
+- **네비게이션** (`_data/navigation.yml`): 쉼표(comma-for-wellbeing.vercel.app), 기록 대화(dotconnector-log.vercel.app), 말씀의 길(malsseum-ui.vercel.app) 외부 링크 포함
+
+**모바일 최적화** (`assets/css/main.scss` `@media (max-width: 1023px)` 블록):
+- 사이트 제목 한 줄 고정: `max-width: calc(100vw - 200px)` + `overflow: hidden` + `text-overflow: ellipsis` + `flex-shrink: 1`. **예약폭 함정(2026-07-24)**: 155px 가정은 실측 버튼 영역(테마토글44+검색44+햄버거52+패딩·여백≈180px)보다 작아 masthead row가 뷰포트를 넘고 맨 끝 햄버거가 화면 밖으로 밀렸음 — 우측에 버튼을 추가하면 이 예약폭도 함께 늘려야 한다. 모바일 토글은 36/40으로 축소
+- hits 배지: 상단 메뉴가 아니라 **푸터**(로고·저작권 아래)에 배치 — 메뉴에 넣으면 이미지 로드 폭 변동으로 greedy-nav 배치가 무너짐(실측 사고 2회)
+- 플로팅 사이드바 토글(파란 ☰): 모바일에선 **좌하단 원형 FAB**(44px) — 상단(top 80px)은 제목·헤딩과 겹쳐 지저분
+- 테이블 가로 스크롤: `.page__content table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch }`
+- 코드 블록 가로 스크롤: `.page__content pre, .highlight { overflow-x: auto }`
+- 이미지 뷰포트 이탈 방지: `.page__content img { max-width: 100%; height: auto }`
