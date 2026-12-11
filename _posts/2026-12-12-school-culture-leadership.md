@@ -29,7 +29,7 @@ permalink: /post/school-culture-leadership/
 
 ## 말해도 되는 공기
 
-심리적 안전감은 편안함이 아니다. 반대 의견을 말해도, 실수를 인정해도, "모르겠습니다"라고 말해도 처벌받지 않는다는 확신이다.
+Edmondson(1999)이 말한 심리적 안전감은 편안함이 아니다. 반대 의견을 말해도, 실수를 인정해도, "모르겠습니다"라고 말해도 처벌받지 않는다는 확신이다.
 
 이 확신이 없으면 구성원은 가장 안전한 선택을 한다. 말하지 않는 것, 묻지 않는 것, 그리고 비효율적인 검증을 무사히 통과하는 방법을 익히는 것. 지난 글에서 쓴 바로 그 모습이다. 어떻게 더 나은 방향을 만들지를 고민하는 대신 어떻게 검증을 통과할지를 고민하게 되는 조직에서는, 좋은 정책도 현장에 닿기 전에 모양만 남는다.
 
@@ -42,3 +42,10 @@ permalink: /post/school-culture-leadership/
 둘째, **공기는 선언으로 만들어지지 않는다.** 리더가 먼저 "모르겠습니다"라고 말하고, 반대 의견에 "그 관점은 생각하지 못했다"고 답하는 장면이 쌓일 때 만들어진다.
 
 다음 회의에서 내가 먼저 꺼낼 질문은 무엇일까? 그 한 줄부터 시작해 보려 한다.
+
+## 참고 문헌
+
+- Thomas, K. W., & Kilmann, R. H. (1974). *Thomas-Kilmann Conflict Mode Instrument*. Tuxedo, NY: Xicom.
+- Kilmann, R. H., & Thomas, K. W. (1977). Developing a forced-choice measure of conflict-handling behavior: The "MODE" instrument. *Educational and Psychological Measurement, 37*(2), 309-325.
+- Edmondson, A. (1999). Psychological safety and learning behavior in work teams. *Administrative Science Quarterly, 44*(2), 350-383.
+- 박영민 (2026). 『업스케일링 사고법: 인공지능 시대, 인간 사고의 해상도를 높이는 과학적 방법』. 김영사.
