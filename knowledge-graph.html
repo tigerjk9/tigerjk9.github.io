@@ -1,0 +1,94 @@
+---
+layout: null
+title: "지식 그래프"
+permalink: /knowledge-graph/
+---
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>지식 그래프 · {{ site.title }}</title>
+  <meta name="description" content="블로그의 모든 글을 뉴런으로 삼아 뇌 모양으로 엮은 지식 그래프. 태그로 이어진 글을 군집별로 탐색한다.">
+  <meta name="theme-color" content="#050404">
+  <link rel="canonical" href="{{ '/knowledge-graph/' | absolute_url }}">
+  <link rel="stylesheet" href="{{ '/assets/css/knowledge-graph.css' | relative_url }}?v={{ site.time | date: '%s' }}">
+</head>
+<body class="page--knowledge-graph">
+
+<div id="kg-container">
+  <div id="kg-stage">
+    <canvas id="kg-canvas" role="img" aria-label="글을 뉴런으로 삼아 뇌 모양으로 엮은 지식 그래프. 글 목록은 검색창으로 탐색할 수 있다."></canvas>
+    <div id="kg-labels" aria-hidden="true"></div>
+
+    <header id="kg-topbar" class="kg-ui">
+      <div id="kg-brand">
+        <a href="{{ '/' | relative_url }}" id="kg-home" aria-label="블로그 홈으로">
+          <span class="kg-brand-dot"></span><strong>지식 그래프</strong>
+        </a>
+        <span class="kg-brand-sub">세컨드 브레인</span>
+        <span id="kg-stat" aria-live="polite"></span>
+      </div>
+      <div id="kg-tools">
+        <div id="kg-searchbox">
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 10.5 14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <input id="kg-search" type="search" placeholder="글·태그 찾기" aria-label="글 또는 태그 찾기" autocomplete="off" spellcheck="false">
+          <kbd>/</kbd>
+          <div id="kg-results" role="listbox" aria-label="검색 결과" hidden></div>
+        </div>
+        <button type="button" class="kg-btn" id="kg-auto-btn" title="자동 회전 (Space)" aria-label="자동 회전" aria-pressed="true">
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.7-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M12.6 1.6v2.9H9.7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>회전</span>
+        </button>
+        <button type="button" class="kg-btn" id="kg-reset-btn" title="처음 보기 (R)" aria-label="처음 보기로 되돌리기">
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2.5 6V2.5H6M13.5 6V2.5H10M2.5 10v3.5H6M13.5 10v3.5H10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>전체</span>
+        </button>
+        <a class="kg-btn" href="{{ '/' | relative_url }}" title="블로그 홈">
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2.5 7.5 8 2.8l5.5 4.7M4 6.6V13h8V6.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>홈</span>
+        </a>
+      </div>
+    </header>
+
+    <nav id="kg-legend" class="kg-ui" aria-label="군집">
+      <button type="button" id="kg-legend-toggle" aria-expanded="true" aria-controls="kg-legend-list">
+        <span>군집</span>
+        <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div id="kg-legend-list"></div>
+    </nav>
+
+    <aside id="kg-panel" class="kg-ui" aria-label="선택한 글">
+      <div id="kg-panel-header">
+        <span id="kg-panel-cat"></span>
+        <button type="button" id="kg-panel-close" title="닫기 (Esc)" aria-label="패널 닫기">
+          <svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <h2 id="kg-panel-title"></h2>
+      <div id="kg-panel-date"></div>
+      <p id="kg-panel-excerpt"></p>
+      <div id="kg-panel-tags"></div>
+      <a id="kg-panel-link" href="#" target="_blank" rel="noopener">글 읽기 <span aria-hidden="true">→</span></a>
+      <div id="kg-panel-related"></div>
+    </aside>
+
+    <div id="kg-loader">
+      <div class="kg-loader-ring"></div>
+      <p>뉴런을 잇는 중</p>
+    </div>
+    <div id="kg-nogl" class="kg-ui" hidden>
+      <p>이 브라우저에서는 3D 그래프를 그릴 수 없습니다. 위 검색창에서 글을 찾으면 연결된 글을 볼 수 있습니다.</p>
+    </div>
+    <div id="kg-hint" aria-hidden="true">끌어서 회전 · 휠로 확대 · 점을 눌러 글 보기</div>
+  </div>
+</div>
+
+<div id="kg-tooltip" hidden></div>
+<noscript><p style="color:#eee;padding:2rem">지식 그래프는 자바스크립트가 필요합니다. <a href="{{ '/' | relative_url }}" style="color:#ff8a4c">블로그 홈으로</a></p></noscript>
+
+<script src="{{ '/assets/js/knowledge-graph.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+{% include analytics.html %}
+</body>
+</html>

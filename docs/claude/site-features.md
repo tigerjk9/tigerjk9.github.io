@@ -7,10 +7,15 @@
 ### Custom Features
 
 **Knowledge Graph** (`/knowledge-graph/`):
-- 페이지: `knowledge-graph.md` (layout `wide`). D3 v7 2D force 그래프 (Three.js/3d-force-graph 아님)
+- 페이지: `knowledge-graph.html` (`layout: null`인 독립 HTML 문서, 2026-12-16 전면 개편). 구 `knowledge-graph.md`는 `_layouts`에 없는 `layout: wide`를 지정하고 있었다(레이아웃이 없으면 Jekyll은 본문만 내보내므로 `<head>`·viewport가 빠진다. 라이브 확인은 못 했다). 테마 CSS·JS를 싣지 않으므로 스타일은 `assets/css/knowledge-graph.css`, 로직은 `assets/js/knowledge-graph.js`에 둔다(둘 다 `?v={{ site.time }}` 캐시 버스팅)
+- 화면: 글 하나를 뉴런 하나로 삼은 뇌 모양 3D 점구름("세컨드 브레인"). 의존성 없는 WebGL1(점 스프라이트 + 선, 가산 블렌딩)이라 D3·Three.js·CDN을 쓰지 않는다. 라벨·툴팁·패널·검색은 DOM이어서 WebGL이 없어도 검색과 패널은 동작한다
 - 데이터: Liquid 템플릿 `knowledge-graph.json`이 **노드(포스트)만** 출력 (노드 id = `date+slug`로 고유화, url은 링크 전용). 구버전의 O(N²) 엣지 이중루프와 `graph-data.json`(dead code)은 제거됨 → 페이로드 5MB→236KB
-- 엣지·군집은 전부 클라이언트 계산: 엣지 = 태그 IDF 가중 + 노드당 top-K(8) 가지치기(흔한 허브 태그 디스카운트) / 색·분류 = 연결 구조 Louvain 군집 탐지(클라 직접 구현, 자동 라벨 = 군집내 태그빈도×IDF 상위). forceLink 레이아웃 + degree 비례 노드 반경 + 동적 centroid 라벨 칩
-- 검증 하네스 `.omc/kg-eval/`(gitignore, Ruby 부재 환경에서 Python 산출 재현 + gstack browse 헤드리스). 설계·품질 루브릭은 메모리 `project_knowledge_graph` 참고
+- 엣지·군집은 전부 클라이언트 계산: 엣지 = 태그 IDF 가중 + 노드당 top-K(8) 가지치기 / 색·분류 = Louvain 군집 탐지(자동 라벨 = 군집내 태그빈도×IDF 상위 2개). 이 부분은 개편 전과 같다
+- 뇌 형태: 대뇌를 중심에서 방향별 반지름 `cerebrumR(d)`로 정의한 별꼴 곡면으로 만든다(세로 틈·측두엽·납작한 밑면 포함). 점구름과 글 노드가 같은 함수를 쓰므로 노드는 늘 겉면에 얹힌다. 고랑 무늬는 뒤틀린 자이로이드의 0-등위면(`sulcus`)에서 점을 비워 만들고, 소뇌·뇌줄기는 장식이라 노드를 두지 않는다. 난수는 시드 고정이라 새로고침해도 같은 뇌가 나온다
+- 배치(`layoutNodes`): 군집마다 겉면의 자리(최원점 샘플링)를 주고 겉면 위에서 힘 시뮬레이션 160회. 반발은 거리 제한 없이 전 노드에 건다. 근거리로 제한하면 군집이 한쪽 반구에 뭉쳤다(실측 한 옥탄트에 519/938). 군집 간 링크는 군집 내 링크보다 약하게(0.02 대 0.09) 당겨야 군집이 구역으로 보인다
+- 조작: 끌어서 회전, 휠·핀치 확대, 점 클릭 → 패널(이어진 글·공유 태그), 더블클릭 → 글 열기, 범례·군집 고리 클릭 → 군집 필터, 검색 드롭다운(↑↓·Enter), 키 `/` `R` `Esc` `Space`(자동 회전) 방향키. 가까이 볼수록 허브 글 제목이 더 나온다. `prefers-reduced-motion`이면 자동 회전·펄스·등장 애니메이션을 끈다
+- 딥링크: `?post=<노드 id 또는 글 경로>`로 열면 그 글을 선택한 채 시작한다. 미니 그래프의 확장 링크가 현재 글 경로를 붙여 보낸다(`post-graph.js`의 `FULL_URL`). 글을 선택하면 주소창도 `?post=`로 바뀐다
+- 검증: Ruby가 있는 환경이면 `bundle exec jekyll build`(로케일 `LANG=C.UTF-8` 필요, 없으면 gemspec 로드가 US-ASCII 오류로 죽는다) 후 Playwright 헤드리스(`--use-angle=swiftshader --enable-unsafe-swiftshader`)로 캡처한다. 페이지가 `window.__kg`(nodes·edges·select·setFilter·cam·state)를 내놓으므로 상태를 스크립트로 확인할 수 있다
 - **미니 그래프 뷰** (`assets/js/post-graph.js`, 2026-07-11): 모든 포스트 우측 sticky 사이드바 "On this page" **위**에 현재 글 + 태그 IDF top-8 이웃을 표시 (Quartz 스타일). D3 무의존 vanilla 포스 시뮬레이션(동기 300 iter 후 정적 SVG), `/knowledge-graph.json`을 `requestIdleCallback`으로 유휴 fetch. 엣지 스코어링은 KG 페이지 `buildEdges`와 동일(IDF 합산, 카테고리 fallback 포함), 이웃 간 엣지는 노드당 top-2. 노드 클릭 → 해당 글 이동, 헤더 확장 아이콘 → `/knowledge-graph/`, 헤더 돋보기(`#post-graph-zoom`) → **확대 모달**(`#pg-modal`, JS lazy-build — 같은 로컬 그래프를 대형 캔버스에 재레이아웃, 라벨 18자·13px, Esc/바깥 클릭/✕ 닫기, body 스크롤 락). 현재 글 미매칭·이웃 0이면 위젯 자동 숨김. 모바일(<1024px)에서도 본문 상단 전체폭 카드로 노출(2026-07-24 — JS가 컨테이너 실측 폭으로 렌더하므로 CSS 숨김 해제만으로 동작). sticky 컬럼 뷰포트 초과 방지 위해 그래프 존재 시 `.toc__menu` max-height를 290px 축소(`main.scss`). `single.html`은 `page.toc or page.date`로 aside를 렌더
 - **미니 그래프 가독성 원칙 (2026-07-11 재설계)**: ① viewBox는 컨테이너 **실측 폭 1:1 px 매핑**(고정 200 viewBox는 사이드바 300px에서 레터박스+블러 유발) ② 라벨은 halo 필수(`paint-order: stroke` + 배경색 stroke 3px — 엣지 선 위에서 판독) ③ 라벨은 4방향(아래/위/우/좌) 그리디 배치 — 이미 놓인 라벨 + **노드 원을 장애물로 등록**하고 겹침 면적·경계 이탈 비용 최소 위치 선택 (상하 플립만으론 중심 라벨·3중 겹침을 못 풀어 교체) ④ 라벨 10.5px·12자 잘림(모달 13px·18자) ⑤ hover는 `transform-box: fill-box` + scale(1.3) ⑥ 모달 대형 캔버스는 중력을 스케일 반비례(0.01/s)로 완화해야 가운데 뭉침이 풀림. 검증: DOM 스텁 하네스 + **독립 HTML(평탄화 CSS+합성 데이터+fetch 오버라이드) → Edge 헤드리스 스크린샷**으로 시각 확인(스크래치패드 pg-test.html 패턴)
 

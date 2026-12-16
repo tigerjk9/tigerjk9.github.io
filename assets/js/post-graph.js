@@ -14,6 +14,10 @@
   if (!root || !canvas || !window.__currentPost) return;
 
   var MAX_NEIGHBORS = 8;   // 지식그래프 TOP_K와 동일
+  // 전체 그래프로 넘어갈 때 지금 글을 짚어 준다 (지식그래프가 ?post=경로를 읽는다)
+  var FULL_URL = '/knowledge-graph/?post=' + encodeURIComponent(location.pathname);
+  var expandLink = root.querySelector('.post-graph__expand');
+  if (expandLink) expandLink.href = FULL_URL;
   var MINI_H = 240;        // 미니 캔버스 높이(px)
 
   function normUrl(u) {
@@ -269,7 +273,7 @@
         '<div class="pg-modal__header">' +
           '<span class="pg-modal__title"><i class="fas fa-project-diagram"></i> 그래프 뷰 — 이 글과 연결된 글</span>' +
           '<span class="pg-modal__actions">' +
-            '<a href="/knowledge-graph/" class="pg-modal__full">전체 그래프 <i class="fas fa-external-link-alt"></i></a>' +
+            '<a href="' + FULL_URL + '" class="pg-modal__full">전체 그래프 <i class="fas fa-external-link-alt"></i></a>' +
             '<button type="button" class="pg-modal__close" aria-label="닫기"><i class="fas fa-times"></i></button>' +
           '</span>' +
         '</div>' +
