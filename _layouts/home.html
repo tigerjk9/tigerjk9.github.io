@@ -4,6 +4,8 @@ layout: archive
 
 {{ content }}
 
+{% unless paginator and paginator.page > 1 %}{% include home-brain.html %}{% endunless %}
+
 {% assign total_posts = site.posts | size %}
 
 <h3 class="archive__subtitle recent-posts__heading">

@@ -1,0 +1,17 @@
+{%- comment -%}
+  홈 첫 화면의 지식그래프 입구 배너. 뇌 점구름은 assets/js/home-brain.js가
+  brain-shape.js(KGBrain)로 그린다. 스크립트가 없어도 글과 링크는 보인다.
+{%- endcomment -%}
+{% assign hb_total = site.posts | size %}
+<a class="home-brain" id="home-brain" href="{{ '/knowledge-graph/' | relative_url }}" aria-label="지식 그래프 열기: 글 {{ hb_total }}편을 뇌 모양으로 엮은 그래프">
+  <div class="home-brain__stage" aria-hidden="true">
+    <canvas class="home-brain__cloud"></canvas>
+    <canvas class="home-brain__glow"></canvas>
+  </div>
+  <div class="home-brain__text">
+    <span class="home-brain__eyebrow"><span class="home-brain__dot"></span>세컨드 브레인</span>
+    <strong class="home-brain__title">글 {{ hb_total }}편이 이어진 <br>지식 그래프</strong>
+    <span class="home-brain__desc">태그로 이어진 글을 뇌 모양으로 엮었습니다. 돌려 보고, 눌러서 연결된 글을 따라가 보세요.</span>
+    <span class="home-brain__cta">그래프 열기 <span aria-hidden="true">→</span></span>
+  </div>
+</a>

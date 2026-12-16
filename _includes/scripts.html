@@ -40,7 +40,10 @@
 <script src="{{ '/assets/js/mobile-toc.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 
 <!-- Post Mini Graph View -->
-{% if page.date and page.collection == 'posts' %}<script src="{{ '/assets/js/brain-shape.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>{% endif %}
+{%- comment -%} Liquid는 and/or를 오른쪽부터 묶으므로 조건을 나눠 둔다 {%- endcomment -%}
+{% assign need_brain = false %}{% if page.layout == 'home' %}{% assign need_brain = true %}{% endif %}{% if page.date and page.collection == 'posts' %}{% assign need_brain = true %}{% endif %}
+{% if need_brain %}<script src="{{ '/assets/js/brain-shape.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>{% endif %}
+{% if page.layout == 'home' %}<script src="{{ '/assets/js/home-brain.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>{% endif %}
 <script src="{{ '/assets/js/post-graph.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 
 <!-- Search Keyboard Shortcut ( / , Ctrl/Cmd+K ) -->

@@ -156,8 +156,54 @@
   }
 
 
+  // ── 2D 정사영 렌더 (미니 그래프·홈 배너) ──
+  // 지식그래프 기본 시점(YAW -0.62, PITCH 0.2)에서 본 뇌를 캔버스에 한 번 그린다.
+  // 반환값 project(x,y,z) → [캔버스 css px x, y, 앞쪽일수록 1에 가까운 fade]
+  var cache = {};
+  function projector(W, H, o) {
+    var yaw = o.yaw == null ? -0.62 : o.yaw, pitch = o.pitch == null ? 0.2 : o.pitch, cp = Math.cos(pitch);
+    var zx = cp * Math.sin(yaw), zy = Math.sin(pitch), zz = cp * Math.cos(yaw);
+    var xl = Math.sqrt(zz * zz + zx * zx), xx = zz / xl, xz = -zx / xl;
+    var yx = zy * xz, yy = zz * xx - zx * xz, yz = -zy * xx;
+    // 뇌가 상자에 들어차도록 맞춘다 (대략 가로 2.25 × 세로 1.95 단위)
+    var scale = Math.min((W - 14) / 2.25, (H - 10) / 1.95) * (o.fill || 1);
+    var ox = W / 2 + 0.02 * scale + (o.dx || 0), oy = H / 2 - 0.16 * scale + (o.dy || 0);
+    return {
+      scale: scale,
+      project: function (px, py, pz) {
+        var depth = px * zx + py * zy + pz * zz;
+        return [ox + (px * xx + pz * xz) * scale, oy - (px * yx + py * yy + pz * yz) * scale,
+          Math.max(0, Math.min(1, (depth + 1.05) / 2.1))];
+      }
+    };
+  }
+  function drawStatic(canvas, W, H, o) {
+    o = o || {};
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    var ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+    var density = o.density || 1;
+    var b = cache[density] || (cache[density] = buildBrain(density));
+    var pj = projector(W, H, o), gain = o.gain == null ? 0.62 : o.gain, sizeMul = o.sizeMul || 1;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.globalCompositeOperation = 'lighter';
+    for (var i = 0; i < b.count; i++) {
+      var q = pj.project(b.pos[i * 3], b.pos[i * 3 + 1], b.pos[i * 3 + 2]);
+      var a = b.inten[i] * (0.08 + 0.92 * q[2] * q[2]) * gain;
+      if (a < 0.03) continue;
+      var r = Math.max(0.5, b.size[i] * pj.scale * 0.55 * sizeMul);
+      ctx.fillStyle = 'rgba(' + Math.round(b.col[i * 3] * 255) + ',' + Math.round(b.col[i * 3 + 1] * 255) + ',' +
+        Math.round(b.col[i * 3 + 2] * 255) + ',' + Math.min(1, a).toFixed(3) + ')';
+      if (r < 1.2) ctx.fillRect(q[0] - r, q[1] - r, r * 2, r * 2);
+      else { ctx.beginPath(); ctx.arc(q[0], q[1], r, 0, 6.2832); ctx.fill(); }
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    return pj;
+  }
+
   window.KGBrain = {
     CEN: CEN, cerebrumR: cerebrumR, surfacePoint: surfacePoint, insideCerebrum: insideCerebrum,
-    buildBrain: buildBrain, rng: rng, hexRgb: hexRgb, smooth: smooth, clamp: clamp
+    buildBrain: buildBrain, drawStatic: drawStatic, projector: projector, rng: rng, hexRgb: hexRgb, smooth: smooth, clamp: clamp
   };
 })();

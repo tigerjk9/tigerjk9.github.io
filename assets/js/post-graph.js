@@ -204,45 +204,14 @@
     });
   }
 
-  // ── 뇌 점구름 배경 (지식그래프 기본 시점과 같은 각도의 정사영, 1회 렌더) ──
-  var brainCache = null;
+  // ── 뇌 점구름 배경 (brain-shape.js의 KGBrain.drawStatic, 1회 렌더) ──
   function drawBrain(container, W, H, opts) {
     var KB = window.KGBrain;
     if (!KB) return;
     var cv = document.createElement('canvas');
     cv.className = 'pg-brain';
     cv.setAttribute('aria-hidden', 'true');
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-    var ctx = cv.getContext('2d');
-    if (!ctx) return;
-    if (!brainCache) brainCache = KB.buildBrain(1);
-    var b = brainCache, n = b.count;
-    // 시점 기저: 지식그래프의 YAW0·PITCH0
-    var yaw = -0.62, pitch = 0.2, cp = Math.cos(pitch);
-    var zx = cp * Math.sin(yaw), zy = Math.sin(pitch), zz = cp * Math.cos(yaw);
-    var xl = Math.sqrt(zz * zz + zx * zx), xx = zz / xl, xz = -zx / xl;
-    var yx = zy * xz, yy = zz * xx - zx * xz, yz = -zy * xx;
-    // 뇌가 상자에 들어차도록 맞춘다 (대략 가로 2.25 × 세로 1.95 단위)
-    var scale = Math.min((W - 14) / 2.25, (H - 10) / 1.95) * dpr;
-    var ox = cv.width / 2 + 0.02 * scale, oy = cv.height / 2 - 0.16 * scale;
-    var gain = opts.large ? 0.6 : 0.62;
-    ctx.globalCompositeOperation = 'lighter';
-    for (var i = 0; i < n; i++) {
-      var px = b.pos[i * 3], py = b.pos[i * 3 + 1], pz = b.pos[i * 3 + 2];
-      var depth = px * zx + py * zy + pz * zz;                 // 클수록 앞
-      var fade = Math.max(0, Math.min(1, (depth + 1.05) / 2.1));
-      var a = b.inten[i] * (0.08 + 0.92 * fade * fade) * gain;
-      if (a < 0.03) continue;
-      var sx = ox + (px * xx + pz * xz) * scale;
-      var sy = oy - (px * yx + py * yy + pz * yz) * scale;
-      var r = Math.max(0.5 * dpr, b.size[i] * scale * 0.55);
-      ctx.fillStyle = 'rgba(' + Math.round(b.col[i * 3] * 255) + ',' + Math.round(b.col[i * 3 + 1] * 255) + ',' +
-        Math.round(b.col[i * 3 + 2] * 255) + ',' + Math.min(1, a).toFixed(3) + ')';
-      if (r < 1.2 * dpr) ctx.fillRect(sx - r, sy - r, r * 2, r * 2);
-      else { ctx.beginPath(); ctx.arc(sx, sy, r, 0, 6.2832); ctx.fill(); }
-    }
-    container.appendChild(cv);
+    if (KB.drawStatic(cv, W, H, { gain: opts.large ? 0.6 : 0.62 })) container.appendChild(cv);
   }
 
   var REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
