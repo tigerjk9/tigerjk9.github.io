@@ -2656,6 +2656,160 @@ html[data-theme="light"] .author__avatar a::after {
   .home-brain, .home-brain__cta, .home-brain__stage canvas { transition: none; }
 }
 
+/* ── 카테고리 뇌 지도 (#cat-brain, assets/js/category-brain.js) ──
+   홈 배너와 같은 어두운 화면. 테마와 무관하게 어둡게 둔다. */
+#cat-brain {
+  position: relative;
+  margin: 0 0 2em;
+  overflow: hidden;
+  border: 1px solid rgba(255, 150, 90, 0.2);
+  border-radius: 14px;
+  background:
+    radial-gradient(ellipse 55% 75% at 50% 55%, rgba(255, 106, 43, 0.12), transparent 70%),
+    #050404;
+  color: #f1ebe2;
+
+  .cat-brain__text {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.45em;
+    padding: 1.3em 1.4em 0;
+  }
+
+  .cat-brain__eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55em;
+    font-size: 0.72em;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: #b9b0a5;
+  }
+
+  .cat-brain__dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #ff6a2b;
+    box-shadow: 0 0 9px 2px rgba(255, 106, 43, 0.7);
+  }
+
+  .cat-brain__title {
+    font-size: 1.1em;
+    font-weight: 800;
+    line-height: 1.35;
+    letter-spacing: -0.02em;
+    color: #fff;
+    word-break: keep-all;
+  }
+
+  .cat-brain__desc {
+    max-width: 30em;
+    font-size: 0.7em;
+    line-height: 1.7;
+    color: #b9b0a5;
+    word-break: keep-all;
+  }
+
+  .cat-brain__cta {
+    position: absolute;
+    top: 1.4em;
+    right: 1.3em;
+    padding: 0.45em 0.9em;
+    border: 1px solid rgba(255, 150, 90, 0.45);
+    border-radius: 8px;
+    font-size: 0.72em;
+    font-weight: 700;
+    color: #ffb070;
+    text-decoration: none;
+    transition: background 0.15s ease, color 0.15s ease;
+
+    &:hover,
+    &:focus-visible { background: #ff6a2b; color: #1a0c05; }
+  }
+
+  .cat-brain__stage {
+    position: relative;
+    height: 400px;
+
+    canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+      pointer-events: none;
+    }
+  }
+
+  .cat-brain__hubs {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.6s ease 0.2s;
+  }
+
+  &.is-ready .cat-brain__stage canvas,
+  &.is-ready .cat-brain__hubs { opacity: 1; }
+
+  .cat-brain__hub {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: calc(var(--d, 20px) / -2);
+    transform: translateX(-50%);
+    font-size: 0.68em;
+    line-height: 1.25;
+    white-space: nowrap;
+    color: #f4ede3;
+    text-decoration: none;
+    text-shadow: 0 0 6px #050404, 0 0 3px #050404, 0 1px 2px #050404;
+    transition: opacity 0.2s ease;
+
+    &[hidden] { display: none; }
+
+    i {
+      display: block;
+      width: var(--d, 20px);
+      height: var(--d, 20px);
+      border-radius: 50%;
+    }
+
+    b,
+    em { transform: translateX(var(--sx, 0px)); }
+
+    b { margin-top: 2px; font-weight: 700; }
+
+    em {
+      font-style: normal;
+      font-size: 0.88em;
+      font-variant-numeric: tabular-nums;
+      color: #ffb070;
+    }
+
+    &:hover b,
+    &.is-active b { color: #fff; }
+    &.is-dim { opacity: 0.4; }
+    &:focus-visible { outline: 2px solid #ffb070; outline-offset: 3px; border-radius: 6px; }
+  }
+
+  @media (max-width: 767px) {
+    .cat-brain__desc { display: none; }
+    .cat-brain__stage { height: 330px; }
+    .cat-brain__hub { font-size: 0.62em; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cat-brain__stage canvas, .cat-brain__hubs, .cat-brain__hub, .cat-brain__cta { transition: none; }
+  }
+}
+
 .recent-posts__heading {
   display: flex;
   align-items: baseline;
