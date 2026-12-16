@@ -76,3 +76,7 @@
 - 테이블 가로 스크롤: `.page__content table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch }`
 - 코드 블록 가로 스크롤: `.page__content pre, .highlight { overflow-x: auto }`
 - 이미지 뷰포트 이탈 방지: `.page__content img { max-width: 100%; height: auto }`
+
+## 캐시 버스팅
+
+`_includes/head.html`의 `main.css`와 `_includes/scripts.html`의 로컬 스크립트는 주소에 `?v={{ site.time | date: '%s' }}`를 붙여 배포마다 새 주소가 되게 한다(2026-12-16). 붙이기 전에는 미니 그래프를 바꿔 배포해도 휴대폰 브라우저가 예전 `main.css`·`post-graph.js`를 계속 써서 예전 그래프가 보였다. 새 로컬 CSS·JS를 추가할 때도 같은 쿼리를 붙인다.

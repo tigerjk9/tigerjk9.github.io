@@ -23,7 +23,7 @@
 </script>
 
 <!-- For all browsers -->
-<link rel="stylesheet" href="{{ '/assets/css/main.css' | relative_url }}">
+<link rel="stylesheet" href="{{ '/assets/css/main.css' | relative_url }}?v={{ site.time | date: '%s' }}">
 {%- comment %}
   Pretendard — 강의자료 아카이브 전용. 동적 서브셋이라 실제 쓰인 글자 조각만 내려온다.
   다른 페이지는 기존 시스템 폰트를 그대로 쓴다.
