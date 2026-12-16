@@ -6,6 +6,8 @@
    가독성: 컨테이너 실측 폭으로 viewBox를 1:1 px 매핑(스케일 블러 방지),
    라벨 halo(paint-order stroke) + 4방향(아래/위/좌/우) 그리디 충돌 회피 배치.
    확대: 헤더 돋보기 버튼 → 모달에서 같은 그래프를 대형 캔버스로 재레이아웃.
+   배경: 지식그래프와 같은 뇌 점구름(brain-shape.js의 KGBrain)을 2D 캔버스에
+   한 번 그려 깔고, 그 위에 SVG 노드를 빛나는 뉴런으로 올린다.
    ========================================================================== */
 
 (function () {
@@ -202,6 +204,55 @@
     });
   }
 
+  // ── 뇌 점구름 배경 (지식그래프 기본 시점과 같은 각도의 정사영, 1회 렌더) ──
+  var brainCache = null;
+  function drawBrain(container, W, H, opts) {
+    var KB = window.KGBrain;
+    if (!KB) return;
+    var cv = document.createElement('canvas');
+    cv.className = 'pg-brain';
+    cv.setAttribute('aria-hidden', 'true');
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    var ctx = cv.getContext('2d');
+    if (!ctx) return;
+    if (!brainCache) brainCache = KB.buildBrain(1);
+    var b = brainCache, n = b.count;
+    // 시점 기저: 지식그래프의 YAW0·PITCH0
+    var yaw = -0.62, pitch = 0.2, cp = Math.cos(pitch);
+    var zx = cp * Math.sin(yaw), zy = Math.sin(pitch), zz = cp * Math.cos(yaw);
+    var xl = Math.sqrt(zz * zz + zx * zx), xx = zz / xl, xz = -zx / xl;
+    var yx = zy * xz, yy = zz * xx - zx * xz, yz = -zy * xx;
+    // 뇌가 상자에 들어차도록 맞춘다 (대략 가로 2.25 × 세로 1.95 단위)
+    var scale = Math.min((W - 14) / 2.25, (H - 10) / 1.95) * dpr;
+    var ox = cv.width / 2 + 0.02 * scale, oy = cv.height / 2 - 0.16 * scale;
+    var gain = opts.large ? 0.6 : 0.62;
+    ctx.globalCompositeOperation = 'lighter';
+    for (var i = 0; i < n; i++) {
+      var px = b.pos[i * 3], py = b.pos[i * 3 + 1], pz = b.pos[i * 3 + 2];
+      var depth = px * zx + py * zy + pz * zz;                 // 클수록 앞
+      var fade = Math.max(0, Math.min(1, (depth + 1.05) / 2.1));
+      var a = b.inten[i] * (0.08 + 0.92 * fade * fade) * gain;
+      if (a < 0.03) continue;
+      var sx = ox + (px * xx + pz * xz) * scale;
+      var sy = oy - (px * yx + py * yy + pz * yz) * scale;
+      var r = Math.max(0.5 * dpr, b.size[i] * scale * 0.55);
+      ctx.fillStyle = 'rgba(' + Math.round(b.col[i * 3] * 255) + ',' + Math.round(b.col[i * 3 + 1] * 255) + ',' +
+        Math.round(b.col[i * 3 + 2] * 255) + ',' + Math.min(1, a).toFixed(3) + ')';
+      if (r < 1.2 * dpr) ctx.fillRect(sx - r, sy - r, r * 2, r * 2);
+      else { ctx.beginPath(); ctx.arc(sx, sy, r, 0, 6.2832); ctx.fill(); }
+    }
+    container.appendChild(cv);
+  }
+
+  var REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var svgSeq = 0;
+  function el(NS, name, attrs) {
+    var e = document.createElementNS(NS, name);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    return e;
+  }
+
   function drawSvg(local, edges, maxW, W, H, opts) {
     var NS = 'http://www.w3.org/2000/svg';
     var grow = 1 + (opts.scale - 1) * 0.55; // 노드·오프셋은 캔버스보다 완만하게 확대
@@ -212,23 +263,49 @@
     svg.setAttribute('role', 'img');
     svg.setAttribute('aria-label', '이 글과 연결된 글 그래프');
 
+    // 빛 번짐용 그라디언트 (미니·모달이 한 문서에 함께 있어 id를 구분한다)
+    var uid = 'pg' + (++svgSeq);
+    var defs = el(NS, 'defs', {});
+    [['n', '#ffb547'], ['c', '#fff1dc']].forEach(function (g) {
+      var grad = el(NS, 'radialGradient', { id: uid + g[0] });
+      grad.appendChild(el(NS, 'stop', { offset: '0', 'stop-color': g[1], 'stop-opacity': '0.75' }));
+      grad.appendChild(el(NS, 'stop', { offset: '0.35', 'stop-color': g[1], 'stop-opacity': '0.28' }));
+      grad.appendChild(el(NS, 'stop', { offset: '1', 'stop-color': g[1], 'stop-opacity': '0' }));
+      defs.appendChild(grad);
+    });
+    svg.appendChild(defs);
+
     edges.forEach(function (e) {
       var norm = e.w / maxW;
       var line = document.createElementNS(NS, 'line');
       line.setAttribute('x1', local[e.a].x); line.setAttribute('y1', local[e.a].y);
       line.setAttribute('x2', local[e.b].x); line.setAttribute('y2', local[e.b].y);
       line.setAttribute('class', 'pg-edge');
-      line.setAttribute('stroke-width', ((1 + 1.4 * norm) * grow).toFixed(2));
-      line.style.opacity = (0.4 + 0.35 * norm).toFixed(2);
+      line.setAttribute('stroke-width', ((0.7 + 1.1 * norm) * grow).toFixed(2));
+      line.style.opacity = ((e.a === 0 ? 0.5 : 0.28) + 0.35 * norm).toFixed(2);
       svg.appendChild(line);
     });
+
+    // 현재 글에서 이웃으로 흐르는 신호
+    if (!REDUCED) {
+      edges.forEach(function (e, k) {
+        if (e.a !== 0) return;
+        var a = local[0], b = local[e.b];
+        var dur = (2.2 + (k % 4) * 0.45).toFixed(2) + 's', begin = (k * 0.37).toFixed(2) + 's';
+        var dot = el(NS, 'circle', { 'class': 'pg-pulse', r: (1.5 * grow).toFixed(1), cx: a.x, cy: a.y, opacity: 0 });
+        dot.appendChild(el(NS, 'animate', { attributeName: 'cx', from: a.x, to: b.x, dur: dur, begin: begin, repeatCount: 'indefinite' }));
+        dot.appendChild(el(NS, 'animate', { attributeName: 'cy', from: a.y, to: b.y, dur: dur, begin: begin, repeatCount: 'indefinite' }));
+        dot.appendChild(el(NS, 'animate', { attributeName: 'opacity', values: '0;0.9;0.9;0', keyTimes: '0;0.15;0.8;1', dur: dur, begin: begin, repeatCount: 'indefinite' }));
+        svg.appendChild(dot);
+      });
+    }
 
     local.forEach(function (d) {
       var g = document.createElementNS(NS, 'g');
       g.setAttribute('class', d.center ? 'pg-node pg-node--center' : 'pg-node');
-      var circle = document.createElementNS(NS, 'circle');
-      circle.setAttribute('cx', d.x); circle.setAttribute('cy', d.y);
-      circle.setAttribute('r', d.r.toFixed(1));
+      var halo = el(NS, 'circle', { 'class': 'pg-halo', cx: d.x, cy: d.y, r: (d.r * (d.center ? 3.4 : 3)).toFixed(1),
+        fill: 'url(#' + uid + (d.center ? 'c' : 'n') + ')' });
+      var circle = el(NS, 'circle', { 'class': 'pg-core', cx: d.x, cy: d.y, r: (d.r * (d.center ? 0.72 : 0.7)).toFixed(1) });
       var label = document.createElementNS(NS, 'text');
       label.setAttribute('x', d.lb.tx.toFixed(1));
       label.setAttribute('y', d.lb.ty.toFixed(1));
@@ -238,7 +315,9 @@
       label.textContent = t.length > opts.trunc ? t.slice(0, opts.trunc) + '…' : t;
       var title = document.createElementNS(NS, 'title');
       title.textContent = t;
-      g.appendChild(title); g.appendChild(circle); g.appendChild(label);
+      g.appendChild(title); g.appendChild(halo); g.appendChild(circle);
+      if (d.center) g.appendChild(el(NS, 'circle', { 'class': 'pg-ring', cx: d.x, cy: d.y, r: (d.r * 1.55).toFixed(1) }));
+      g.appendChild(label);
       if (!d.center) {
         g.addEventListener('click', function () { location.href = d.node.url; });
       }
@@ -302,6 +381,7 @@
     var s = Math.max(1.4, Math.min(W, H) / 260);
     var opts = { trunc: 18, scale: s, large: true };
     var maxW = runLayout(g.local, g.edges, W, H, s, opts);
+    drawBrain(canvasEl, W, H, opts);
     canvasEl.appendChild(drawSvg(g.local, g.edges, maxW, W, H, opts));
   }
 
@@ -330,6 +410,7 @@
         if (W < 180) W = 220; // 측정 실패·숨김 상태 fallback
         var opts = { trunc: 12, scale: 1, large: false };
         var maxW = runLayout(g.local, g.edges, W, MINI_H, 1, opts);
+        drawBrain(canvas, W, MINI_H, opts);
         canvas.appendChild(drawSvg(g.local, g.edges, maxW, W, MINI_H, opts));
       })
       .catch(function (e) {

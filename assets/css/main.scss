@@ -1487,52 +1487,73 @@ html[data-theme="light"] .recent-posts__empty {
   &:hover { color: #42a5f5; }
 }
 
-.post-graph__canvas { display: block; }
+/* 캔버스: 지식그래프(/knowledge-graph/)와 같은 뇌 스타일.
+   테마와 무관하게 어두운 화면으로 둔다(빛나는 점은 어두운 바탕에서만 읽힌다). */
+.post-graph__canvas,
+.pg-modal__canvas {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 75% 65% at 50% 46%, rgba(255, 106, 43, 0.1), transparent 72%),
+    #050404;
+}
+
+.post-graph__canvas { min-height: 240px; }
+
+.pg-brain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
 
 .pg-svg {
+  position: relative;
   display: block;
   width: 100%;
   height: 240px;
 }
 
-.pg-edge { stroke: #6b7684; }
+.pg-edge { stroke: #ffa466; }
+.pg-pulse { fill: #fff2dc; pointer-events: none; }
 
-/* 라벨: halo(paint-order stroke)로 엣지 선 위에서도 읽히게 */
+/* 라벨: halo(paint-order stroke)로 점구름·엣지 위에서도 읽히게 */
 .pg-label {
   font-size: 10.5px;
   font-family: inherit;
   pointer-events: none;
   paint-order: stroke;
-  stroke: rgba(35, 39, 47, 0.9);
-  stroke-width: 3px;
+  stroke: rgba(5, 4, 4, 0.92);
+  stroke-width: 3.2px;
   stroke-linejoin: round;
+  fill: #d9cfc3;
 }
 
-.pg-node {
-  cursor: pointer;
-
-  circle {
-    fill: #9fb3c8;
-    stroke: rgba(255, 255, 255, 0.35);
-    stroke-width: 1;
-    transform-box: fill-box;
-    transform-origin: center;
-    transition: transform 0.15s ease, fill 0.15s ease;
-  }
-
-  .pg-label { fill: #c3cdd9; }
-
-  &:hover circle { fill: #42a5f5; transform: scale(1.3); }
-  &:hover .pg-label { fill: #eaf2fa; }
+.pg-node { cursor: pointer; }
+.pg-node .pg-core {
+  fill: #ffd9a3;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.15s ease, fill 0.15s ease;
 }
-
-.pg-node--center {
-  cursor: default;
-
-  circle { fill: #42a5f5; stroke: rgba(255, 255, 255, 0.5); }
-  .pg-label { fill: #eaf2fa; font-weight: 700; }
-  &:hover circle { transform: none; }
+.pg-node .pg-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.2s ease;
+  pointer-events: none;
 }
+.pg-node:hover .pg-core { fill: #fff; transform: scale(1.35); }
+.pg-node:hover .pg-halo { transform: scale(1.35); }
+.pg-node:hover .pg-label { fill: #fff; }
+
+.pg-node--center { cursor: default; }
+.pg-node--center .pg-core { fill: #fffaf2; }
+.pg-node--center .pg-ring { fill: none; stroke: #fff6ea; stroke-width: 1.2; opacity: 0.9; }
+.pg-node--center .pg-label { fill: #fff; font-weight: 700; }
+.pg-node--center:hover .pg-core,
+.pg-node--center:hover .pg-halo { transform: none; }
 
 html[data-theme="light"] {
   #post-graph { border-color: rgba(0, 0, 0, 0.12); background: rgba(0, 0, 0, 0.02); }
@@ -1540,14 +1561,10 @@ html[data-theme="light"] {
   .post-graph__title { color: #666; }
   #post-graph .post-graph__expand { color: #999; &:hover { color: #0078c8; } }
   #post-graph .post-graph__zoom { color: #999; &:hover { color: #0078c8; } }
-  .pg-edge { stroke: #a8b4c0; }
-  .pg-label { stroke: rgba(255, 255, 255, 0.92); }
-  .pg-node circle { fill: #7d93a8; stroke: rgba(0, 0, 0, 0.2); }
-  .pg-node .pg-label { fill: #3d4650; }
-  .pg-node:hover circle { fill: #0078c8; }
-  .pg-node:hover .pg-label { fill: #10151a; }
-  .pg-node--center circle { fill: #0078c8; }
-  .pg-node--center .pg-label { fill: #10151a; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pg-node .pg-core, .pg-node .pg-halo { transition: none; }
 }
 
 /* ── 그래프 확대 모달 ── */

@@ -40,6 +40,7 @@
 <script src="{{ '/assets/js/mobile-toc.js' | relative_url }}"></script>
 
 <!-- Post Mini Graph View -->
+{% if page.date and page.collection == 'posts' %}<script src="{{ '/assets/js/brain-shape.js' | relative_url }}"></script>{% endif %}
 <script src="{{ '/assets/js/post-graph.js' | relative_url }}"></script>
 
 <!-- Search Keyboard Shortcut ( / , Ctrl/Cmd+K ) -->
