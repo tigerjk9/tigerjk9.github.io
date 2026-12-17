@@ -60,26 +60,20 @@ $doc-font-size-x-large: 17.6px; // ≥1280px (22px → 17.6px, 0.8배)
     pointer-events: none;
   }
 
-  .sidebar-collapsed .masthead__inner-wrap {
-    padding-left: 0;
-    transition: padding-left 0.3s ease-in-out;
-  }
-
-  .sidebar-collapsed #main {
-    margin-left: 0;
-    transition: margin-left 0.3s ease-in-out;
-  }
-
-  /* 사이드바 펼쳐진 상태 (기본) */
-  .masthead__inner-wrap {
-    padding-left: 320px;
-    transition: padding-left 0.3s ease-in-out;
-  }
-
+  /* 사이드바 펼쳐진 상태 (기본).
+     전에는 #main을 320px 밀고 그 안에 사이드바(300px)가 또 자리를 잡아
+     1440px 화면에서 본문 칸이 485px뿐이었다. 밀지 않고 1400px 폭으로 가운데에 둔다. */
+  .masthead__inner-wrap,
   #main {
-    margin-left: 320px;
-    transition: margin-left 0.3s ease-in-out;
+    max-width: 1400px;
+    margin-inline: auto;
   }
+
+  /* 접으면 사이드바 자리를 없애고 본문을 가운데로 모은다 */
+  .sidebar-collapsed #main { max-width: 1100px; }
+  .sidebar-collapsed .sidebar { display: none; }
+  .sidebar-collapsed .page,
+  .sidebar-collapsed .archive { width: 100%; }
 
   .sidebar-toggle {
     left: 10px;
@@ -88,6 +82,13 @@ $doc-font-size-x-large: 17.6px; // ≥1280px (22px → 17.6px, 0.8배)
   .sidebar-collapsed .sidebar-toggle {
     left: 10px;
   }
+}
+
+/* 화면이 1520px보다 좁으면 왼쪽 여백이 없어 고정 토글 버튼(10~59px)이 사이드바 위에 겹친다.
+   사이드바가 있는 페이지에서만 그만큼 안쪽으로 들인다. */
+@media screen and (min-width: 1024px) and (max-width: 1519px) {
+  body:has(#main > .sidebar) #main { padding-inline-start: 64px; }
+  body:has(#main > .sidebar) .masthead__inner-wrap { padding-left: 64px; }
 }
 
 /* 모바일: 오버레이 방식 */
@@ -120,7 +121,25 @@ $doc-font-size-x-large: 17.6px; // ≥1280px (22px → 17.6px, 0.8배)
     opacity: 0;
     pointer-events: none;
     overflow-y: auto;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0 16px 90px; /* 아래는 닫기 버튼(FAB) 자리 */
   }
+
+  /* #main의 등장 애니메이션(fill: both)이 쌓임 맥락을 만들어, 그 안의 사이드바(z 999)가
+     body 바로 아래의 어두운 막(z 998)보다 밑에 깔렸다. 열린 사이드바가 어둡게 보이고
+     링크를 눌러도 막이 받아 닫히기만 했다(390px 실측). 좁은 화면에서는 애니메이션을 끈다. */
+  #main {
+    -webkit-animation: none;
+    animation: none;
+  }
+
+  .sidebar-mobile-header { margin-inline: -16px; }
+
+  .side-cats a,
+  .side-cats a:visited { padding: 0.7em 0.2em; font-size: 0.95rem; }
+  .side-more,
+  .side-more:visited { padding: 0.5em 0; font-size: 0.88rem; }
 
   .sidebar-expanded .sidebar {
     transform: translateX(0);
@@ -178,6 +197,77 @@ $doc-font-size-x-large: 17.6px; // ≥1280px (22px → 17.6px, 0.8배)
   vertical-align: super;
   line-height: 1;
 }
+
+/* 사이드바 카테고리 목록: 이름 왼쪽, 글 수 오른쪽 한 줄 */
+.side-cats {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  li { margin: 0; }
+
+  a,
+  a:visited {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.8em;
+    padding: 0.42em 0.2em;
+    border-bottom: 1px solid rgba(128, 128, 128, 0.14);
+    font-size: 0.8125rem;
+    color: #c9d1d9;
+    text-decoration: none;
+  }
+
+  a:hover { color: #42a5f5; }
+
+  &__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  &__n { flex: none; font-size: 0.9em; font-variant-numeric: tabular-nums; color: #8b949e; }
+}
+
+.side-more,
+.side-more:visited {
+  display: inline-block;
+  margin-top: 0.7em;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #58a6ff;
+  text-decoration: none;
+
+  &:hover { text-decoration: underline; }
+}
+
+html[data-theme="light"] .side-cats a,
+html[data-theme="light"] .side-cats a:visited { color: #24292f; border-bottom-color: rgba(0, 0, 0, 0.08); }
+html[data-theme="light"] .side-cats a:hover { color: #0078c8; }
+html[data-theme="light"] .side-cats__n { color: #6b7280; }
+html[data-theme="light"] .side-more,
+html[data-theme="light"] .side-more:visited { color: #0969da; }
+
+/* 태그 페이지의 간단한 글 목록 (posts-taxonomy.html compact=true).
+   카드형 목록을 쓰면 태그 1,500여 개 × 글 목록으로 HTML이 18MB였다. */
+.tax-list {
+  list-style: none;
+  margin: 0 0 0.5em;
+  padding: 0;
+
+  li {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1em;
+    padding: 0.35em 0;
+    border-bottom: 1px solid rgba(128, 128, 128, 0.12);
+    font-size: 0.85em;
+  }
+
+  a { text-decoration: none; word-break: keep-all; }
+  a:hover { text-decoration: underline; }
+
+  time { flex: none; font-size: 0.85em; font-variant-numeric: tabular-nums; color: #8b949e; }
+}
+
+html[data-theme="light"] .tax-list time { color: #6b7280; }
 
 /* --- 사이드바 섹션 접기/펼치기 --- */
 
@@ -1688,6 +1778,18 @@ html[data-theme="light"] {
     display: block;
     margin: 0 0 1.5em;
   }
+
+  /* post-graph.js가 좁은 화면에서 그래프를 본문 뒤로 옮긴다 */
+  #post-graph.post-graph--after {
+    clear: both;
+    float: inline-start;
+    width: 100%;
+    margin: 2em 0 0;
+  }
+
+  /* 목차는 오른쪽 아래 버튼(#mobile-toc-btn)의 서랍으로 연다. 본문 위에는 두지 않는다 */
+  .page__content .sidebar__right .toc { display: none; }
+  .page__content .sidebar__right:not(:has(#post-graph)) { margin: 0; }
 }
 
 // ──────────────────────────────────────────────────────────────

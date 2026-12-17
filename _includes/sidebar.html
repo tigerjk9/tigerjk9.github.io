@@ -17,7 +17,7 @@
         {% endif %}
         {% if s.html %}
           <div class="sidebar-section__content">
-            {% include {{ s.html }} %}
+            {% if s.cached %}{% include_cached {{ s.html }} %}{% else %}{% include {{ s.html }} %}{% endif %}
           </div>
         {% endif %}
         {% if s.text %}

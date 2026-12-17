@@ -108,8 +108,10 @@ author:
 sidebar:
   - title: "Categories"
     html: sidebar/categories.html
+    cached: true # 페이지마다 같은 내용이라 한 번만 만든다
   - title: "Tag Cloud"
     html: sidebar/tag_cloud.html
+    cached: true
   - title: "최근 방문"
     html: sidebar/recent-posts.html
   - title: "저서"

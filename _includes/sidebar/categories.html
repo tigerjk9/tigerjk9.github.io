@@ -1,15 +1,18 @@
+{%- comment -%}
+  글 많은 순으로 위 12개만 한 줄씩(이름 왼쪽, 글 수 오른쪽) 보여 주고
+  나머지는 카테고리 페이지로 보낸다. 46개를 전부 두 줄씩 늘어놓으면
+  모바일 사이드바에서 이 목록만 2,000px를 넘었다.
+  정렬: "100000+글수|이름" 문자열을 만들어 정렬한 뒤 뒤집는다.
+{%- endcomment -%}
+{% capture sc_raw %}{% for category in site.categories %}{% assign sc_name = category[0] | strip %}{% if sc_name != '' %}{{ category[1].size | plus: 100000 }}|{{ category[0] }};;{% endif %}{% endfor %}{% endcapture %}
+{% assign sc_items = sc_raw | split: ';;' | sort | reverse %}
 <div class="site-post-count">
   총 <strong>{{ site.posts | size }}</strong>개 포스트
 </div>
-<div class="nav__list">
-  <ul>
-    {% for category in site.categories %}
-      <li>
-        <a href="{{ site.baseurl }}/categories/#{{ category[0] | slugify }}" class="nav__item">
-          {{ category[0] }}
-          <span class="nav__sub-title">({{ category[1].size }})</span>
-        </a>
-      </li>
-    {% endfor %}
-  </ul>
-</div>
+<ul class="side-cats">
+  {% for sc_item in sc_items limit: 12 %}
+    {% assign sc_pair = sc_item | split: '|' %}
+    <li><a href="{{ site.baseurl }}/categories/#{{ sc_pair[1] | slugify }}"><span class="side-cats__name">{{ sc_pair[1] }}</span><span class="side-cats__n">{{ sc_pair[0] | minus: 100000 }}</span></a></li>
+  {% endfor %}
+</ul>
+<a class="side-more" href="{{ '/categories/' | relative_url }}">카테고리 {{ sc_items | size }}개 전체 보기 <span aria-hidden="true">→</span></a>

@@ -7,9 +7,6 @@
   태그 페이지에서는 tags=true로 부른다. 태그는 천 개가 넘으므로 글이
   5편 이상인 태그만 내보내고, 스크립트가 그중 위 60개만 쓴다.
 {%- endcomment -%}
-{% assign cb_items = site.categories %}{% assign cb_word = '카테고리' %}
-{% if include.kind == 'tags' %}{% assign cb_items = site.tags %}{% assign cb_word = '태그' %}{% endif %}
-{% assign cb_min = include.min | default: 1 %}
 {% assign cb_base = '' %}{% if include.home %}{% assign cb_base = '/categories/' | relative_url %}{% endif %}
 {% assign cb_tax = site.categories %}{% assign cb_word = '카테고리' %}{% assign cb_min = 1 %}
 {% if include.tags %}{% assign cb_tax = site.tags %}{% assign cb_word = '태그' %}{% assign cb_min = 5 %}{% endif %}
