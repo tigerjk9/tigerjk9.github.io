@@ -198,6 +198,48 @@ $doc-font-size-x-large: 17.6px; // ≥1280px (22px → 17.6px, 0.8배)
   line-height: 1;
 }
 
+/* 글 끝 이전/다음 버튼: 어느 글로 가는지 제목을 함께 보여 준다 */
+.pagination--pager {
+  .pager__dir { display: block; }
+  .pager__title {
+    display: block;
+    margin-top: 0.3em;
+    overflow: hidden;
+    font-size: 0.8em;
+    font-weight: 400;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    opacity: 0.85;
+  }
+}
+
+/* 좁은 화면에서는 한 줄에 몇 글자밖에 안 들어가므로 제목을 두 줄까지 보여 준다.
+   두 버튼 높이가 달라지지 않게 줄을 flex로 맞춘다. */
+@media (max-width: 767px) {
+  .pagination:has(> .pagination--pager) { display: flex; }
+
+  .pagination--pager {
+    padding: 0.9em 0.8em;
+
+    .pager__title {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      white-space: normal;
+      word-break: keep-all;
+    }
+  }
+}
+
+/* 상단 메뉴에서 다른 사이트로 나가는 항목 표시 */
+.masthead__menu-item a[target="_blank"]::after {
+  content: "↗";
+  margin-left: 0.25em;
+  font-size: 0.8em;
+  opacity: 0.6;
+}
+
 /* 사이드바 카테고리 목록: 이름 왼쪽, 글 수 오른쪽 한 줄 */
 .side-cats {
   list-style: none;

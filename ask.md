@@ -2,7 +2,7 @@
 layout: default
 title: "AI에게 묻기"
 permalink: /ask/
-description: "AI·교육 논문 리뷰·아티클 140여 편을 근거로 답하는 리서치 어시스턴트. 질문하면 관련 연구의 발견과 시사점을 출처와 함께 알려준다."
+description: "AI·교육 논문 리뷰·아티클을 근거로 답하는 리서치 어시스턴트. 질문하면 관련 연구의 발견과 시사점을 출처와 함께 알려준다."
 ---
 
 <style>
@@ -196,7 +196,7 @@ description: "AI·교육 논문 리뷰·아티클 140여 편을 근거로 답하
     <h1>&#128172; AI에게 묻기</h1>
     <a class="ak-back" href="/research/">&#8592; 리서치 허브</a>
   </div>
-  <p class="ak-desc">AI·교육 논문 리뷰·아티클 <b id="ak-total">140여</b>편을 근거로 답하는 리서치 어시스턴트. 답변의 모든 주장에는 근거 논문이 붙는다. 근거가 없으면 없다고 말한다.</p>
+  <p class="ak-desc">AI·교육 논문 리뷰·아티클<span id="ak-total-wrap" hidden> <b id="ak-total"></b>편</span>을 근거로 답하는 리서치 어시스턴트. 답변의 모든 주장에는 근거 논문이 붙는다. 근거가 없으면 없다고 말한다.</p>
 
   <div id="ak-thread" aria-live="polite"></div>
 
@@ -409,7 +409,7 @@ description: "AI·교육 논문 리뷰·아티클 140여 편을 근거로 답하
     inputbar.hidden = false;
     disclaim.hidden = false;
     examplesEl.style.display = '';
-    if (h && h.posts) document.getElementById('ak-total').textContent = h.posts;
+    if (h && h.posts) { document.getElementById('ak-total').textContent = h.posts; document.getElementById('ak-total-wrap').hidden = false; }
     // 방문자 본인 키로 이용 중이면 표시 + 키 삭제 수단 제공
     if (getGKey() && !document.getElementById('ak-gkey-bar')) {
       var bar = document.createElement('p');
@@ -427,7 +427,7 @@ description: "AI·교육 논문 리뷰·아티클 140여 편을 근거로 답하
 
   function lockedUi(h) {
     examplesEl.style.display = 'none';
-    if (h && h.posts) document.getElementById('ak-total').textContent = h.posts;
+    if (h && h.posts) { document.getElementById('ak-total').textContent = h.posts; document.getElementById('ak-total-wrap').hidden = false; }
     var byok = Boolean(h && h.byok); // 백엔드가 방문자 키 모드를 지원할 때만 키 입력 UI 노출
     var n = document.createElement('div');
     n.className = 'ak-notice';

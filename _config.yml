@@ -26,6 +26,7 @@ enable_copy_code_button: true
 
 # Site Settings
 locale                    : "ko-KR"
+date_format               : "%Y.%m.%d" # 글 끝 "업데이트" 날짜. 없으면 테마 기본값 "December 16, 2026"
 title                     : "닷커넥터의 지식과 경험의 발자국"
 title_separator           : "-"
 name                      : "김진관(닷커넥터)"
@@ -106,10 +107,10 @@ author:
 
 # Site Structure
 sidebar:
-  - title: "Categories"
+  - title: "카테고리"
     html: sidebar/categories.html
     cached: true # 페이지마다 같은 내용이라 한 번만 만든다
-  - title: "Tag Cloud"
+  - title: "태그"
     html: sidebar/tag_cloud.html
     cached: true
   - title: "최근 방문"
