@@ -382,6 +382,18 @@ html[data-theme="light"] .tax-list time { color: #6b7280; }
     scrollbar-color: rgba(128,128,128,0.4) transparent;
   }
 
+  /* 카테고리·태그는 상위 12개·30개만 실으므로 내부 스크롤 없이 전부 펼친다 (2026-12-17) */
+  .sidebar-section:not(.collapsed) .sidebar-section__content:has(.side-cats, .tag-cloud) {
+    max-height: none !important;
+    overflow-y: visible !important;
+  }
+
+  /* 위 캡의 !important가 접힘(max-height: 0)을 이겨 접어도 빈 자리가 남았다 */
+  .sidebar-section.collapsed .sidebar-section__content {
+    max-height: 0 !important;
+    overflow: hidden !important;
+  }
+
   .sidebar-section__content::-webkit-scrollbar { width: 4px; }
   .sidebar-section__content::-webkit-scrollbar-track { background: transparent; }
   .sidebar-section__content::-webkit-scrollbar-thumb {
