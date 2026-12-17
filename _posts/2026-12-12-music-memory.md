@@ -1,7 +1,7 @@
 ---
 title: "노래는 어떻게 기억을 붙드는 것일까?"
 date: 2026-12-12 05:55:00 +0900
-categories: [교육, 음악]
+categories: [교육, 학습과학]
 tags: [음악, 기억, 교가, 음악교육]
 description: "아낀 시간으로 들어온 일 가운데 하나가 27학년도 교가 영상 제작이었다. 교가를 만들며 드는 생각이 있다."
 permalink: /post/music-memory/

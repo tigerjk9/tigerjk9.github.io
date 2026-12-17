@@ -1,7 +1,7 @@
 ---
 title: "창의성은 답이 아니라 질문에서 시작될까?"
 date: 2026-12-12 05:50:00 +0900
-categories: [교육, 창의성]
+categories: [교육, 심리학]
 tags: [창의성, 질문, 문제발견, QFT]
 description: "6학년 과학 수업에서 한 아이가 손을 들고 물었다. '선생님, 이거 AI한테 물어보면 바로 답 나오잖아요?'"
 permalink: /post/creativity-questions/

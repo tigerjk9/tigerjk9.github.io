@@ -1,7 +1,7 @@
 ---
 title: "생성형 AI: 학생들을 위한 올바른 이해와 활용"
 date: 2026-06-24 23:40:33 +0900
-categories: [AI, 디지털 리터러시]
+categories: [AI, 교육]
 tags: [생성형AI, AI윤리, 디지털 시민성, 비판적사고, 정보보호, AI활용법, 자기주도학습, 디지털의존]
 header:
   teaser: /assets/generative-ai-student-guide-thumb.jpg
