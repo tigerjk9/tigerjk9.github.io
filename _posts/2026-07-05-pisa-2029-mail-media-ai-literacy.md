@@ -1,7 +1,7 @@
 ---
 title: "PISA 2029 미디어·AI 리터러시와 교육의 새로운 방향"
 date: 2026-07-05 14:31:49 +0900
-categories: [교육정책, 디지털 리터러시]
+categories: [교육정책, 교육]
 tags: [AI, AI리터러시, 미디어리터러시, PISA, 교육혁신, 미래교육, 디지털교육, AI윤리]
 header:
   teaser: /assets/pisa-2029-mail-media-ai-literacy-thumb.jpg
