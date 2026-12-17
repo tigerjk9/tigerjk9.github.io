@@ -520,7 +520,7 @@
       '</b></span><span>군집 <b>' + communities.length + '</b></span>';
 
     // ── 상태 ──
-    var state = { sel: null, selNbr: null, filter: null, hoverComm: null, search: null, hover: null };
+    var state = { sel: null, selNbr: null, scene: null, filter: null, hoverComm: null, search: null, hover: null };
     var W = 1, H = 1, DPR = 1;
     var cam = { yaw: CONFIG.YAW0, pitch: CONFIG.PITCH0, dist: CONFIG.DIST * 1.25,
       tYaw: CONFIG.YAW0, tPitch: CONFIG.PITCH0, tDist: CONFIG.DIST, ox: 0, oy: 0, tOx: 0, tOy: 0 };
@@ -561,12 +561,13 @@
     }
 
     // ── 강조 목표값 계산 ──
-    function focused() { return !!(state.sel || state.filter !== null || state.search || state.hoverComm !== null); }
+    function focused() { return !!(state.sel || state.scene || state.filter !== null || state.search || state.hoverComm !== null); }
     function recompute() {
       var i, F = CONFIG.FADE;
       for (i = 0; i < N; i++) {
         var n = nodes[i], v = 1;
         if (state.sel) v = state.selNbr.has(i) ? 1 : F * 0.7;
+        else if (state.scene) v = state.scene.set.has(i) ? 1 : (state.scene.comms.has(n.comm) ? state.scene.dim : F);
         else {
           if (state.filter !== null && n.comm !== state.filter) v = F;
           if (state.search && !state.search.has(i)) v = F;
@@ -586,15 +587,16 @@
     var hCount = 0, hColor = [1, 0.6, 0.3];
     function updateHighlightEdges() {
       if (!G) return;
-      if (!state.sel) { hCount = 0; return; }
-      var list = adj[state.sel.idx], p = new Float32Array(list.length * 6), a = new Float32Array(list.length * 2);
+      var list = state.sel ? adj[state.sel.idx] : (state.scene ? state.scene.edges : []);
+      if (!list.length) { hCount = 0; return; }
+      var p = new Float32Array(list.length * 6), a = new Float32Array(list.length * 2);
       list.forEach(function (ei, k) {
         var e = edges[ei], s = nodes[e.source], t = nodes[e.target];
         p.set([s.x, s.y, s.z, t.x, t.y, t.z], k * 6);
         var w = 0.35 + Math.min(e.weight, 8) * 0.07; a[k * 2] = w; a[k * 2 + 1] = w;
       });
       G.set(B.hPos, p); G.set(B.hA, a); hCount = list.length * 2;
-      var c = hexRgb(color(state.sel.comm)); hColor = [c[0] * 0.5 + 0.5, c[1] * 0.5 + 0.45, c[2] * 0.5 + 0.4];
+      var c = hexRgb(color(state.sel ? state.sel.comm : state.scene.comm)); hColor = [c[0] * 0.5 + 0.5, c[1] * 0.5 + 0.45, c[2] * 0.5 + 0.4];
     }
 
     // ── 신호 펄스: 엣지를 따라 흐르는 빛 ──
@@ -685,6 +687,7 @@
       markers.forEach(function (m) {
         var q = projectPoint(m.x, m.y, m.z);
         var on = state.filter === null ? (state.hoverComm === null || state.hoverComm === m.comm) : state.filter === m.comm;
+        if (state.scene) on = state.scene.comms.has(m.comm);
         if (state.sel) on = false;
         var op = smooth(0.42, 0.62, q.fade) * (on ? 1 : 0.18) * smooth(0.8, 1, form);
         m.sx = q.x; m.sy = q.y; m.op = op;
@@ -699,6 +702,9 @@
           items.push({ x: sx[j] + nodes[j].r * ps / sw[j] + 8, y: sy[j], text: short(nodes[j].label, 22), cls: 'kg-label--node', op: 0.9, pri: 2 + nodes[j].degree / 1000 });
         });
       } else {
+        if (state.scene) state.scene.named.forEach(function (j) {
+          items.push({ x: sx[j] + nodes[j].r * ps / sw[j] + 12, y: sy[j], text: short(nodes[j].label, 26), cls: 'kg-label--sel', op: 1, pri: 5 });
+        });
         // 가까이 볼수록 허브 글 제목을 더 드러낸다
         var z = clamp((CONFIG.DIST - cam.dist) / (CONFIG.DIST - CONFIG.DIST_MIN), 0, 1);
         var count = form < 1 ? 0 : Math.round(6 + z * 46), shown = 0;
@@ -839,6 +845,7 @@
       var time = (now - t0) / 1000;
       if (form < 1) form = Math.min(1, Math.max(form, (now - t0) / 2400));   // 느린 기기에서도 2.4초 안에 끝낸다
       if (auto && !tour.on && !state.sel && !dragging && now - lastInteract > 2600) cam.tYaw += dt * 0.085;
+      if (tour.on && !tour.paused && !tour.hold && !REDUCED) cam.tYaw += dt * tour.drift;   // 장면마다 천천히 흐른다
       if (tour.on) tourTick(now);
       var k = Math.min(1, dt * 7);
       cam.yaw += (cam.tYaw - cam.yaw) * k; cam.pitch += (cam.tPitch - cam.pitch) * k;
@@ -1051,41 +1058,171 @@
     autoBtn.addEventListener('click', function () { auto = !auto; lastInteract = -1e9; syncAuto(); });
     syncAuto();
 
-    // ── 군집 순회: 군집을 하나씩 비추며 차례로 돈다 ──
-    // 손으로 그래프를 만지거나(끌기·휠·점·범례·검색) Esc를 누르면 끝난다. 끝나도 보던 군집은 그대로 둔다.
-    var TOUR_DWELL = 6.5;
-    var tour = { on: false, paused: false, hold: false, order: [], at: 0, t: 0 };
-    var tourEl = $('kg-tour'), tourBtn = $('kg-tour-btn'), tourBar = tourEl.querySelector('#kg-tour-bar i');
+    // ── 군집 순회: 장면이 이어지는 이야기로 돈다 ──
+    // 여는 장면 → 군집마다 [전경 → 중심 글 → 다음 군집으로 건너는 다리] → 닫는 장면 → 처음으로.
+    // 순서는 가장 큰 군집에서 출발해, 아직 안 간 군집 가운데 지금 군집과 가장 굵게 이어진 곳으로 간다.
+    // 손으로 그래프를 만지거나(끌기·휠·점·범례·검색) Esc를 누르면 끝난다.
+    var tour = { on: false, paused: false, hold: false, steps: [], order: [], at: 0, t: 0, dur: 6, drift: 0.03, prev: 0 };
+    var tourEl = $('kg-tour'), tourBtn = $('kg-tour-btn'), tourBar = $('kg-tour-bar'), tourBody = $('kg-tour-posts');
     var tourPauseBtn = $('kg-tour-pause');
+    var byComm = new Map();
+    nodes.forEach(function (n) { if (!byComm.has(n.comm)) byComm.set(n.comm, []); byComm.get(n.comm).push(n); });
+    // 군집 쌍 사이의 연결 (굵은 순)
+    var bridges = new Map();
+    edges.forEach(function (e, ei) {
+      var a = nodes[e.source].comm, b = nodes[e.target].comm;
+      if (a === b) return;
+      var k = a < b ? a + '|' + b : b + '|' + a;
+      if (!bridges.has(k)) bridges.set(k, []);
+      bridges.get(k).push(ei);
+    });
+    bridges.forEach(function (l) { l.sort(function (x, y) { return edges[y].weight - edges[x].weight; }); });
+    function bridgeOf(a, b) { return bridges.get(a < b ? a + '|' + b : b + '|' + a) || []; }
+    // 월별 글 수 (전체 기간을 같은 축으로)
+    function ym(d) { return d ? d.slice(0, 7) : ''; }
+    var months = [];
+    (function () {
+      var ds = nodes.map(function (n) { return ym(n.date); }).filter(Boolean).sort();
+      if (!ds.length) return;
+      var y = +ds[0].slice(0, 4), m = +ds[0].slice(5, 7), end = ds[ds.length - 1];
+      for (var g = 0; g < 240; g++) {
+        var key = y + '-' + (m < 10 ? '0' : '') + m;
+        months.push(key);
+        if (key >= end) break;
+        if (++m > 12) { m = 1; y++; }
+      }
+    })();
+    function dot(key) { return key.replace('-', '.'); }
+    var tourInfo = new Map();
+    function infoOf(c) {
+      if (tourInfo.has(c)) return tourInfo.get(c);
+      var list = byComm.get(c) || [], per = months.map(function () { return 0; }), tags = new Map();
+      list.forEach(function (n) {
+        var k = months.indexOf(ym(n.date)); if (k >= 0) per[k]++;
+        new Set(n.tags || []).forEach(function (t) { tags.set(t, (tags.get(t) || 0) + 1); });
+      });
+      var first = per.findIndex(function (v) { return v > 0; }), peak = 0;
+      per.forEach(function (v, k) { if (v > per[peak]) peak = k; });
+      var hub = list.slice().sort(function (a, b) { return b.degree - a.degree; })[0];
+      var out = 0, nbr = hub ? neighborsOf(hub) : new Set();
+      nbr.forEach(function (j) { if (nodes[j].comm !== c) out++; });
+      var info = { list: list, per: per, first: first, peak: peak, hub: hub, nbr: nbr, out: out,
+        tags: Array.from(tags.entries()).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 4).map(function (e) { return e[0]; }) };
+      tourInfo.set(c, info);
+      return info;
+    }
     function tourOrder() {
-      // 지금 보는 쪽에서 가장 가까운 군집부터, 가까운 이웃 순으로 이어 간다
-      var e = eyePos(), rest = markers.slice(), cur = null, best = -Infinity;
-      rest.forEach(function (m) { var d = m.x * e[0] + m.y * e[1] + m.z * e[2]; if (d > best) { best = d; cur = m; } });
-      var out = [];
-      while (cur) {
-        out.push(cur.comm); rest.splice(rest.indexOf(cur), 1);
-        var nxt = null, nd = Infinity;
-        rest.forEach(function (m) { var d = Math.hypot(m.x - cur.x, m.y - cur.y, m.z - cur.z); if (d < nd) { nd = d; nxt = m; } });
+      var rest = markers.map(function (m) { return m.comm; });
+      if (!rest.length) return [];
+      var cur = rest.slice().sort(function (a, b) { return commSize.get(b) - commSize.get(a); })[0], out = [];
+      while (cur !== undefined) {
+        out.push(cur); rest.splice(rest.indexOf(cur), 1);
+        var nxt = undefined, best = -Infinity, cm = markerOf.get(cur);
+        rest.forEach(function (c) {
+          // 연결 굵기가 먼저, 같으면 가까운 쪽
+          var w = 0; bridgeOf(cur, c).forEach(function (ei) { w += edges[ei].weight; });
+          var m = markerOf.get(c), score = w - 0.001 * Math.hypot(m.x - cm.x, m.y - cm.y, m.z - cm.z);
+          if (score > best) { best = score; nxt = c; }
+        });
         cur = nxt;
       }
       return out;
     }
-    function tourShow() {
-      var c = tour.order[tour.at], m = markerOf.get(c);
-      tour.t = 0;
-      state.filter = 'x'; setFilter(c, false);
-      if (m) lookAtPoint(m.x, m.y, m.z, W <= 720 ? 3.0 : 2.75);
-      tourEl.style.setProperty('--c', color(c));
-      $('kg-tour-name').textContent = commLabel.get(c);
-      $('kg-tour-meta').textContent = '글 ' + commSize.get(c) + '편 · ' + (tour.at + 1) + '/' + tour.order.length;
-      $('kg-tour-posts').innerHTML = byDegree.filter(function (n) { return n.comm === c; }).slice(0, 3).map(function (n) {
-        return '<button type="button" class="kg-tour-post" data-idx="' + n.idx + '"><span>' + esc(n.label) + '</span><em>' + esc(n.date || '') + '</em></button>';
-      }).join('');
+    function spark(per, col, peak) {
+      var mx = Math.max.apply(null, per.concat([1])), w = 100 / per.length;
+      return '<svg class="kg-tour-spark" viewBox="0 0 100 22" preserveAspectRatio="none" aria-hidden="true">' + per.map(function (v, k) {
+        var h = v ? Math.max(1.5, 20 * v / mx) : 0.6;
+        return '<rect x="' + (k * w + w * 0.12).toFixed(2) + '" y="' + (22 - h).toFixed(2) + '" width="' + (w * 0.76).toFixed(2) + '" height="' + h.toFixed(2) +
+          '" fill="' + (v ? col : 'rgba(255,255,255,0.14)') + '" opacity="' + (k === peak ? 1 : 0.55) + '"/>';
+      }).join('') + '</svg><div class="kg-tour-axis"><span>' + dot(months[0] || '') + '</span><span>' + dot(months[months.length - 1] || '') + '</span></div>';
     }
+    function postBtn(n, lead) {
+      return '<button type="button" class="kg-tour-post" data-idx="' + n.idx + '">' + (lead ? '<i>' + lead + '</i>' : '') +
+        '<span>' + esc(n.label) + '</span><em>' + esc((n.date || '').slice(0, 7).replace('-', '.')) + '</em></button>';
+    }
+    function chips(list) { return list.length ? '<div class="kg-tour-chips">' + list.map(function (t) { return '<span>#' + esc(t) + '</span>'; }).join('') + '</div>' : ''; }
+    function setScene(sc) {
+      state.scene = sc;
+      state.filter = 'x'; setFilter(sc && sc.legend !== undefined ? sc.legend : null, false);
+    }
+    function tourHead(c, name, meta) {
+      tourEl.style.setProperty('--c', c === null ? '#ff6a2b' : color(c));
+      $('kg-tour-name').textContent = name;
+      $('kg-tour-meta').textContent = meta;
+    }
+    function tourShow() {
+      var st = tour.steps[tour.at], K = tour.order.length, c = st.c, m, info, html = '';
+      tour.t = 0; tour.dur = 6; tour.drift = 0.03;
+      if (st.type === 'intro') {
+        setScene(null);
+        cam.tDist = CONFIG.DIST; cam.tPitch = CONFIG.PITCH0; tour.drift = 0.14; tour.dur = 6.5;
+        tourHead(null, '글 ' + N.toLocaleString() + '편의 지도', '여는 장면');
+        html = '<p>글 ' + N.toLocaleString() + '편이 태그로 이어져 군집 ' + K + '개를 이룹니다. 가장 큰 군집 <b>' + esc(commLabel.get(tour.order[0])) +
+          '</b>에서 출발해, 가장 굵게 이어진 이웃 군집으로 차례로 건너갑니다.</p>';
+      } else if (st.type === 'overview') {
+        info = infoOf(c); m = markerOf.get(c);
+        setScene({ set: new Set(), comms: new Set([c]), dim: 1, edges: [], named: [], comm: c, legend: c });
+        lookAtPoint(m.x, m.y, m.z, W <= 720 ? 3.0 : 2.8);
+        tourHead(c, commLabel.get(c), (st.k + 1) + '/' + K + ' · 전경');
+        html = '<p>글 ' + commSize.get(c) + '편이 모인 군집입니다.' + (info.first >= 0 ? ' ' + dot(months[info.first]) + '에 첫 글이 올라왔고, ' +
+          dot(months[info.peak]) + '에 ' + info.per[info.peak] + '편으로 가장 활발했습니다.' : '') + '</p>' + spark(info.per, color(c), info.peak) + chips(info.tags);
+      } else if (st.type === 'hub') {
+        info = infoOf(c);
+        setScene({ set: info.nbr, comms: new Set([c]), dim: 0.28, edges: adj[info.hub.idx], named: [info.hub.idx], comm: c, legend: c });
+        lookAtPoint(info.hub.x, info.hub.y, info.hub.z, W <= 720 ? 2.5 : 2.15);
+        tourHead(c, commLabel.get(c), (st.k + 1) + '/' + K + ' · 중심 글');
+        html = '<p>이 군집에서 가장 많이 이어진 글입니다. 이웃한 글 ' + (info.nbr.size - 1) + '편 가운데 ' +
+          (info.out ? info.out + '편은 다른 군집에 있습니다.' : '다른 군집에 있는 글은 없습니다.') + '</p>' + postBtn(info.hub, '중심');
+      } else if (st.type === 'bridge') {
+        var nx = st.next, list = bridgeOf(c, nx), top = list.slice(0, 3), a = markerOf.get(c), b = markerOf.get(nx);
+        var set = new Set(); top.forEach(function (ei) { set.add(edges[ei].source); set.add(edges[ei].target); });
+        setScene({ set: set, comms: new Set([c, nx]), dim: 0.42, edges: top, named: top.length ? [edges[top[0]].source, edges[top[0]].target] : [], comm: nx });
+        // 가장 굵은 연결의 두 글 사이를 본다. 연결이 없으면 두 군집 표지 사이
+        var ea = top.length ? nodes[edges[top[0]].source] : a, eb = top.length ? nodes[edges[top[0]].target] : b;
+        var mid = surfacePoint((ea.x + eb.x) / 2 - CEN[0], (ea.y + eb.y) / 2 - CEN[1], (ea.z + eb.z) / 2 - CEN[2], 1.05);
+        lookAtPoint(mid[0], mid[1], mid[2], 3.15); tour.dur = top.length ? 6 : 4; tour.drift = 0.05;
+        tourHead(nx, '→ ' + commLabel.get(nx), (st.k + 1) + '/' + K + ' · 다리');
+        if (top.length) {
+          var e0 = edges[top[0]], p = nodes[e0.source], q = nodes[e0.target];
+          if (p.comm !== c) { var sw2 = p; p = q; q = sw2; }
+          var shared = (p.tags || []).filter(function (t) { return (q.tags || []).indexOf(t) !== -1; }).slice(0, 4);
+          html = '<p>다음 군집으로 건너갑니다. 두 군집은 글 ' + list.length + '쌍으로 이어져 있고, 가장 굵은 연결은 이 두 글입니다.</p>' +
+            postBtn(p, '여기') + postBtn(q, '다음') + chips(shared);
+        } else {
+          html = '<p>다음 군집과 직접 이어진 글은 없습니다. 멀리 건너갑니다.</p>';
+        }
+      } else {
+        setScene(null);
+        cam.tDist = CONFIG.DIST; cam.tPitch = CONFIG.PITCH0; tour.drift = 0.14; tour.dur = 9;
+        var bestN = null, bestOut = -1;
+        nodes.forEach(function (n) {
+          var o = 0; adj[n.idx].forEach(function (ei) { var e = edges[ei], other = nodes[e.source === n.idx ? e.target : e.source]; if (other.comm !== n.comm) o++; });
+          if (o > bestOut) { bestOut = o; bestN = n; }
+        });
+        tourHead(null, '한 바퀴를 돌았습니다', '닫는 장면');
+        html = '<p>군집 ' + K + '개를 모두 지났습니다. 군집 사이를 가장 많이 이은 글은 아래 글로, 다른 군집의 글 ' + bestOut + '편과 이어집니다. 잠시 뒤 처음부터 다시 돕니다.</p>' + postBtn(bestN, '다리');
+      }
+      tourBody.innerHTML = html;
+      tourSegs();
+    }
+    function tourSegs() {
+      var st = tour.steps[tour.at], K = tour.order.length, segs = tourBar.children, f = Math.min(1, tour.t / tour.dur);
+      var beat = st.type === 'overview' ? 0 : st.type === 'hub' ? 1 : 2;
+      for (var g = 0; g < segs.length; g++) {
+        var v = st.type === 'intro' ? 0 : st.type === 'outro' ? 1 : g < st.k ? 1 : g > st.k ? 0 : (beat + f) / 3;
+        segs[g].firstChild.style.transform = 'scaleX(' + v.toFixed(3) + ')';
+      }
+    }
+    // 이전·다음은 군집 단위로 움직인다
     function tourGo(step) {
       if (!tour.on) return;
-      tour.at = (tour.at + step + tour.order.length) % tour.order.length;
-      tourShow();
+      var n = tour.steps.length, at = tour.at;
+      for (var g = 0; g < n; g++) {
+        at = (at + step + n) % n;
+        var t = tour.steps[at].type;
+        if (t === 'overview' || t === 'intro' || t === 'outro') break;
+      }
+      tour.at = at; tourShow();
     }
     function tourPause(p) {
       tour.paused = p;
@@ -1098,24 +1235,36 @@
       var dt = Math.min(1, (now - (tour.prev || now)) / 1000); tour.prev = now;
       if (tour.paused || tour.hold) return;
       tour.t += dt;
-      tourBar.style.transform = 'scaleX(' + Math.min(1, tour.t / TOUR_DWELL).toFixed(3) + ')';
-      if (tour.t >= TOUR_DWELL) tourGo(1);
+      tourSegs();
+      if (tour.t >= tour.dur) { tour.at = (tour.at + 1) % tour.steps.length; tourShow(); }
     }
     function startTour() {
       if (tour.on || !markers.length) return;
       searchInput.value = ''; state.search = null; results = []; renderResults();
       deselect();
-      tour.order = tourOrder(); tour.at = 0; tour.on = true; tour.hold = false; tourPause(false);
+      tour.order = tourOrder();
+      tour.steps = [{ type: 'intro' }];
+      tour.order.forEach(function (c, k) {
+        tour.steps.push({ type: 'overview', c: c, k: k }, { type: 'hub', c: c, k: k });
+        if (k < tour.order.length - 1) tour.steps.push({ type: 'bridge', c: c, k: k, next: tour.order[k + 1] });
+      });
+      tour.steps.push({ type: 'outro' });
+      tourBar.innerHTML = tour.order.map(function () { return '<i><b></b></i>'; }).join('');
+      tour.at = 0; tour.on = true; tour.hold = false; tour.prev = 0; tourPause(false);
       tourEl.hidden = false;
       tourBtn.classList.add('is-on'); tourBtn.setAttribute('aria-pressed', 'true');
       if (hint) hint.classList.add('is-hidden');
       layoutOffsets();
       tourShow();
     }
+    // 끝내면 보던 군집만 밝힌 채로 남긴다
     function stopTour() {
       if (!tour.on) return;
+      var st = tour.steps[tour.at];
       tour.on = false; tourEl.hidden = true;
       tourBtn.classList.remove('is-on'); tourBtn.setAttribute('aria-pressed', 'false');
+      state.scene = null;
+      state.filter = 'x'; setFilter(st && st.c !== undefined ? (st.type === 'bridge' ? st.next : st.c) : null, false);
       lastInteract = performance.now();
       layoutOffsets();
     }
@@ -1127,10 +1276,10 @@
     // 카드를 읽는 동안에는 넘어가지 않는다
     tourEl.addEventListener('mouseenter', function () { tour.hold = true; });
     tourEl.addEventListener('mouseleave', function () { tour.hold = false; });
-    $('kg-tour-posts').addEventListener('click', function (ev) {
+    tourBody.addEventListener('click', function (ev) {
       var b = ev.target.closest('.kg-tour-post'); if (!b) return;
       var n = nodes[+b.dataset.idx];
-      state.filter = 'x'; setFilter(null); select(n, true);
+      stopTour(); state.filter = 'x'; setFilter(null); select(n, true);
     });
 
     // ── 포인터: 회전·확대·호버·클릭 ──
@@ -1274,7 +1423,7 @@
     requestAnimationFrame(frame);
 
     // 검증용 훅 (헤드리스 점검에서 상태 확인)
-    window.__kg = { tour: tour, startTour: startTour, stopTour: stopTour, nodes: nodes, edges: edges, communities: communities, select: select, setFilter: setFilter, cam: cam, state: state,
+    window.__kg = { tour: tour, tourShow: tourShow, startTour: startTour, stopTour: stopTour, nodes: nodes, edges: edges, communities: communities, select: select, setFilter: setFilter, cam: cam, state: state,
       screen: function (i) { return [sx[i], sy[i], sfade[i]]; } };
   }
 })();
