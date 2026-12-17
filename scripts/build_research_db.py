@@ -333,6 +333,10 @@ def process(path):
         sections, summary_src = parse_article(body, base, warns)
         fmt = "article"
         if not sections:
+            # 헤딩 없는 글이 출처 블록의 DOI만으로 잡힌 경우는 논문리뷰가 아니라
+            # 논문을 인용한 칼럼·에세이다. 경고 없이 제외한다(태그가 있으면 경고 유지).
+            if PAPER_TAG not in (fm.get("tags") or []):
+                return None, []
             return None, warns
 
     if not src["citation"]:
