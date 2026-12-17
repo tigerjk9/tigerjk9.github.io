@@ -20,6 +20,9 @@
     var b = el.querySelector('b');
     return { el: el, slug: el.getAttribute('data-slug'), name: b ? b.textContent : '', n: +el.getAttribute('data-n') || 0 };
   }).sort(function (a, b) { return b.n - a.n; });
+  // 태그처럼 수가 많으면 위 60개만 쓴다
+  cats.slice(60).forEach(function (c) { c.el.hidden = true; });
+  cats = cats.slice(0, 60);
   if (!cats.length) return;
   var maxN = cats[0].n, bySlug = {};
   var byName = {};

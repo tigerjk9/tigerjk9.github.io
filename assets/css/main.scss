@@ -2534,6 +2534,9 @@ html[data-theme="light"] .author__avatar a::after {
 // 넘버는 Georgia 올드스타일 숫자(로딩 비용 0)로 에디토리얼 무드.
 // ──────────────────────────────────────────────────────────────
 
+/* 다크 스킨의 흐린 글자색이 라이트 테마 흰 바탕에서 거의 안 보여 따로 지정한다 */
+html[data-theme="light"] .taxonomy__count { color: #6b7280; }
+
 /* ── 카테고리 뇌 지도 (#cat-brain, assets/js/category-brain.js) ──
    홈 첫 화면과 카테고리 페이지에 쓴다. 지식그래프와 같은 어두운 화면. 테마와 무관하게 어둡게 둔다. */
 #cat-brain {
