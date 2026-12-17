@@ -1,7 +1,7 @@
 ---
 title: "문은 왜 밀라고 말해 주지 않을까?"
 date: 2026-12-12 06:05:00 +0900
-categories: [교육, UX]
+categories: [교육, HCI]
 tags: [UX, 사용성, 노먼, 닐슨, 워크시트]
 description: "학교 복도 문에 '미세요'라는 종이가 붙어 있다. 그런데도 사람들은 자꾸 문을 당긴다."
 permalink: /post/ux-norman-door/

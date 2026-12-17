@@ -1,7 +1,7 @@
 ---
 title: "클로드 디자인, 실무 워크플로 통합으로 진화"
 date: 2026-06-21 18:33:42 +0900
-categories: [AI, 서비스]
+categories: [AI, 디자인]
 tags: [AI, 생성형AI, 디자인, 워크플로, 디자인시스템, AI디자인]
 header:
   teaser: /assets/claude-design-evolution-src2-thumb.jpg

@@ -1,7 +1,7 @@
 ---
 title: "스티븐 울프럼: 우주의 규칙이 예측을 허락하지 않는 이유"
 date: 2026-08-02 00:25:27 +0900
-categories: [기술, 과학]
+categories: [기술]
 tags: [스티븐울프럼, 계산불가능성, 인공지능, 생물학, 진화, 기계학습, 복잡계, 철학]
 header:
   teaser: /assets/wolfram-ai-biology-src1-thumb.jpg

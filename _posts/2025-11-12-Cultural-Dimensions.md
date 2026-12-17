@@ -1,7 +1,7 @@
 ---
 title: "문화적 차원, 연령과 언어가 AI에 대한 신뢰, 수용성, 의존도에 미치는 영향에 관하여"
 date: 2025-11-12 00:26:00 +0900
-categories: [AI, 문화]
+categories: [AI, 사회]
 tags: [논문리뷰, AI, 문화]
 permalink: /post/Cultural-Dimensions/
 ---
