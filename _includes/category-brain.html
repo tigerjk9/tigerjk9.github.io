@@ -2,7 +2,10 @@
   카테고리 페이지 위쪽의 뇌 지도. 카테고리마다 링크 하나를 내보내고,
   assets/js/category-brain.js가 글이 많은 순서로 뇌 겉면에 올린다.
   카테고리 사이의 선은 스크립트가 아래 글 목록에서 직접 센다.
+  홈에서는 home=true로 부른다. 글 목록이 없으므로 글마다 카테고리를
+  JSON으로 내보내고, 점은 /categories/#슬러그로 보낸다.
 {%- endcomment -%}
+{% assign cb_base = '' %}{% if include.home %}{% assign cb_base = '/categories/' | relative_url %}{% endif %}
 {% assign cb_total = site.posts | size %}
 {% assign cb_count = 0 %}
 {% for item in site.categories %}{% assign cb_name = item[0] | strip %}{% if cb_name != '' %}{% assign cb_count = cb_count | plus: 1 %}{% endif %}{% endfor %}
@@ -10,7 +13,7 @@
   <div class="cat-brain__text">
     <span class="cat-brain__eyebrow"><span class="cat-brain__dot"></span>카테고리 지도</span>
     <strong class="cat-brain__title">카테고리 {{ cb_count }}개, 글 {{ cb_total }}편</strong>
-    <span class="cat-brain__desc">점이 클수록 글이 많습니다. 선은 한 글에 함께 붙은 카테고리를 잇습니다. 점을 누르면 그 카테고리로 내려갑니다.</span>
+    <span class="cat-brain__desc">점이 클수록 글이 많습니다. 선은 한 글에 함께 붙은 카테고리를 잇습니다. 점을 누르면 그 카테고리{% if include.home %}의 글 목록으로 갑니다{% else %}로 내려갑니다{% endif %}.</span>
     <a class="cat-brain__cta" href="{{ '/knowledge-graph/' | relative_url }}">지식 그래프 열기 <span aria-hidden="true">→</span></a>
   </div>
   <div class="cat-brain__stage">
@@ -18,8 +21,9 @@
     <canvas class="cat-brain__glow" aria-hidden="true"></canvas>
     <nav class="cat-brain__hubs" aria-label="카테고리 지도">
       {% for item in site.categories %}{% assign cb_name = item[0] | strip %}{% if cb_name != '' %}
-      <a class="cat-brain__hub" href="#{{ item[0] | slugify }}" data-slug="{{ item[0] | slugify }}" data-n="{{ item[1].size }}"><i aria-hidden="true"></i><b>{{ item[0] }}</b><em>{{ item[1].size }}</em></a>
+      <a class="cat-brain__hub" href="{{ cb_base }}#{{ item[0] | slugify }}" data-slug="{{ item[0] | slugify }}" data-n="{{ item[1].size }}"><i aria-hidden="true"></i><b>{{ item[0] }}</b><em>{{ item[1].size }}</em></a>
       {% endif %}{% endfor %}
     </nav>
   </div>
 </div>
+{% if include.home %}<script type="application/json" id="cat-brain-data">[{% for post in site.posts %}{{ post.categories | jsonify }}{% unless forloop.last %},{% endunless %}{% endfor %}]</script>{% endif %}

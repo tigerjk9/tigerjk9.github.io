@@ -17,26 +17,40 @@
 
   // ── 카테고리 목록 (글 많은 순) ──
   var cats = [].slice.call(root.querySelectorAll('.cat-brain__hub')).map(function (el) {
-    return { el: el, slug: el.getAttribute('data-slug'), n: +el.getAttribute('data-n') || 0 };
+    var b = el.querySelector('b');
+    return { el: el, slug: el.getAttribute('data-slug'), name: b ? b.textContent : '', n: +el.getAttribute('data-n') || 0 };
   }).sort(function (a, b) { return b.n - a.n; });
   if (!cats.length) return;
   var maxN = cats[0].n, bySlug = {};
-  cats.forEach(function (c, i) { c.i = i; c.col = COLS[i % COLS.length]; bySlug[c.slug] = c; });
+  var byName = {};
+  cats.forEach(function (c, i) { c.i = i; c.col = COLS[i % COLS.length]; bySlug[c.slug] = c; byName[c.name] = c; });
 
   // ── 함께 붙은 횟수: 아래 목록에서 글 주소별 카테고리를 모은다 ──
   var co = {};
   (function () {
-    var byPost = {};
-    [].forEach.call(document.querySelectorAll('.taxonomy__section'), function (sec) {
-      var c = bySlug[sec.id];
-      if (!c) return;
-      [].forEach.call(sec.querySelectorAll('.archive__item-title a'), function (a) {
-        var h = a.getAttribute('href');
-        (byPost[h] || (byPost[h] = [])).push(c.i);
+    var lists = [], data = document.getElementById('cat-brain-data');
+    if (data) {
+      // 홈: 글마다 카테고리 이름 배열
+      try {
+        JSON.parse(data.textContent).forEach(function (names) {
+          var l = [];
+          (names || []).forEach(function (nm) { var c = byName[nm]; if (c && l.indexOf(c.i) < 0) l.push(c.i); });
+          lists.push(l);
+        });
+      } catch (e) { lists = []; }
+    } else {
+      var byPost = {};
+      [].forEach.call(document.querySelectorAll('.taxonomy__section'), function (sec) {
+        var c = bySlug[sec.id];
+        if (!c) return;
+        [].forEach.call(sec.querySelectorAll('.archive__item-title a'), function (a) {
+          var h = a.getAttribute('href');
+          (byPost[h] || (byPost[h] = [])).push(c.i);
+        });
       });
-    });
-    Object.keys(byPost).forEach(function (h) {
-      var l = byPost[h];
+      Object.keys(byPost).forEach(function (h) { lists.push(byPost[h]); });
+    }
+    lists.forEach(function (l) {
       for (var x = 0; x < l.length; x++) for (var y = x + 1; y < l.length; y++) {
         var k = Math.min(l[x], l[y]) + '_' + Math.max(l[x], l[y]);
         co[k] = (co[k] || 0) + 1;
