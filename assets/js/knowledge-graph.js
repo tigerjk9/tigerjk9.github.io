@@ -895,12 +895,14 @@
       if (fly) lookAtPoint(node.x, node.y, node.z, Math.min(cam.tDist, 2.7));
       try { history.replaceState(null, '', '?post=' + encodeURIComponent(node.id)); } catch (e) {}
       if (hint) hint.classList.add('is-hidden');
+      syncChip();
     }
     function deselect() {
       if (!state.sel) return;
       state.sel = null; state.selNbr = null;
       panel.classList.remove('is-open'); layoutOffsets(); recompute();
       try { history.replaceState(null, '', location.pathname); } catch (e) {}
+      syncChip();
     }
     function setFilter(c, fly) {
       state.filter = (c === null || state.filter === c) ? null : c;
@@ -915,6 +917,7 @@
         var m = markerOf.get(state.filter);
         if (m) lookAtPoint(m.x, m.y, m.z, 3.0);
       }
+      syncChip();
     }
 
     function showPanel(node) {
@@ -1111,6 +1114,134 @@
       tourInfo.set(c, info);
       return info;
     }
+    // ── 군집 개요: 태그와 제목으로 군집의 내용을 풀어 쓴다 ──
+    // 받침에 맞는 조사. 영문 약어는 끝 글자의 한글 소리로 본다(L·M·N·R은 받침 있음).
+    function josa(word, withB, noB) {
+      var ch = (String(word).replace(/[^0-9A-Za-z\uAC00-\uD7A3]+$/, '').slice(-1) || ' '), code = ch.charCodeAt(0), has;
+      if (code >= 0xAC00 && code <= 0xD7A3) has = (code - 0xAC00) % 28 !== 0;
+      else if (/[0-9]/.test(ch)) has = '013678'.indexOf(ch) !== -1;
+      else has = /[lmnrLMNR]/.test(ch);
+      return word + (has ? withB : noB);
+    }
+    function q(t) { return '‘' + esc(t) + '’'; }
+    var ovCache = new Map();
+    function overviewOf(c) {
+      if (ovCache.has(c)) return ovCache.get(c);
+      var info = infoOf(c), list = info.list, n = list.length, tagPosts = new Map();
+      list.forEach(function (p) {
+        new Set(p.tags || []).forEach(function (t) { if (!tagPosts.has(t)) tagPosts.set(t, []); tagPosts.get(t).push(p); });
+      });
+      var maxIdf = 1; idf.forEach(function (v) { if (v > maxIdf) maxIdf = v; });
+      // 축: 이 군집에 많으면서 다른 곳에는 드문 태그
+      var axis = Array.from(tagPosts.entries()).filter(function (e) { return e[1].length >= Math.max(2, n * 0.08); })
+        .sort(function (a, b) { return b[1].length * (idf.get(b[0]) || 0) - a[1].length * (idf.get(a[0]) || 0); })
+        .slice(0, 3).map(function (e) { return e[0]; });
+      // 갈래: 아직 안 묶인 글을 가장 많이 묶는 태그부터 고른다 (군집 대부분에 붙은 태그는 가르지 못하므로 뺀다)
+      var covered = new Set(), threads = [], minSize = Math.max(3, Math.round(n * 0.05));
+      // 블로그 전체의 5분의 1 넘게 붙은 태그(AI 등)는 흐름을 가르지 못하므로 뺀다
+      var common = Math.log(5), shown = new Set();
+      var cand = Array.from(tagPosts.entries()).filter(function (e) {
+        return axis.indexOf(e[0]) < 0 && (idf.get(e[0]) || 0) > common && e[1].length >= minSize && e[1].length <= n * 0.6;
+      });
+      while (threads.length < 4 && cand.length) {
+        var best = null, bs = 0;
+        cand.forEach(function (e) {
+          var fresh = 0; e[1].forEach(function (p) { if (!covered.has(p.idx)) fresh++; });
+          var sc = fresh * (idf.get(e[0]) || 0) / maxIdf;
+          if (fresh >= minSize && sc > bs) { bs = sc; best = e; }
+        });
+        if (!best) break;
+        cand.splice(cand.indexOf(best), 1);
+        // 대표 글은 앞 흐름에 나오지 않은 글에서, 이 흐름에 새로 묶인 글을 먼저 고른다
+        var picks = best[1].filter(function (p) { return !shown.has(p.idx); }).sort(function (a, b) {
+          return (covered.has(a.idx) ? 1 : 0) - (covered.has(b.idx) ? 1 : 0) || b.degree - a.degree;
+        }).slice(0, 3);
+        picks.forEach(function (p) { shown.add(p.idx); });
+        best[1].forEach(function (p) { covered.add(p.idx); });
+        var co = new Map();
+        best[1].forEach(function (p) { new Set(p.tags || []).forEach(function (t) { if (t !== best[0] && axis.indexOf(t) < 0 && (idf.get(t) || 0) > common) co.set(t, (co.get(t) || 0) + 1); }); });
+        threads.push({ tag: best[0], count: best[1].length,
+          posts: picks,
+          co: Array.from(co.entries()).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 3).map(function (e) { return e[0]; }) });
+      }
+      var near = markers.map(function (m) { return { c: m.comm, k: bridgeOf(c, m.comm).length }; })
+        .filter(function (o) { return o.c !== c && o.k > 0; }).sort(function (a, b) { return b.k - a.k; }).slice(0, 3);
+      var recent = list.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; }).slice(0, 3);
+      var o = { info: info, axis: axis, threads: threads, near: near, recent: recent };
+      ovCache.set(c, o);
+      return o;
+    }
+    // 한두 문장으로 줄인 개요 (순회 카드와 개요 창의 첫 문단)
+    function gist(c) {
+      var o = overviewOf(c), n = commSize.get(c), a = o.axis, t = o.threads.map(function (x) { return x.tag; });
+      var head = a.length >= 2 ? josa(q(a[0]), '과 ', '와 ') + josa(q(a[1]), '을', '를') + ' 축으로 글 ' + n + '편이 모였습니다.'
+        : a.length ? josa(q(a[0]), '을', '를') + ' 축으로 글 ' + n + '편이 모였습니다.' : '글 ' + n + '편이 모인 군집입니다.';
+      var tail = t.length ? ' 살펴보면 ' + t.slice(0, 3).map(q).join(', ') + (t.length > 1 ? ' 같은 흐름을' : ' 흐름을') + ' 훑어볼 수 있습니다.' : '';
+      return head + tail;
+    }
+    var ovEl = $('kg-ov'), ovBody = $('kg-ov-body'), ovChip = $('kg-ov-chip'), ovComm = null, ovResume = false, ovFocus = null;
+    function openOverview(c) {
+      var o = overviewOf(c), info = o.info, html;
+      ovComm = c;
+      ovEl.style.setProperty('--c', color(c));
+      $('kg-ov-name').textContent = commLabel.get(c);
+      $('kg-ov-meta').textContent = '글 ' + commSize.get(c) + '편' + (info.first >= 0 ? ' · ' + dot(months[info.first]) + '부터' : '');
+      html = '<p>' + gist(c) + '</p>';
+      if (info.first >= 0) html += '<p class="kg-ov-sub">' + dot(months[info.first]) + '에 첫 글이 올라왔고, ' + dot(months[info.peak]) + '에 ' +
+        info.per[info.peak] + '편으로 가장 활발했습니다.</p>' + spark(info.per, color(c), info.peak);
+      if (o.threads.length) {
+        html += '<h3>이 군집에서 훑어볼 수 있는 흐름</h3>' + o.threads.map(function (t) {
+          return '<div class="kg-ov-thread"><div class="kg-ov-thread-head"><strong>' + esc(t.tag) + '</strong><span>' + t.count + '편</span>' +
+            (t.co.length ? '<em>함께 나오는 태그: ' + t.co.map(esc).join(', ') + '</em>' : '') + '</div>' +
+            (t.posts[0] && t.posts[0].excerpt ? '<div class="kg-ov-quote">' + esc(short(t.posts[0].excerpt, 96)) + '</div>' : '') +
+            t.posts.map(function (p) { return postBtn(p); }).join('') + '</div>';
+        }).join('');
+      }
+      if (info.hub) html += '<h3>먼저 읽어 볼 글</h3>' + postBtn(info.hub, '중심') +
+        (info.hub.excerpt ? '<div class="kg-ov-quote">' + esc(info.hub.excerpt) + '</div>' : '');
+      html += '<h3>최근 글</h3>' + o.recent.map(function (p) { return postBtn(p); }).join('');
+      if (o.near.length) html += '<h3>이어지는 군집</h3><div class="kg-ov-comms">' + o.near.map(function (x) {
+        return '<button type="button" class="kg-ov-comm" data-comm="' + x.c + '"><i style="background:' + color(x.c) + '"></i>' + esc(commLabel.get(x.c)) + '<span>' + x.k + '쌍</span></button>';
+      }).join('') + '</div>';
+      ovBody.innerHTML = html; ovBody.scrollTop = 0;
+      if (ovEl.hidden) {
+        ovFocus = document.activeElement;
+        ovResume = tour.on && !tour.paused;
+        if (ovResume) tourPause(true);
+      }
+      ovEl.hidden = false;
+      $('kg-ov-close').focus();
+    }
+    function closeOverview() {
+      if (ovEl.hidden) return;
+      ovEl.hidden = true;
+      if (ovResume && tour.on) tourPause(false);
+      ovResume = false;
+      if (ovFocus && ovFocus.focus) { try { ovFocus.focus(); } catch (e) {} }
+    }
+    function syncChip() {
+      var c = state.filter, show = !tour.on && !state.sel && c !== null && c !== CONFIG.OTHER && markerOf.has(c);
+      ovChip.hidden = !show;
+      if (show) ovChip.textContent = commLabel.get(c) + ' 개요 보기';
+    }
+    ovChip.addEventListener('click', function () { if (state.filter !== null) openOverview(state.filter); });
+    $('kg-ov-close').addEventListener('click', closeOverview);
+    ovEl.addEventListener('click', function (ev) {
+      if (ev.target === ovEl) { closeOverview(); return; }
+      var pb = ev.target.closest('.kg-tour-post'), cb = ev.target.closest('.kg-ov-comm');
+      if (pb) { var n = nodes[+pb.dataset.idx]; closeOverview(); stopTour(); state.filter = 'x'; setFilter(null); select(n, true); }
+      else if (cb) {
+        // 이웃 군집으로 건너가 그 개요를 잇달아 본다 (순회 중이었다면 순회는 끝낸다)
+        var c2 = +cb.dataset.comm; ovResume = false; stopTour(); state.filter = 'x'; setFilter(c2); openOverview(c2);
+      }
+    });
+    ovEl.addEventListener('keydown', function (ev) {
+      if (ev.key !== 'Tab') return;   // 창 안에서만 돈다
+      var f = ovEl.querySelectorAll('button'), first = f[0], last = f[f.length - 1];
+      if (ev.shiftKey && document.activeElement === first) { ev.preventDefault(); last.focus(); }
+      else if (!ev.shiftKey && document.activeElement === last) { ev.preventDefault(); first.focus(); }
+    });
+
     function tourOrder() {
       var rest = markers.map(function (m) { return m.comm; });
       if (!rest.length) return [];
@@ -1164,8 +1295,8 @@
         setScene({ set: new Set(), comms: new Set([c]), dim: 1, edges: [], named: [], comm: c, legend: c });
         lookAtPoint(m.x, m.y, m.z, W <= 720 ? 3.0 : 2.8);
         tourHead(c, commLabel.get(c), (st.k + 1) + '/' + K + ' · 전경');
-        html = '<p>글 ' + commSize.get(c) + '편이 모인 군집입니다.' + (info.first >= 0 ? ' ' + dot(months[info.first]) + '에 첫 글이 올라왔고, ' +
-          dot(months[info.peak]) + '에 ' + info.per[info.peak] + '편으로 가장 활발했습니다.' : '') + '</p>' + spark(info.per, color(c), info.peak) + chips(info.tags);
+        html = '<p>' + gist(c) + '</p>' + spark(info.per, color(c), info.peak) +
+          '<button type="button" class="kg-tour-more" data-comm="' + c + '">이 군집 개요 보기</button>';
       } else if (st.type === 'hub') {
         info = infoOf(c);
         setScene({ set: info.nbr, comms: new Set([c]), dim: 0.28, edges: adj[info.hub.idx], named: [info.hub.idx], comm: c, legend: c });
@@ -1256,6 +1387,7 @@
       if (hint) hint.classList.add('is-hidden');
       layoutOffsets();
       tourShow();
+      syncChip();
     }
     // 끝내면 보던 군집만 밝힌 채로 남긴다
     function stopTour() {
@@ -1277,6 +1409,8 @@
     tourEl.addEventListener('mouseenter', function () { tour.hold = true; });
     tourEl.addEventListener('mouseleave', function () { tour.hold = false; });
     tourBody.addEventListener('click', function (ev) {
+      var more = ev.target.closest('.kg-tour-more');
+      if (more) { openOverview(+more.dataset.comm); return; }
       var b = ev.target.closest('.kg-tour-post'); if (!b) return;
       var n = nodes[+b.dataset.idx];
       stopTour(); state.filter = 'x'; setFilter(null); select(n, true);
@@ -1380,6 +1514,7 @@
     // ── 키보드 ──
     document.addEventListener('keydown', function (ev) {
       var typing = document.activeElement === searchInput;
+      if (!ovEl.hidden) { if (ev.key === 'Escape') closeOverview(); return; }
       if (ev.key === 'Escape') {
         if (!resultsEl.hidden) { resultsEl.hidden = true; }
         else if (tour.on) stopTour();
@@ -1423,7 +1558,7 @@
     requestAnimationFrame(frame);
 
     // 검증용 훅 (헤드리스 점검에서 상태 확인)
-    window.__kg = { tour: tour, tourShow: tourShow, startTour: startTour, stopTour: stopTour, nodes: nodes, edges: edges, communities: communities, select: select, setFilter: setFilter, cam: cam, state: state,
+    window.__kg = { openOverview: openOverview, overviewOf: overviewOf, gist: gist, tour: tour, tourShow: tourShow, startTour: startTour, stopTour: stopTour, nodes: nodes, edges: edges, communities: communities, select: select, setFilter: setFilter, cam: cam, state: state,
       screen: function (i) { return [sx[i], sy[i], sfade[i]]; } };
   }
 })();
