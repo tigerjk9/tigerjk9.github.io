@@ -84,7 +84,9 @@
     glow.width = Math.round(W * dpr); glow.height = Math.round(H * dpr);
     ctx = glow.getContext('2d');
 
-    var LABELS = Math.min(cats.length, W < 420 ? 8 : W < 560 ? 10 : 14);
+    // 이름표 수는 칸 폭이 아니라 그려진 뇌의 폭으로 정한다 (칸이 넓어도 뇌는 높이에 묶인다)
+    var bw = pj.scale * 2.25;
+    var LABELS = Math.min(cats.length, bw < 360 ? 8 : bw < 560 ? 10 : 14);
     var padX = small ? 34 : 46;
     var cand = dirs.map(function (d) {
       var p = KB.surfacePoint(d[0], d[1], d[2], 1.02), q = pj.project(p[0], p[1], p[2]);
