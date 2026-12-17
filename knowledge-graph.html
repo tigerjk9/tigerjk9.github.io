@@ -36,6 +36,10 @@ permalink: /knowledge-graph/
           <kbd>/</kbd>
           <div id="kg-results" role="listbox" aria-label="검색 결과" hidden></div>
         </div>
+        <button type="button" class="kg-btn" id="kg-tour-btn" title="군집 순회 (T)" aria-label="군집을 차례로 둘러보기" aria-pressed="false">
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M5 3.2v9.6L12.5 8z" fill="currentColor"/></svg>
+          <span>순회</span>
+        </button>
         <button type="button" class="kg-btn" id="kg-auto-btn" title="자동 회전 (Space)" aria-label="자동 회전" aria-pressed="true">
           <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.7-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M12.6 1.6v2.9H9.7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <span>회전</span>
@@ -80,6 +84,21 @@ permalink: /knowledge-graph/
     </div>
     <div id="kg-nogl" class="kg-ui" hidden>
       <p>이 브라우저에서는 3D 그래프를 그릴 수 없습니다. 위 검색창에서 글을 찾으면 연결된 글을 볼 수 있습니다.</p>
+    </div>
+    <div id="kg-tour" class="kg-ui" role="region" aria-label="군집 순회" hidden>
+      <div id="kg-tour-bar"><i></i></div>
+      <div id="kg-tour-head">
+        <span id="kg-tour-dot"></span>
+        <strong id="kg-tour-name"></strong>
+        <span id="kg-tour-meta"></span>
+        <span id="kg-tour-nav">
+          <button type="button" id="kg-tour-prev" aria-label="이전 군집">‹</button>
+          <button type="button" id="kg-tour-pause" aria-label="순회 잠시 멈춤" aria-pressed="false">Ⅱ</button>
+          <button type="button" id="kg-tour-next" aria-label="다음 군집">›</button>
+          <button type="button" id="kg-tour-stop" aria-label="순회 끝내기">×</button>
+        </span>
+      </div>
+      <div id="kg-tour-posts"></div>
     </div>
     <div id="kg-hint" aria-hidden="true">끌어서 회전 · <span class="kg-hint__mouse">휠로 확대</span><span class="kg-hint__touch">두 손가락으로 확대</span> · 점을 눌러 글 보기</div>
   </div>

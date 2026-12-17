@@ -626,7 +626,9 @@
       var left = (!mobile && !legendEl.classList.contains('is-collapsed')) ? legendEl.offsetWidth + 16 : 0;
       var right = (!mobile && panel.classList.contains('is-open')) ? panel.offsetWidth + 16 : 0;
       cam.tOx = (left - right) / W;
-      cam.tOy = (mobile && panel.classList.contains('is-open')) ? panel.offsetHeight / H : (mobile ? 0.05 : 0.04);
+      cam.tOy = (mobile && panel.classList.contains('is-open')) ? panel.offsetHeight / H
+        : (tour && tour.on) ? (mobile ? 0.15 : 0.1)   // 순회 카드가 아래를 가리는 만큼 올린다
+        : (mobile ? 0.05 : 0.04);
       // 뇌 너비(약 2.2)가 남은 폭에 들어오도록 카메라를 물린다
       var avail = Math.max(160, W - left - right);
       cam.fit = Math.max(1, (mobile ? 3.3 : 3.6) * H / avail / CONFIG.DIST);
@@ -836,7 +838,8 @@
       var dt = Math.min(0.05, (now - last) / 1000); last = now;
       var time = (now - t0) / 1000;
       if (form < 1) form = Math.min(1, Math.max(form, (now - t0) / 2400));   // 느린 기기에서도 2.4초 안에 끝낸다
-      if (auto && !state.sel && !dragging && now - lastInteract > 2600) cam.tYaw += dt * 0.085;
+      if (auto && !tour.on && !state.sel && !dragging && now - lastInteract > 2600) cam.tYaw += dt * 0.085;
+      if (tour.on) tourTick(now);
       var k = Math.min(1, dt * 7);
       cam.yaw += (cam.tYaw - cam.yaw) * k; cam.pitch += (cam.tPitch - cam.pitch) * k;
       cam.dist += (cam.tDist * (cam.fit || 1) - cam.dist) * Math.min(1, dt * 5);
@@ -879,6 +882,7 @@
       if (dist) cam.tDist = dist;
     }
     function select(node, fly) {
+      stopTour();
       state.sel = node; state.selNbr = neighborsOf(node); state.hover = null;
       showPanel(node); recompute();
       if (fly) lookAtPoint(node.x, node.y, node.z, Math.min(cam.tDist, 2.7));
@@ -957,6 +961,7 @@
     function commFromKey(k) { return k === 'all' ? null : (k === CONFIG.OTHER ? CONFIG.OTHER : +k); }
     legendList.addEventListener('click', function (ev) {
       var b = ev.target.closest('.kg-legend-item'); if (!b) return;
+      stopTour();
       state.hoverComm = null;
       var c = commFromKey(b.dataset.comm);
       if (c === null) setFilter(null); else setFilter(c);
@@ -1011,7 +1016,7 @@
       resultsEl.hidden = false;
     }
     searchInput.addEventListener('input', function () {
-      clearTimeout(searchTimer); searchTimer = setTimeout(function () { deselect(); runSearch(true); }, 160);
+      stopTour(); clearTimeout(searchTimer); searchTimer = setTimeout(function () { deselect(); runSearch(true); }, 160);
     });
     searchInput.addEventListener('focus', function () { if (searchInput.value.trim()) renderResults(); });
     searchInput.addEventListener('keydown', function (ev) {
@@ -1035,6 +1040,7 @@
     });
 
     function resetAll() {
+      stopTour();
       searchInput.value = ''; state.search = null; results = []; renderResults();
       deselect(); state.filter = 'x'; setFilter(null);
       cam.tYaw = shortestYaw(CONFIG.YAW0); cam.tPitch = CONFIG.PITCH0; cam.tDist = CONFIG.DIST;
@@ -1044,6 +1050,88 @@
     function syncAuto() { autoBtn.classList.toggle('is-on', auto); autoBtn.setAttribute('aria-pressed', auto ? 'true' : 'false'); }
     autoBtn.addEventListener('click', function () { auto = !auto; lastInteract = -1e9; syncAuto(); });
     syncAuto();
+
+    // ── 군집 순회: 군집을 하나씩 비추며 차례로 돈다 ──
+    // 손으로 그래프를 만지거나(끌기·휠·점·범례·검색) Esc를 누르면 끝난다. 끝나도 보던 군집은 그대로 둔다.
+    var TOUR_DWELL = 6.5;
+    var tour = { on: false, paused: false, hold: false, order: [], at: 0, t: 0 };
+    var tourEl = $('kg-tour'), tourBtn = $('kg-tour-btn'), tourBar = tourEl.querySelector('#kg-tour-bar i');
+    var tourPauseBtn = $('kg-tour-pause');
+    function tourOrder() {
+      // 지금 보는 쪽에서 가장 가까운 군집부터, 가까운 이웃 순으로 이어 간다
+      var e = eyePos(), rest = markers.slice(), cur = null, best = -Infinity;
+      rest.forEach(function (m) { var d = m.x * e[0] + m.y * e[1] + m.z * e[2]; if (d > best) { best = d; cur = m; } });
+      var out = [];
+      while (cur) {
+        out.push(cur.comm); rest.splice(rest.indexOf(cur), 1);
+        var nxt = null, nd = Infinity;
+        rest.forEach(function (m) { var d = Math.hypot(m.x - cur.x, m.y - cur.y, m.z - cur.z); if (d < nd) { nd = d; nxt = m; } });
+        cur = nxt;
+      }
+      return out;
+    }
+    function tourShow() {
+      var c = tour.order[tour.at], m = markerOf.get(c);
+      tour.t = 0;
+      state.filter = 'x'; setFilter(c, false);
+      if (m) lookAtPoint(m.x, m.y, m.z, W <= 720 ? 3.0 : 2.75);
+      tourEl.style.setProperty('--c', color(c));
+      $('kg-tour-name').textContent = commLabel.get(c);
+      $('kg-tour-meta').textContent = '글 ' + commSize.get(c) + '편 · ' + (tour.at + 1) + '/' + tour.order.length;
+      $('kg-tour-posts').innerHTML = byDegree.filter(function (n) { return n.comm === c; }).slice(0, 3).map(function (n) {
+        return '<button type="button" class="kg-tour-post" data-idx="' + n.idx + '"><span>' + esc(n.label) + '</span><em>' + esc(n.date || '') + '</em></button>';
+      }).join('');
+    }
+    function tourGo(step) {
+      if (!tour.on) return;
+      tour.at = (tour.at + step + tour.order.length) % tour.order.length;
+      tourShow();
+    }
+    function tourPause(p) {
+      tour.paused = p;
+      tourPauseBtn.setAttribute('aria-pressed', p ? 'true' : 'false');
+      tourPauseBtn.textContent = p ? '▶' : 'Ⅱ';
+      tourPauseBtn.setAttribute('aria-label', p ? '순회 이어 가기' : '순회 잠시 멈춤');
+    }
+    function tourTick(now) {
+      // 프레임이 느린 기기에서도 머무는 시간이 늘어지지 않게 실제 시간으로 센다
+      var dt = Math.min(1, (now - (tour.prev || now)) / 1000); tour.prev = now;
+      if (tour.paused || tour.hold) return;
+      tour.t += dt;
+      tourBar.style.transform = 'scaleX(' + Math.min(1, tour.t / TOUR_DWELL).toFixed(3) + ')';
+      if (tour.t >= TOUR_DWELL) tourGo(1);
+    }
+    function startTour() {
+      if (tour.on || !markers.length) return;
+      searchInput.value = ''; state.search = null; results = []; renderResults();
+      deselect();
+      tour.order = tourOrder(); tour.at = 0; tour.on = true; tour.hold = false; tourPause(false);
+      tourEl.hidden = false;
+      tourBtn.classList.add('is-on'); tourBtn.setAttribute('aria-pressed', 'true');
+      if (hint) hint.classList.add('is-hidden');
+      layoutOffsets();
+      tourShow();
+    }
+    function stopTour() {
+      if (!tour.on) return;
+      tour.on = false; tourEl.hidden = true;
+      tourBtn.classList.remove('is-on'); tourBtn.setAttribute('aria-pressed', 'false');
+      lastInteract = performance.now();
+      layoutOffsets();
+    }
+    tourBtn.addEventListener('click', function () { if (tour.on) stopTour(); else startTour(); });
+    $('kg-tour-prev').addEventListener('click', function () { tourGo(-1); });
+    $('kg-tour-next').addEventListener('click', function () { tourGo(1); });
+    $('kg-tour-stop').addEventListener('click', stopTour);
+    tourPauseBtn.addEventListener('click', function () { tourPause(!tour.paused); });
+    // 카드를 읽는 동안에는 넘어가지 않는다
+    tourEl.addEventListener('mouseenter', function () { tour.hold = true; });
+    tourEl.addEventListener('mouseleave', function () { tour.hold = false; });
+    $('kg-tour-posts').addEventListener('click', function (ev) {
+      var b = ev.target.closest('.kg-tour-post'); if (!b) return;
+      var n = nodes[+b.dataset.idx];
+      state.filter = 'x'; setFilter(null); select(n, true);
+    });
 
     // ── 포인터: 회전·확대·호버·클릭 ──
     var dragging = false, pointers = new Map(), downX = 0, downY = 0, moved = 0, pinch0 = 0, dist0 = 0;
@@ -1072,6 +1160,7 @@
       if (ev.target.closest('.kg-ui')) return;
       pointers.set(ev.pointerId, [ev.clientX, ev.clientY]);
       try { stage.setPointerCapture(ev.pointerId); } catch (e) {}
+      stopTour();
       if (pointers.size === 1) { dragging = true; downX = ev.clientX; downY = ev.clientY; moved = 0; }
       else if (pointers.size === 2) {
         var pts = Array.from(pointers.values());
@@ -1128,6 +1217,7 @@
     stage.addEventListener('wheel', function (ev) {
       if (ev.target.closest('.kg-ui')) return;
       ev.preventDefault();
+      stopTour();
       var d = ev.deltaMode === 1 ? ev.deltaY * 30 : ev.deltaY;
       cam.tDist = clamp(cam.tDist * Math.exp(d * 0.0011), CONFIG.DIST_MIN, CONFIG.DIST_MAX);
       lastInteract = performance.now();
@@ -1143,13 +1233,18 @@
       var typing = document.activeElement === searchInput;
       if (ev.key === 'Escape') {
         if (!resultsEl.hidden) { resultsEl.hidden = true; }
+        else if (tour.on) stopTour();
         else if (state.sel) deselect();
         else if (searchInput.value) { searchInput.value = ''; runSearch(false); searchInput.blur(); }
         else if (state.filter !== null) setFilter(null);
       } else if (typing || ev.metaKey || ev.ctrlKey || ev.altKey) {
         return;
       } else if (ev.key === 'r' || ev.key === 'R') { resetAll(); }
+      else if (ev.key === 't' || ev.key === 'T') { if (tour.on) stopTour(); else startTour(); }
+      else if (tour.on && ev.key === 'ArrowLeft') { tourGo(-1); }
+      else if (tour.on && ev.key === 'ArrowRight') { tourGo(1); }
       else if (ev.key === '/') { ev.preventDefault(); searchInput.focus(); searchInput.select(); }
+      else if (ev.key === ' ' && tour.on) { ev.preventDefault(); tourPause(!tour.paused); }
       else if (ev.key === ' ') { ev.preventDefault(); auto = !auto; lastInteract = -1e9; syncAuto(); }
       else if (ev.key === 'ArrowLeft') { cam.tYaw -= 0.25; lastInteract = performance.now(); }
       else if (ev.key === 'ArrowRight') { cam.tYaw += 0.25; lastInteract = performance.now(); }
@@ -1179,7 +1274,7 @@
     requestAnimationFrame(frame);
 
     // 검증용 훅 (헤드리스 점검에서 상태 확인)
-    window.__kg = { nodes: nodes, edges: edges, communities: communities, select: select, setFilter: setFilter, cam: cam, state: state,
+    window.__kg = { tour: tour, startTour: startTour, stopTour: stopTour, nodes: nodes, edges: edges, communities: communities, select: select, setFilter: setFilter, cam: cam, state: state,
       screen: function (i) { return [sx[i], sy[i], sfade[i]]; } };
   }
 })();
