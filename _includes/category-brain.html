@@ -4,23 +4,28 @@
   카테고리 사이의 선은 스크립트가 아래 글 목록에서 직접 센다.
   홈에서는 home=true로 부른다. 글 목록이 없으므로 글마다 카테고리를
   JSON으로 내보내고, 점은 /categories/#슬러그로 보낸다.
+  태그 페이지에서는 kind='tags' min=10으로 부른다. 태그는 1,500개가 넘어서
+  글이 min편 이상인 것만 내보내고, 스크립트가 data-max개까지만 올린다.
 {%- endcomment -%}
+{% assign cb_items = site.categories %}{% assign cb_word = '카테고리' %}
+{% if include.kind == 'tags' %}{% assign cb_items = site.tags %}{% assign cb_word = '태그' %}{% endif %}
+{% assign cb_min = include.min | default: 1 %}
 {% assign cb_base = '' %}{% if include.home %}{% assign cb_base = '/categories/' | relative_url %}{% endif %}
 {% assign cb_total = site.posts | size %}
 {% assign cb_count = 0 %}
-{% for item in site.categories %}{% assign cb_name = item[0] | strip %}{% if cb_name != '' %}{% assign cb_count = cb_count | plus: 1 %}{% endif %}{% endfor %}
-<div class="cat-brain" id="cat-brain">
+{% for item in cb_items %}{% assign cb_name = item[0] | strip %}{% if cb_name != '' %}{% assign cb_count = cb_count | plus: 1 %}{% endif %}{% endfor %}
+<div class="cat-brain" id="cat-brain"{% if include.kind == 'tags' %} data-max="60"{% endif %}>
   <div class="cat-brain__text">
-    <span class="cat-brain__eyebrow"><span class="cat-brain__dot"></span>카테고리 지도</span>
-    <strong class="cat-brain__title">카테고리 {{ cb_count }}개, 글 {{ cb_total }}편</strong>
-    <span class="cat-brain__desc">점이 클수록 글이 많습니다. 선은 한 글에 함께 붙은 카테고리를 잇습니다. 점을 누르면 그 카테고리{% if include.home %}의 글 목록으로 갑니다{% else %}로 내려갑니다{% endif %}.</span>
+    <span class="cat-brain__eyebrow"><span class="cat-brain__dot"></span>{{ cb_word }} 지도</span>
+    <strong class="cat-brain__title">{{ cb_word }} {{ cb_count }}개, 글 {{ cb_total }}편</strong>
+    <span class="cat-brain__desc">점이 클수록 글이 많습니다. 선은 한 글에 함께 붙은 {{ cb_word }}를 잇습니다. {% if include.kind == 'tags' %}글이 많은 태그만 골라 올렸습니다. {% endif %}점을 누르면 그 {{ cb_word }}{% if include.home %}의 글 목록으로 갑니다{% else %}로 내려갑니다{% endif %}.</span>
     <a class="cat-brain__cta" href="{{ '/knowledge-graph/' | relative_url }}">지식 그래프 열기 <span aria-hidden="true">→</span></a>
   </div>
   <div class="cat-brain__stage">
     <canvas class="cat-brain__cloud" aria-hidden="true"></canvas>
     <canvas class="cat-brain__glow" aria-hidden="true"></canvas>
-    <nav class="cat-brain__hubs" aria-label="카테고리 지도">
-      {% for item in site.categories %}{% assign cb_name = item[0] | strip %}{% if cb_name != '' %}
+    <nav class="cat-brain__hubs" aria-label="{{ cb_word }} 지도">
+      {% for item in cb_items %}{% assign cb_name = item[0] | strip %}{% if cb_name != '' and item[1].size >= cb_min %}
       <a class="cat-brain__hub" href="{{ cb_base }}#{{ item[0] | slugify }}" data-slug="{{ item[0] | slugify }}" data-n="{{ item[1].size }}"><i aria-hidden="true"></i><b>{{ item[0] }}</b><em>{{ item[1].size }}</em></a>
       {% endif %}{% endfor %}
     </nav>

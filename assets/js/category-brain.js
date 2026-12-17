@@ -1,5 +1,5 @@
 /* ==========================================================================
-   카테고리 뇌 지도 (#cat-brain)
+   카테고리·태그 뇌 지도 (#cat-brain)
    - 뇌 점구름: KGBrain.drawStatic (지식그래프와 같은 시점)
    - 글이 많은 카테고리를 뇌 겉면의 허브로 올리고 이름표(링크)를 붙인다
    - 선: 한 글에 함께 붙은 카테고리. 아래 글 목록(.taxonomy__section)에서 센다
@@ -20,6 +20,11 @@
     var b = el.querySelector('b');
     return { el: el, slug: el.getAttribute('data-slug'), name: b ? b.textContent : '', n: +el.getAttribute('data-n') || 0 };
   }).sort(function (a, b) { return b.n - a.n; });
+  // 태그처럼 수가 많으면 글 많은 순으로 data-max개만 남긴다
+  var MAX = +root.getAttribute('data-max') || 0;
+  if (MAX && cats.length > MAX) {
+    cats.splice(MAX).forEach(function (c) { if (c.el.parentNode) c.el.parentNode.removeChild(c.el); });
+  }
   if (!cats.length) return;
   var maxN = cats[0].n, bySlug = {};
   var byName = {};
