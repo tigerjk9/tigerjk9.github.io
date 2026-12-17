@@ -1,7 +1,7 @@
 ---
 title: "AI 에이전트 전용 코드 문서화 도구 OpenWiki"
 date: 2026-08-21 10:38:03 +0900
-categories: [기술, 소프트웨어 개발]
+categories: [기술, 소프트웨어개발]
 tags: [OpenWiki, AI 에이전트, LLM, 문서화, 개발자 도구, LangChain, 오픈소스, OKF]
 header:
   teaser: /assets/openwiki-ai-agent-docs-src1-thumb.jpg

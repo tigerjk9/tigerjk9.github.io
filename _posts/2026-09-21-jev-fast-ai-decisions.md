@@ -1,7 +1,7 @@
 ---
 title: "문장을 만들지 않고 확률로 판단하는 AI, Jev"
 date: 2026-09-21 13:35:23 +0900
-categories: [AI, 소프트웨어 개발]
+categories: [AI, 소프트웨어개발]
 tags: [Jev, SystemOne, AI자동화, LLM, 타입세이프, 의사결정AI, RLCD, 가드레일]
 header:
   teaser: /assets/jev-fast-ai-decisions-src1-thumb.png

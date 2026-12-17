@@ -1,7 +1,7 @@
 ---
 title: "AI 생성 UI의 고질적 문제를 해결하는 임페커블"
 date: 2026-08-09 01:35:49 +0900
-categories: [기술, 소프트웨어 개발]
+categories: [기술, 소프트웨어개발]
 tags: [AI, UI/UX, 디자인, 프롬프트엔지니어링, 생성형AI, 웹앱, 생산성]
 header:
   teaser: /assets/impeccable-ai-ui-design-src1-thumb.jpg

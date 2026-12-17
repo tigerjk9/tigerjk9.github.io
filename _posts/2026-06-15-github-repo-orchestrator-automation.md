@@ -1,7 +1,7 @@
 ---
 title: "GitHub 리포지토리 자동 관리 오케스트레이터"
 date: 2026-06-15 01:20:07 +0900
-categories: [AI, 소프트웨어 공학]
+categories: [AI, 소프트웨어개발]
 tags: [AI 에이전트, GitHub, 프로젝트 관리, 자동화, 오픈소스, 개발 프로세스, 코드 유지보수, CI/CD]
 header:
   teaser: /assets/github-repo-orchestrator-automation-thumb.jpg
