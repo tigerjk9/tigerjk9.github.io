@@ -2572,15 +2572,16 @@ html[data-theme="light"] .wb-footer-grid {
 }
 
 // ──────────────────────────────────────────────────────────────
-// 프로필 아바타 — 닷커넥터 궤도 프레임 (2026-07-13)
-// 얇은 링 + 파랑 혜성 아크 + 파랑·앰버 점 2개(그래프 노드 은유).
-// 호버 시 궤도가 한 번 회전. 데스크톱(≥1024px)에서만 적용.
+// 프로필 아바타 — 오로라 링 (2026-12-17, 궤도 프레임에서 교체)
+// 소개 페이지·리서치 허브와 같은 앰버→로즈→바이올렛→블루 그라디언트 고리.
+// 고리는 마스크로 뚫어 사진과 3.5px 떨어뜨리므로 바탕색에 기대지 않는다.
+// 호버 시 고리가 한 번 돈다. 데스크톱(≥1024px)에서만 적용.
 // ──────────────────────────────────────────────────────────────
 
 @media screen and (min-width: 1024px) {
   .author__avatar {
     position: relative;
-    padding: 13px;
+    padding: 8px;
 
     a {
       position: relative;
@@ -2599,75 +2600,37 @@ html[data-theme="light"] .wb-footer-grid {
       transform: scale(1.025);
     }
 
-    /* 링 + 혜성 아크 (링 형태로 마스킹) */
     a::before {
       content: "";
       position: absolute;
-      inset: -13px;
+      inset: -7px;
       border-radius: 50%;
-      background:
-        conic-gradient(from 240deg,
-          rgba(66, 165, 245, 0) 0deg,
-          rgba(66, 165, 245, 0.06) 30deg,
-          rgba(66, 165, 245, 0.75) 116deg,
-          rgba(66, 165, 245, 0) 121deg),
-        conic-gradient(rgba(66, 165, 245, 0.16) 0turn 1turn);
-      -webkit-mask: radial-gradient(circle closest-side,
-        transparent calc(100% - 5.5px), #000 calc(100% - 4.5px),
-        #000 calc(100% - 3.5px), transparent calc(100% - 2.5px));
-      mask: radial-gradient(circle closest-side,
-        transparent calc(100% - 5.5px), #000 calc(100% - 4.5px),
-        #000 calc(100% - 3.5px), transparent calc(100% - 2.5px));
+      background: conic-gradient(from 210deg, #f5b041, #ff7a90, #a78bfa, #58a6ff, #f5b041);
+      -webkit-mask: radial-gradient(circle closest-side, transparent calc(100% - 4px), #000 calc(100% - 3.5px));
+      mask: radial-gradient(circle closest-side, transparent calc(100% - 4px), #000 calc(100% - 3.5px));
       transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
       pointer-events: none;
     }
 
-    /* 궤도 위의 점 2개 — 링 원주(반지름의 94%) 위에 배치 */
-    a::after {
-      content: "";
-      position: absolute;
-      inset: -13px;
-      border-radius: 50%;
-      background:
-        radial-gradient(circle 4px at 50% 2.94%, #42a5f5 3px, rgba(66, 165, 245, 0) 4px),
-        radial-gradient(circle 3px at 83.3% 83.3%, #e8a13a 2.2px, rgba(232, 161, 58, 0) 3px);
-      transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
-      pointer-events: none;
-    }
-
-    a:hover::before,
-    a:hover::after {
+    a:hover::before {
       transform: rotate(160deg);
     }
   }
 }
 
+/* 흰 바탕에서는 한 단계 짙은 색을 쓴다 */
 html[data-theme="light"] .author__avatar a::before {
-  background:
-    conic-gradient(from 240deg,
-      rgba(0, 120, 200, 0) 0deg,
-      rgba(0, 120, 200, 0.05) 30deg,
-      rgba(0, 120, 200, 0.7) 116deg,
-      rgba(0, 120, 200, 0) 121deg),
-    conic-gradient(rgba(0, 120, 200, 0.18) 0turn 1turn);
-}
-
-html[data-theme="light"] .author__avatar a::after {
-  background:
-    radial-gradient(circle 4px at 50% 2.94%, #0078c8 3px, rgba(0, 120, 200, 0) 4px),
-    radial-gradient(circle 3px at 83.3% 83.3%, #d98a1f 2.2px, rgba(217, 138, 31, 0) 3px);
+  background: conic-gradient(from 210deg, #e0932a, #e8557a, #8b5cf6, #0969da, #e0932a);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .author__avatar img,
-  .author__avatar a::before,
-  .author__avatar a::after {
+  .author__avatar a::before {
     transition: none;
   }
 
   .author__avatar a:hover img,
-  .author__avatar a:hover::before,
-  .author__avatar a:hover::after {
+  .author__avatar a:hover::before {
     transform: none;
   }
 }
