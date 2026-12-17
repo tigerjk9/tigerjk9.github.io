@@ -1,7 +1,7 @@
 ---
 title: "미 백악관 과학 보고서, 혁신 시대의 도전을 진단하다"
 date: 2026-08-08 17:46:10 +0900
-categories: [정책, 과학]
+categories: [정책, 기술]
 tags: [AI, 과학정책, 혁신, 연구개발, 기술패권, 트럼프, 제네시스미션, AI for Science]
 header:
   teaser: /assets/white-house-science-report-src1-thumb.png

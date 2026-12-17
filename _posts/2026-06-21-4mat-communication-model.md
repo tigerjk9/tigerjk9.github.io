@@ -1,7 +1,7 @@
 ---
 title: "말이 정돈되지 않는다면 4MAT 구조를 기억한다"
 date: 2026-06-21 19:39:49 +0900
-categories: [비즈니스 커뮤니케이션, 스피치]
+categories: [자기계발]
 tags: [4MAT, 커뮤니케이션, 발표, 보고, 회의, 설득, 직장인, 말하기스킬]
 header:
   teaser: /assets/4mat-communication-model-src1-thumb.jpg

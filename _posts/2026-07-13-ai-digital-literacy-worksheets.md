@@ -1,7 +1,7 @@
 ---
 title: "디지털 시민의 책임: 온라인 소통부터 AI 활용까지"
 date: 2026-07-13 15:37:36 +0900
-categories: [AI, 디지털 리터러시]
+categories: [AI, 교육]
 tags: [AI윤리, 디지털윤리, 온라인예절, 디지털미디어, 자기조절, 개인정보보호, 프롬프트엔지니어링, 디지털시민성]
 permalink: /post/ai-digital-literacy-worksheets/
 header:

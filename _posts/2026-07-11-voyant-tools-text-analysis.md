@@ -1,7 +1,7 @@
 ---
 title: "보얀트 툴즈: 웹 기반 텍스트 분석 플랫폼"
 date: 2026-07-11 23:42:53 +0900
-categories: [기술, 디지털 인문학]
+categories: [기술]
 tags: [텍스트 분석, 데이터 시각화, 디지털 인문학, 오픈소스, 연구 도구, 웹 기반, 언어 분석, 키워드 추출]
 header:
   teaser: /assets/voyant-tools-text-analysis-src1-thumb.png

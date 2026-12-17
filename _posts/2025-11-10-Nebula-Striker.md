@@ -1,7 +1,7 @@
 ---
 title: "NEBULA STRIKER 개발"
 date: 2025-11-10 10:24:00 +0900
-categories: [AI, 게임]
+categories: [AI, 바이브코딩]
 tags: [AI, 게임]
 permalink: /post/Nebula-Striker/
 ---

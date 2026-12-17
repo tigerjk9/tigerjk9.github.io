@@ -1,7 +1,7 @@
 ---
 title: "창의성은 가르칠 수 있을까?"
 date: 2026-12-15 10:15:00 +0900
-categories: [교육, 창의성]
+categories: [교육, 심리학]
 tags: [창의성, 내적동기, 확산적사고, Four-C]
 description: "블로그 카테고리를 세어 보면 창의성은 한 편뿐이다. 그 한 편은 Sawyer의 사회적·분산적 창의성 모형에 대한 글이다. 교실에서 창의성은 어디에 있을까?"
 permalink: /post/creativity-teachable/

@@ -1,7 +1,7 @@
 ---
 title: "기상청 날씨지도 개편, 전 세계 날씨를 3D 지구본으로 본다"
 date: 2026-10-04 23:14:56 +0900
-categories: [과학, 기술]
+categories: [기술]
 tags: [기상청, 날씨지도, 기상정보, 날씨예보, 3D지도, KIM모델, 날씨누리, 위성레이더]
 header:
   teaser: /assets/kma-weather-map-global-og.jpg

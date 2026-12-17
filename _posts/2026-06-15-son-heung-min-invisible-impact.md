@@ -1,7 +1,7 @@
 ---
 title: "손흥민의 보이지 않는 영향력 체코전 숨은 주역"
 date: 2026-06-15 01:21:26 +0900
-categories: [축구]
+categories: [조직문화]
 tags: [손흥민, 축구전술, 이강인, 국가대표팀, 전술분석, 스포츠분석, 티모베르너, 올리비에지루]
 header:
   teaser: /assets/son-heung-min-invisible-impact-src1-thumb.jpg

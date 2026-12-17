@@ -1,7 +1,7 @@
 ---
 title: "AI 시대, 당신의 뇌는 죽어가는가?"
 date: 2026-06-20 15:20:37 +0900
-categories: [뇌과학, 인지과학]
+categories: [인지과학]
 tags: [AI시대, 뇌과학, 해마노트, 맥락정원, 뇌가소성, 메타인지, 자기계발, 일화기억]
 header:
   teaser: /assets/ai-brain-survival-src1-thumb.jpg
