@@ -60,26 +60,20 @@ $doc-font-size-x-large: 17.6px; // ≥1280px (22px → 17.6px, 0.8배)
     pointer-events: none;
   }
 
-  .sidebar-collapsed .masthead__inner-wrap {
-    padding-left: 0;
-    transition: padding-left 0.3s ease-in-out;
-  }
-
-  .sidebar-collapsed #main {
-    margin-left: 0;
-    transition: margin-left 0.3s ease-in-out;
-  }
-
-  /* 사이드바 펼쳐진 상태 (기본) */
-  .masthead__inner-wrap {
-    padding-left: 320px;
-    transition: padding-left 0.3s ease-in-out;
-  }
-
+  /* 사이드바 펼쳐진 상태 (기본).
+     전에는 #main을 320px 밀고 그 안에 사이드바(300px)가 또 자리를 잡아
+     1440px 화면에서 본문 칸이 485px뿐이었다. 밀지 않고 1400px 폭으로 가운데에 둔다. */
+  .masthead__inner-wrap,
   #main {
-    margin-left: 320px;
-    transition: margin-left 0.3s ease-in-out;
+    max-width: 1400px;
+    margin-inline: auto;
   }
+
+  /* 접으면 사이드바 자리를 없애고 본문을 가운데로 모은다 */
+  .sidebar-collapsed #main { max-width: 1100px; }
+  .sidebar-collapsed .sidebar { display: none; }
+  .sidebar-collapsed .page,
+  .sidebar-collapsed .archive { width: 100%; }
 
   .sidebar-toggle {
     left: 10px;
@@ -88,6 +82,13 @@ $doc-font-size-x-large: 17.6px; // ≥1280px (22px → 17.6px, 0.8배)
   .sidebar-collapsed .sidebar-toggle {
     left: 10px;
   }
+}
+
+/* 화면이 1520px보다 좁으면 왼쪽 여백이 없어 고정 토글 버튼(10~59px)이 사이드바 위에 겹친다.
+   사이드바가 있는 페이지에서만 그만큼 안쪽으로 들인다. */
+@media screen and (min-width: 1024px) and (max-width: 1519px) {
+  body:has(#main > .sidebar) #main { padding-inline-start: 64px; }
+  body:has(#main > .sidebar) .masthead__inner-wrap { padding-left: 64px; }
 }
 
 /* 모바일: 오버레이 방식 */
@@ -120,7 +121,25 @@ $doc-font-size-x-large: 17.6px; // ≥1280px (22px → 17.6px, 0.8배)
     opacity: 0;
     pointer-events: none;
     overflow-y: auto;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0 16px 90px; /* 아래는 닫기 버튼(FAB) 자리 */
   }
+
+  /* #main의 등장 애니메이션(fill: both)이 쌓임 맥락을 만들어, 그 안의 사이드바(z 999)가
+     body 바로 아래의 어두운 막(z 998)보다 밑에 깔렸다. 열린 사이드바가 어둡게 보이고
+     링크를 눌러도 막이 받아 닫히기만 했다(390px 실측). 좁은 화면에서는 애니메이션을 끈다. */
+  #main {
+    -webkit-animation: none;
+    animation: none;
+  }
+
+  .sidebar-mobile-header { margin-inline: -16px; }
+
+  .side-cats a,
+  .side-cats a:visited { padding: 0.7em 0.2em; font-size: 0.95rem; }
+  .side-more,
+  .side-more:visited { padding: 0.5em 0; font-size: 0.88rem; }
 
   .sidebar-expanded .sidebar {
     transform: translateX(0);
@@ -178,6 +197,119 @@ $doc-font-size-x-large: 17.6px; // ≥1280px (22px → 17.6px, 0.8배)
   vertical-align: super;
   line-height: 1;
 }
+
+/* 글 끝 이전/다음 버튼: 어느 글로 가는지 제목을 함께 보여 준다 */
+.pagination--pager {
+  .pager__dir { display: block; }
+  .pager__title {
+    display: block;
+    margin-top: 0.3em;
+    overflow: hidden;
+    font-size: 0.8em;
+    font-weight: 400;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    opacity: 0.85;
+  }
+}
+
+/* 좁은 화면에서는 한 줄에 몇 글자밖에 안 들어가므로 제목을 두 줄까지 보여 준다.
+   두 버튼 높이가 달라지지 않게 줄을 flex로 맞춘다. */
+@media (max-width: 767px) {
+  .pagination:has(> .pagination--pager) { display: flex; }
+
+  .pagination--pager {
+    padding: 0.9em 0.8em;
+
+    .pager__title {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      white-space: normal;
+      word-break: keep-all;
+    }
+  }
+}
+
+/* 상단 메뉴에서 다른 사이트로 나가는 항목 표시 */
+.masthead__menu-item a[target="_blank"]::after {
+  content: "↗";
+  margin-left: 0.25em;
+  font-size: 0.8em;
+  opacity: 0.6;
+}
+
+/* 사이드바 카테고리 목록: 이름 왼쪽, 글 수 오른쪽 한 줄 */
+.side-cats {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  li { margin: 0; }
+
+  a,
+  a:visited {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.8em;
+    padding: 0.42em 0.2em;
+    border-bottom: 1px solid rgba(128, 128, 128, 0.14);
+    font-size: 0.8125rem;
+    color: #c9d1d9;
+    text-decoration: none;
+  }
+
+  a:hover { color: #42a5f5; }
+
+  &__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  &__n { flex: none; font-size: 0.9em; font-variant-numeric: tabular-nums; color: #8b949e; }
+}
+
+.side-more,
+.side-more:visited {
+  display: inline-block;
+  margin-top: 0.7em;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #58a6ff;
+  text-decoration: none;
+
+  &:hover { text-decoration: underline; }
+}
+
+html[data-theme="light"] .side-cats a,
+html[data-theme="light"] .side-cats a:visited { color: #24292f; border-bottom-color: rgba(0, 0, 0, 0.08); }
+html[data-theme="light"] .side-cats a:hover { color: #0078c8; }
+html[data-theme="light"] .side-cats__n { color: #6b7280; }
+html[data-theme="light"] .side-more,
+html[data-theme="light"] .side-more:visited { color: #0969da; }
+
+/* 태그 페이지의 간단한 글 목록 (posts-taxonomy.html compact=true).
+   카드형 목록을 쓰면 태그 1,500여 개 × 글 목록으로 HTML이 18MB였다. */
+.tax-list {
+  list-style: none;
+  margin: 0 0 0.5em;
+  padding: 0;
+
+  li {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1em;
+    padding: 0.35em 0;
+    border-bottom: 1px solid rgba(128, 128, 128, 0.12);
+    font-size: 0.85em;
+  }
+
+  a { text-decoration: none; word-break: keep-all; }
+  a:hover { text-decoration: underline; }
+
+  time { flex: none; font-size: 0.85em; font-variant-numeric: tabular-nums; color: #8b949e; }
+}
+
+html[data-theme="light"] .tax-list time { color: #6b7280; }
 
 /* --- 사이드바 섹션 접기/펼치기 --- */
 
@@ -1688,6 +1820,18 @@ html[data-theme="light"] {
     display: block;
     margin: 0 0 1.5em;
   }
+
+  /* post-graph.js가 좁은 화면에서 그래프를 본문 뒤로 옮긴다 */
+  #post-graph.post-graph--after {
+    clear: both;
+    float: inline-start;
+    width: 100%;
+    margin: 2em 0 0;
+  }
+
+  /* 목차는 오른쪽 아래 버튼(#mobile-toc-btn)의 서랍으로 연다. 본문 위에는 두지 않는다 */
+  .page__content .sidebar__right .toc { display: none; }
+  .page__content .sidebar__right:not(:has(#post-graph)) { margin: 0; }
 }
 
 // ──────────────────────────────────────────────────────────────
@@ -2428,15 +2572,16 @@ html[data-theme="light"] .wb-footer-grid {
 }
 
 // ──────────────────────────────────────────────────────────────
-// 프로필 아바타 — 닷커넥터 궤도 프레임 (2026-07-13)
-// 얇은 링 + 파랑 혜성 아크 + 파랑·앰버 점 2개(그래프 노드 은유).
-// 호버 시 궤도가 한 번 회전. 데스크톱(≥1024px)에서만 적용.
+// 프로필 아바타 — 오로라 링 (2026-12-17, 궤도 프레임에서 교체)
+// 소개 페이지·리서치 허브와 같은 앰버→로즈→바이올렛→블루 그라디언트 고리.
+// 고리는 마스크로 뚫어 사진과 3.5px 떨어뜨리므로 바탕색에 기대지 않는다.
+// 호버 시 고리가 한 번 돈다. 데스크톱(≥1024px)에서만 적용.
 // ──────────────────────────────────────────────────────────────
 
 @media screen and (min-width: 1024px) {
   .author__avatar {
     position: relative;
-    padding: 13px;
+    padding: 8px;
 
     a {
       position: relative;
@@ -2455,75 +2600,37 @@ html[data-theme="light"] .wb-footer-grid {
       transform: scale(1.025);
     }
 
-    /* 링 + 혜성 아크 (링 형태로 마스킹) */
     a::before {
       content: "";
       position: absolute;
-      inset: -13px;
+      inset: -7px;
       border-radius: 50%;
-      background:
-        conic-gradient(from 240deg,
-          rgba(66, 165, 245, 0) 0deg,
-          rgba(66, 165, 245, 0.06) 30deg,
-          rgba(66, 165, 245, 0.75) 116deg,
-          rgba(66, 165, 245, 0) 121deg),
-        conic-gradient(rgba(66, 165, 245, 0.16) 0turn 1turn);
-      -webkit-mask: radial-gradient(circle closest-side,
-        transparent calc(100% - 5.5px), #000 calc(100% - 4.5px),
-        #000 calc(100% - 3.5px), transparent calc(100% - 2.5px));
-      mask: radial-gradient(circle closest-side,
-        transparent calc(100% - 5.5px), #000 calc(100% - 4.5px),
-        #000 calc(100% - 3.5px), transparent calc(100% - 2.5px));
+      background: conic-gradient(from 210deg, #f5b041, #ff7a90, #a78bfa, #58a6ff, #f5b041);
+      -webkit-mask: radial-gradient(circle closest-side, transparent calc(100% - 4px), #000 calc(100% - 3.5px));
+      mask: radial-gradient(circle closest-side, transparent calc(100% - 4px), #000 calc(100% - 3.5px));
       transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
       pointer-events: none;
     }
 
-    /* 궤도 위의 점 2개 — 링 원주(반지름의 94%) 위에 배치 */
-    a::after {
-      content: "";
-      position: absolute;
-      inset: -13px;
-      border-radius: 50%;
-      background:
-        radial-gradient(circle 4px at 50% 2.94%, #42a5f5 3px, rgba(66, 165, 245, 0) 4px),
-        radial-gradient(circle 3px at 83.3% 83.3%, #e8a13a 2.2px, rgba(232, 161, 58, 0) 3px);
-      transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
-      pointer-events: none;
-    }
-
-    a:hover::before,
-    a:hover::after {
+    a:hover::before {
       transform: rotate(160deg);
     }
   }
 }
 
+/* 흰 바탕에서는 한 단계 짙은 색을 쓴다 */
 html[data-theme="light"] .author__avatar a::before {
-  background:
-    conic-gradient(from 240deg,
-      rgba(0, 120, 200, 0) 0deg,
-      rgba(0, 120, 200, 0.05) 30deg,
-      rgba(0, 120, 200, 0.7) 116deg,
-      rgba(0, 120, 200, 0) 121deg),
-    conic-gradient(rgba(0, 120, 200, 0.18) 0turn 1turn);
-}
-
-html[data-theme="light"] .author__avatar a::after {
-  background:
-    radial-gradient(circle 4px at 50% 2.94%, #0078c8 3px, rgba(0, 120, 200, 0) 4px),
-    radial-gradient(circle 3px at 83.3% 83.3%, #d98a1f 2.2px, rgba(217, 138, 31, 0) 3px);
+  background: conic-gradient(from 210deg, #e0932a, #e8557a, #8b5cf6, #0969da, #e0932a);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .author__avatar img,
-  .author__avatar a::before,
-  .author__avatar a::after {
+  .author__avatar a::before {
     transition: none;
   }
 
   .author__avatar a:hover img,
-  .author__avatar a:hover::before,
-  .author__avatar a:hover::after {
+  .author__avatar a:hover::before {
     transform: none;
   }
 }

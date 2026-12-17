@@ -1,9 +1,9 @@
 # _data/navigation.yml
 
 main:
-  - title: "Categories"
+  - title: "카테고리"
     url: /categories/
-  - title: "Tags"
+  - title: "태그"
     url: /tags/
   - title: "리서치"
     url: /research/
@@ -11,6 +11,8 @@ main:
     url: /knowledge-graph/
   - title: "바이브코딩"
     url: https://vibe-project-collection.vercel.app/
+    target: _blank # 다른 사이트라 새 탭으로 열고, main.scss가 ↗ 표시를 붙인다
+    description: "바이브코딩 프로젝트 모음 (새 탭)"
   - title: "자료실"
     url: /lectures/
   - title: "학습과학 아틀라스"

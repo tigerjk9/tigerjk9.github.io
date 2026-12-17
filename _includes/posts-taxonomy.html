@@ -1,37 +1,36 @@
-{% assign items_max = 0 %}
-{% for item in include.taxonomies %}
-  {% if item[1].size > items_max %}
-    {% assign items_max = item[1].size %}
-  {% endif %}
-{% endfor %}
-
+{%- comment -%}
+  글 많은 순으로 색인과 섹션을 낸다. 전에는 (1..최대 글 수) × 전체 분류 이중 반복이라
+  반복마다 찍히는 줄바꿈·들여쓰기만 태그 페이지에서 13MB였다(전체 18MB).
+  "100000+글수|이름"을 정렬해 한 번만 돈다. compact=true면 글을 제목·날짜 한 줄로 낸다.
+{%- endcomment -%}
+{%- capture pt_raw -%}{%- for item in include.taxonomies -%}{{ item[1].size | plus: 100000 }}|{{ item[0] }};;{%- endfor -%}{%- endcapture -%}
+{%- assign pt_items = pt_raw | split: ';;' | sort | reverse -%}
+{%- assign entries_layout = page.entries_layout | default: 'list' -%}
 <ul class="taxonomy__index">
-  {% for i in (1..items_max) reversed %}
-    {% for item in include.taxonomies %}
-      {% if item[1].size == i %}
-        <li>
-          <a href="#{{ item[0] | slugify }}">
-            <strong>{{ item[0] }}</strong> <span class="taxonomy__count">{{ i }}</span>
-          </a>
-        </li>
-      {% endif %}
-    {% endfor %}
-  {% endfor %}
+  {%- for pt_item in pt_items -%}
+    {%- assign pt_pair = pt_item | split: '|' -%}
+    <li><a href="#{{ pt_pair[1] | slugify }}"><strong>{{ pt_pair[1] }}</strong> <span class="taxonomy__count">{{ pt_pair[0] | minus: 100000 }}</span></a></li>
+  {%- endfor -%}
 </ul>
-
-{% assign entries_layout = page.entries_layout | default: 'list' %}
-{% for i in (1..items_max) reversed %}
-  {% for taxonomy in include.taxonomies %}
-    {% if taxonomy[1].size == i %}
-      <section id="{{ taxonomy[0] | slugify }}" class="taxonomy__section">
-        <h2 class="archive__subtitle">{{ taxonomy[0] }}</h2>
-        <div class="entries-{{ entries_layout }}">
-          {% for post in taxonomy.last %}
-            {% include archive-single.html type=entries_layout hide_excerpt=true %}
-          {% endfor %}
-        </div>
-        <a href="#page-title" class="back-to-top">{{ site.data.ui-text[site.locale].back_to_top | default: 'Back to Top' }} &uarr;</a>
-      </section>
-    {% endif %}
-  {% endfor %}
+{% for pt_item in pt_items -%}
+  {%- assign pt_pair = pt_item | split: '|' -%}
+  {%- assign pt_name = pt_pair[1] -%}
+  {%- assign pt_posts = include.taxonomies[pt_name] -%}
+  <section id="{{ pt_name | slugify }}" class="taxonomy__section">
+    <h2 class="archive__subtitle">{{ pt_name }}</h2>
+    {%- if include.compact %}
+    <ul class="tax-list">
+      {%- for post in pt_posts %}
+      <li><a href="{{ post.url | relative_url }}">{{ post.title | strip_html | escape_once }}</a><time datetime="{{ post.date | date: '%Y-%m-%d' }}">{{ post.date | date: "%Y.%m.%d" }}</time></li>
+      {%- endfor %}
+    </ul>
+    {%- else %}
+    <div class="entries-{{ entries_layout }}">
+      {% for post in pt_posts %}
+        {% include archive-single.html type=entries_layout hide_excerpt=true %}
+      {% endfor %}
+    </div>
+    {%- endif %}
+    <a href="#page-title" class="back-to-top">{{ site.data.ui-text[site.locale].back_to_top | default: 'Back to Top' }} &uarr;</a>
+  </section>
 {% endfor %}

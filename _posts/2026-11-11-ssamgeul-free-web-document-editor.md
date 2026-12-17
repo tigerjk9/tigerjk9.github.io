@@ -1,7 +1,7 @@
 ---
 title: "설치 없이 무료로 쓰는 웹 문서 편집기 쌤글"
 date: 2026-11-11 15:06:49 +0900
-categories: [소프트웨어]
+categories: [소프트웨어개발]
 tags: [쌤글, 문서편집, HWP, 무료프로그램, MCP]
 header:
   teaser: /assets/ssamgeul-free-web-document-editor-src2-thumb.png

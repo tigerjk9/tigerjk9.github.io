@@ -1,27 +1,26 @@
-{% capture site_tags %}{% for tag in site.tags %}{{ tag | first }}{% unless forloop.last %},{% endunless %}{% endfor %}{% endcapture %}
-{% assign tag_words = site_tags | split:',' | sort %}
-
-{% assign max_count = 0 %}
-{% assign min_count = 9999 %}
-{% for tag_word in tag_words %}
-  {% assign post_count = site.tags[tag_word].size %}
-  {% if post_count > max_count %}
-    {% assign max_count = post_count %}
-  {% endif %}
-  {% if post_count < min_count %}
-    {% assign min_count = post_count %}
-  {% endif %}
-{% endfor %}
+{%- comment -%}
+  글 많은 순으로 위 30개만 싣는다. 전에는 태그 1,500여 개를 가나다순으로
+  모든 페이지에 실어 페이지마다 HTML이 250KB쯤 늘었고, 첫 줄이 글 한 편짜리
+  태그였다. 링크는 태그 페이지의 섹션 id와 같게 slugify로 만든다
+  (cgi_escape로는 대문자·공백이 든 태그가 섹션에 닿지 않았다).
+{%- endcomment -%}
+{% capture tc_raw %}{% for tag in site.tags %}{% assign tc_name = tag[0] | strip %}{% if tc_name != '' %}{{ tag[1].size | plus: 100000 }}|{{ tag[0] }};;{% endif %}{% endfor %}{% endcapture %}
+{% assign tc_items = tc_raw | split: ';;' | sort | reverse %}
+{% assign tc_first = tc_items | first | split: '|' %}
+{% assign max_count = tc_first[0] | minus: 100000 %}
+{% assign tc_shown = 30 %}
+{% assign min_count = max_count %}
+{% for tc_item in tc_items limit: tc_shown %}{% assign tc_pair = tc_item | split: '|' %}{% assign min_count = tc_pair[0] | minus: 100000 %}{% endfor %}
+{% assign diff = max_count | minus: min_count | at_least: 1 %}
 
 <div class="tag-cloud">
-  {% for tag_word in tag_words %}
-    {% assign post_count = site.tags[tag_word].size %}
-    
-    {% assign diff = max_count | minus: min_count %}
+  {% for tc_item in tc_items limit: tc_shown %}
+    {% assign tc_pair = tc_item | split: '|' %}
+    {% assign post_count = tc_pair[0] | minus: 100000 %}
     {% assign weight = post_count | minus: min_count | times: 1.0 | divided_by: diff | times: 4 | plus: 1 | round %}
-
-    <a href="{{ site.baseurl }}/tags/#{{ tag_word | cgi_escape }}" class="tag-weight-{{ weight }}">
-      {{ tag_word }}<span class="tag-cloud__count">{{ post_count }}</span>
+    <a href="{{ site.baseurl }}/tags/#{{ tc_pair[1] | slugify }}" class="tag-weight-{{ weight }}">
+      {{ tc_pair[1] }}<span class="tag-cloud__count">{{ post_count }}</span>
     </a>
   {% endfor %}
 </div>
+<a class="side-more" href="{{ '/tags/' | relative_url }}">태그 {{ tc_items | size }}개 전체 보기 <span aria-hidden="true">→</span></a>

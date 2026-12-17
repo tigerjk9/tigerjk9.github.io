@@ -46,7 +46,7 @@
       [].forEach.call(document.querySelectorAll('.taxonomy__section'), function (sec) {
         var c = bySlug[sec.id];
         if (!c) return;
-        [].forEach.call(sec.querySelectorAll('.archive__item-title a'), function (a) {
+        [].forEach.call(sec.querySelectorAll('.archive__item-title a, .tax-list a'), function (a) {
           var h = a.getAttribute('href');
           (byPost[h] || (byPost[h] = [])).push(c.i);
         });

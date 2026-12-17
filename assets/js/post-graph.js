@@ -15,6 +15,16 @@
   var canvas = document.getElementById('post-graph-canvas');
   if (!root || !canvas || !window.__currentPost) return;
 
+  // 좁은 화면에서는 그래프를 본문 뒤로 옮긴다. 본문 위에 두면 그래프와 목차가
+  // 첫 화면을 다 차지해 첫 문단이 화면 밖으로 밀렸다 (390px에서 833px 지점).
+  if (window.innerWidth < 1024) {
+    var body = root.closest ? root.closest('.page__content') : null;
+    if (body && body.parentNode) {
+      root.classList.add('post-graph--after');
+      body.parentNode.insertBefore(root, body.nextSibling);
+    }
+  }
+
   var MAX_NEIGHBORS = 8;   // 지식그래프 TOP_K와 동일
   // 전체 그래프로 넘어갈 때 지금 글을 짚어 준다 (지식그래프가 ?post=경로를 읽는다)
   var FULL_URL = '/knowledge-graph/?post=' + encodeURIComponent(location.pathname);

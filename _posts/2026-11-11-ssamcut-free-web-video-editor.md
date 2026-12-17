@@ -1,7 +1,7 @@
 ---
 title: "설치 없이 무료로 쓰는 웹 영상 편집기 쌤컷"
 date: 2026-11-11 14:07:10 +0900
-categories: [소프트웨어]
+categories: [소프트웨어개발]
 tags: [쌤컷, 영상편집, 무료프로그램, 자동자막, MCP]
 header:
   teaser: /assets/ssamcut-free-web-video-editor-src2-thumb.jpg
