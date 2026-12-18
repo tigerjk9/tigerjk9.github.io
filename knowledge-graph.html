@@ -100,6 +100,19 @@ permalink: /knowledge-graph/
       </div>
       <div id="kg-tour-posts"></div>
     </div>
+    <button type="button" id="kg-vid-btn" class="kg-ui" aria-haspopup="dialog">
+      <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4.5 2.8v10.4L13 8z" fill="currentColor"/></svg>
+      <span>소개 영상</span><em>0:50</em>
+    </button>
+    <div id="kg-vid" class="kg-ui" hidden>
+      <div id="kg-vid-box" role="dialog" aria-modal="true" aria-label="지식 그래프 소개 영상">
+        <button type="button" id="kg-vid-close" aria-label="영상 닫기">×</button>
+        <video id="kg-vid-el" controls playsinline preload="none"
+          poster="{{ '/assets/knowledge-graph-intro-poster.jpg' | relative_url }}">
+          <source src="{{ '/assets/knowledge-graph-intro.mp4' | relative_url }}" type="video/mp4">
+        </video>
+      </div>
+    </div>
     <button type="button" id="kg-ov-chip" class="kg-ui" hidden></button>
     <div id="kg-ov" class="kg-ui" hidden>
       <div id="kg-ov-box" role="dialog" aria-modal="true" aria-labelledby="kg-ov-name">

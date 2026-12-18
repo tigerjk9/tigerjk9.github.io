@@ -1416,6 +1416,34 @@
       stopTour(); state.filter = 'x'; setFilter(null); select(n, true);
     });
 
+    // ── 소개 영상 ──
+    // preload="none"이라 단추를 누르기 전에는 영상을 받지 않는다. 여는 동안 순회는 멈춘다.
+    var vidEl = $('kg-vid'), vidVideo = $('kg-vid-el'), vidBtn = $('kg-vid-btn'), vidResume = false;
+    function openVideo() {
+      vidResume = tour.on && !tour.paused;
+      if (vidResume) tourPause(true);
+      vidEl.hidden = false;
+      $('kg-vid-close').focus();
+      var pr2 = vidVideo.play(); if (pr2 && pr2.catch) pr2.catch(function () {});
+    }
+    function closeVideo() {
+      if (vidEl.hidden) return;
+      vidVideo.pause();
+      vidEl.hidden = true;
+      if (vidResume && tour.on) tourPause(false);
+      vidResume = false;
+      vidBtn.focus();
+    }
+    vidBtn.addEventListener('click', openVideo);
+    $('kg-vid-close').addEventListener('click', closeVideo);
+    vidEl.addEventListener('click', function (ev) { if (ev.target === vidEl) closeVideo(); });
+    vidEl.addEventListener('keydown', function (ev) {
+      if (ev.key !== 'Tab') return;   // 창 안에서만 돈다
+      var f = [$('kg-vid-close'), vidVideo];
+      if (ev.shiftKey && document.activeElement === f[0]) { ev.preventDefault(); f[1].focus(); }
+      else if (!ev.shiftKey && document.activeElement === f[1]) { ev.preventDefault(); f[0].focus(); }
+    });
+
     // ── 포인터: 회전·확대·호버·클릭 ──
     var dragging = false, pointers = new Map(), downX = 0, downY = 0, moved = 0, pinch0 = 0, dist0 = 0;
     function pick(mx, my) {
@@ -1514,6 +1542,7 @@
     // ── 키보드 ──
     document.addEventListener('keydown', function (ev) {
       var typing = document.activeElement === searchInput;
+      if (!vidEl.hidden) { if (ev.key === 'Escape') closeVideo(); return; }
       if (!ovEl.hidden) { if (ev.key === 'Escape') closeOverview(); return; }
       if (ev.key === 'Escape') {
         if (!resultsEl.hidden) { resultsEl.hidden = true; }
