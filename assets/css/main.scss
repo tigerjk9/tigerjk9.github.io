@@ -232,14 +232,6 @@ $doc-font-size-x-large: 17.6px; // ≥1280px (22px → 17.6px, 0.8배)
   }
 }
 
-/* 상단 메뉴에서 다른 사이트로 나가는 항목 표시 */
-.masthead__menu-item a[target="_blank"]::after {
-  content: "↗";
-  margin-left: 0.25em;
-  font-size: 0.8em;
-  opacity: 0.6;
-}
-
 /* 사이드바 카테고리 목록: 이름 왼쪽, 글 수 오른쪽 한 줄 */
 .side-cats {
   list-style: none;
