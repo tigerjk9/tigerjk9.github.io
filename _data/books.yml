@@ -1,9 +1,21 @@
-# 도서 10권. 1~7권, 9권(JUST VUILD 2026 3회차 강의 교재), 10권(서울시민대학교 V10 강연 웹북)은
+# 도서 11권. 11권(2026-12, 기계의 정답보다 네 생각이 궁금해)은 별도 저장소(tigerjk9/ai-off-20-minutes-book)에서
+# 공개 배포한 웹북이라 잠금 없이 주소를 바로 건다. 1~7권, 9권(JUST VUILD 2026 3회차 강의 교재), 10권(서울시민대학교 V10 강연 웹북)은
 # Book-Publisher(tigerjk9/Book-Publisher — 비공개 레포)의 websites/book-0N-*·book-10-* 소스로 배포한
 # 라이브 Vercel 웹 도서에 연결된다(웹 도서가 단일 진실 소스). 8권은 한빛미디어 신간(5인 공저)으로
 # 블로그 내부 큐레이션 정리본(/lectures/vibecode-for-teacher/)에 연결된다.
 # 잠금 카드는 비밀번호 게이트 — URL을 locked_payload로 AES-256-GCM + PBKDF2 암호화(공통 비번, 복호화는 _pages/lectures.md).
 # 표지 재생성: py scripts/gen_book_covers.py [7 8] (.fonts/ Pretendard 필요)
+- volume: 11
+  title: "기계의 정답보다 네 생각이 궁금해"
+  audience: "교사 (학부모·정책 관계자도 함께)"
+  structure: "들어가며 + 4부 12장 + 마치며 + 부록"
+  date: "2026-12-21"
+  author: "김진관 (닷커넥터)"
+  url: "https://ai-off-20-minutes-book.vercel.app"
+  external: true
+  cover: /assets/lectures/books/book-11-cover.jpg
+  status: "최신"
+
 - volume: 10
   title: "AI를 읽는 힘, 인간을 생각하는 시간"
   audience: "서울시민·AI 시대의 읽기와 배움에 관심 있는 성인"
@@ -14,7 +26,6 @@
   locked: true
   locked_payload: "ApPCfncHeEn0hHEIXaDa4GOJbp4OLksXWeTSrUNh5Wh3q8W03EGyWF5yZ9Dki8gAx6d4k1L1XIdA3etvmKDttJvfL0a2rQ7WS08haf9SVOZSvrcyXKHs5A=="
   cover: /assets/lectures/books/book-10-cover-20261014.png
-  status: "최신"
 
 - volume: 9
   title: "클로드코드와 깃허브로 반복작업을 워크플로우화하고 웹앱으로 확장하기"

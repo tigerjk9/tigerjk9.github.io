@@ -34,6 +34,16 @@ LINE = (51, 65, 85)
 
 BOOKS = [
     {
+        "volume": 11,
+        "slug": "book-11",
+        "accent": (232, 121, 249),  # fuchsia-400
+        "footer": "집필 닷커넥터 김진관",
+        "title_lines": ["기계의 정답보다", "네 생각이 궁금해"],
+        "subtitle": "40분 중 20분, AI를 끄는 수업과 학습지 설계법",
+        "chips": ["4부 12장 + 부록", "교사 · 학부모"],
+        "status": "최신",
+    },
+    {
         "volume": 9,
         "slug": "book-09",
         "accent": (163, 230, 53),   # lime-400
