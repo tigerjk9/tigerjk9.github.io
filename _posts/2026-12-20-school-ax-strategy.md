@@ -99,7 +99,7 @@ AI를 활용한 학습과 AI를 활용한 업무는 다르다. 학습에서는 �
 
 ## 출처
 
-- 공교육 특화 AX 전략 핸드북. https://tigerjk9.github.io/Educational-handout/
+- [공교육 특화 AX 전략 핸드북](https://tigerjk9.github.io/Educational-handout/)
 - Porter, M. E. (1996). What is strategy? *Harvard Business Review, 74*(6), 61–78.
 - Bjork, R. A. (1994). Memory and metamemory considerations in the training of human beings. In J. Metcalfe & A. P. Shimamura (Eds.), *Metacognition: Knowing about knowing* (pp. 185–205). MIT Press.
 - Edmondson, A. (1999). Psychological safety and learning behavior in work teams. *Administrative Science Quarterly, 44*(2), 350–383. https://doi.org/10.2307/2666999
