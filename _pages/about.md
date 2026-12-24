@@ -25,7 +25,7 @@ description: "점을 잇는 사람, 닷커넥터 김진관. 지식·경험·사�
 <a class="ab-node" href="#papers" data-x="70" data-y="67" data-d="1.25" data-say="AI 스토리텔링 교육을 연구해 논문 3편을 썼어요."><span class="t">학술 논문 <em>3편</em></span><span class="s">AI 스토리텔링 교육</span></a>
 <a class="ab-node" href="#path" data-x="31" data-y="65" data-d="1.05" data-say="대전 선생님들과 AI 티처스쿨에서 함께 배워요."><span class="t">AI 티처스쿨 <em>대표</em></span><span class="s">대전 초중고 교사 커뮤니티</span></a>
 <a class="ab-node" href="#music" data-x="14" data-y="75" data-d="1.3" data-say="노래도 해요. CCM 정규 1집 'Oh My Soul'!"><span class="t">음악 <em>1집</em></span><span class="s">CCM 'Oh My Soul'</span></a>
-<a class="ab-node" href="#dev" data-x="84" data-y="80" data-d="1.15" data-say="필요한 도구는 직접 만들어요. 벌써 40개가 넘어요."><span class="t">웹 도구 <em>40+</em></span><span class="s">바이브코딩 컬렉션 · 리서치 허브 · 챗봇</span></a>
+<a class="ab-node" href="#dev" data-x="84" data-y="80" data-d="1.15" data-say="필요한 도구는 직접 만들어요. 벌써 60개가 넘어요."><span class="t">웹 도구 <em>60+</em></span><span class="s">닷타운 · 리서치 허브 · 챗봇</span></a>
 <a class="ab-node" href="#reel" data-x="30" data-y="84" data-d="1.2" data-say="1분 영상으로 제 이야기를 들려 드릴게요."><span class="t">소개 영상 <em>1분</em></span><span class="s">점이 별자리가 되기까지</span></a>
 </nav>
 <p class="ab-chips"><span>AI 디지털 교육</span><span>질문 중심 수업·평가 설계</span><span>깊이 있는 학습</span><span>학습과학</span><span>전문적 학습 공동체</span><span>웹 서비스 개발</span><span>집필·칼럼</span></p>
@@ -409,7 +409,19 @@ description: "점을 잇는 사람, 닷커넥터 김진관. 지식·경험·사�
 
 <section class="ab-sec" id="dev">
 <h2>개발</h2>
-<p>필요한 도구는 직접 만들어 쓴다. 바이브코딩으로 만든 웹 서비스들은 <a href="https://vibe-project-collection.vercel.app/">Vibe Coding Collection</a>에 모여 있다.</p>
+<p>필요한 도구는 직접 만들어 쓴다. 바이브코딩으로 만든 웹앱들은 <a href="https://vibe-project-collection.vercel.app/">닷타운</a>에 건물로 서 있다.</p>
+<div class="ab-reel-in" id="dot-town" style="margin:2rem 0 2.4rem">
+<div class="ab-reel-frame">
+<video controls playsinline preload="none" poster="/assets/dot-town-reel-poster.jpg" width="720" height="1280" aria-label="닷타운 소개 영상(60초)">
+<source src="/assets/dot-town-reel.mp4" type="video/mp4">
+<a href="/assets/dot-town-reel.mp4">닷타운 소개 영상 내려받기(MP4)</a>
+</video>
+</div>
+<div class="ab-reel-copy">
+<blockquote class="ab-reel-q"><p>점과 점을 선으로 이어<br><em>마을을 지었습니다</em></p></blockquote>
+<p>닷타운은 웹앱 하나를 건물 한 채로 세운 3D 마을이다. 건물 앞까지 걸어가면 소개 카드가 열리고, 안으로 들어가면 그 앱의 화면이 걸린 전시실이 나온다. 교육·AI·게임·생활 네 구역은 전차가 잇는다. <a href="https://vibe-project-collection.vercel.app/">마을 걸어 보기</a></p>
+</div>
+</div>
 <p>이 블로그 안에도 직접 만든 도구들이 돌아간다.</p>
 <table>
 <thead>
