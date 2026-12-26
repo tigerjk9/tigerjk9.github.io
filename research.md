@@ -6,6 +6,8 @@ description: "AI와 교육 논문리뷰를 한곳에서 탐색하는 리서치 �
 ---
 
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap">
 <style>
   /* ===== 리서치 허브 — 다크 에디토리얼 + 오로라 스레드 (about 히어로와 같은 블루·앰버 아이덴티티) ===== */
   #rh-app {
@@ -27,6 +29,7 @@ description: "AI와 교육 논문리뷰를 한곳에서 탐색하는 리서치 �
     --rh-shadow: 0 10px 30px rgba(2,8,20,0.4);
     /* 오로라 스레드 — 앰버→로즈→바이올렛→블루 (about 연결선과 동일 팔레트) */
     --rh-a1: 230,184,74; --rh-a2: 241,143,165; --rh-a3: 157,140,255; --rh-a4: 108,184,255;
+    --rh-serif: 'Noto Serif KR', 'Nanum Myeongjo', 'Apple SD Gothic Neo', serif;
     --rh-aurora: linear-gradient(90deg, rgba(var(--rh-a1),.95), rgba(var(--rh-a2),.8) 34%, rgba(var(--rh-a3),.8) 66%, rgba(var(--rh-a4),.95));
 
     max-width: 1180px;
@@ -60,56 +63,55 @@ description: "AI와 교육 논문리뷰를 한곳에서 탐색하는 리서치 �
     --rh-a1: 176,125,24; --rh-a2: 209,86,124; --rh-a3: 109,79,216; --rh-a4: 9,105,218;
   }
 
-  /* ── Hero ── */
-  #rh-app .rh-hero { position: relative; margin-bottom: 0; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-top: 0.6em; }
-  #rh-app .rh-hero-text { flex: 1 1 30em; }
-  #rh-app .rh-eyebrow {
-    display: flex; align-items: center; gap: 2px;
-    font-size: 0.74rem; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase;
-    color: var(--rh-faint); margin: 0 0 0.85em;
-  }
-  #rh-app .rh-eyebrow i { font-style: normal; color: var(--rh-amber); margin: 0 0.5em; font-size: 0.8em; }
-  #rh-app .rh-eyebrow::after {
-    content: ''; height: 1px; width: 46px; margin-left: 12px;
-    background: var(--rh-aurora); opacity: 0.75;
+  /* ── Hero — 글 한 편을 점 하나로 찍은 월별 지도가 얼굴이다 ── */
+  #rh-app .rh-hero {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 28px 48px; align-items: end;
+    padding: 1.4em 0 1.5em; border-bottom: 1px solid var(--rh-border);
   }
   #rh-app .rh-hero h1 {
-    font-size: clamp(2.1rem, 4.2vw, 2.9rem); font-weight: 900; margin: 0 0 0.4em;
-    letter-spacing: -0.035em; line-height: 1.14; color: var(--rh-text);
-    text-wrap: balance;
+    font-family: var(--rh-serif); font-size: clamp(1.9rem, 3.4vw, 2.5rem); font-weight: 700;
+    margin: 0 0 0.55em; letter-spacing: -0.03em; line-height: 1.2; color: var(--rh-text);
   }
-  #rh-app .rh-hero h1 em { font-style: normal; color: var(--rh-accent); }
-  #rh-app .rh-sub { font-size: 1rem; color: var(--rh-muted); margin: 0; line-height: 1.7; max-width: 46em; text-wrap: pretty; }
-  #rh-app .rh-sub b { color: var(--rh-accent); font-weight: 700; }
+  #rh-app .rh-sub { font-size: 0.98rem; color: var(--rh-muted); margin: 0; line-height: 1.75; max-width: 27em; text-wrap: pretty; }
+  #rh-app .rh-sub b { color: var(--rh-text); font-weight: 700; font-variant-numeric: tabular-nums; }
   #rh-app .rh-ask-cta {
-    display: none; align-items: center; gap: 7px; align-self: flex-start; margin-top: 2.1em;
+    display: none; align-items: center; gap: 7px; margin-top: 1.1em;
     background: none; color: var(--rh-accent);
     border: 1px solid var(--rh-accent-line);
-    font-size: 0.88rem; font-weight: 700; padding: 0.6em 1.1em;
+    font-size: 0.88rem; font-weight: 700; padding: 0.55em 1.05em;
     border-radius: 999px; text-decoration: none; white-space: nowrap;
     opacity: 0; transition: opacity .35s ease, background .18s, color .18s, border-color .18s;
   }
   #rh-app .rh-ask-cta:hover { background: var(--rh-accent-soft); border-color: var(--rh-accent); color: var(--rh-accent); }
   #rh-app .rh-ask-cta svg { flex: none; }
 
-  /* ── 스탯 밴드 — 헤어라인 사이 큰 숫자 (about 숫자 밴드와 동일 문법) ── */
-  #rh-app .rh-stats {
-    position: relative; display: grid; grid-template-columns: repeat(4, 1fr);
-    border-top: 1px solid var(--rh-border); border-bottom: 1px solid var(--rh-border);
-    margin: 1.25em 0 0;
+  #rh-app .rh-map { position: relative; min-width: 0; }
+  #rh-app .rh-dots { display: flex; align-items: flex-end; gap: 8px; min-height: 132px; }
+  #rh-app .rh-month { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; }
+  #rh-app .rh-month-dots { display: flex; flex-wrap: wrap-reverse; gap: 2px; width: 34px; }
+  #rh-app .rh-dot {
+    width: 7px; height: 7px; border-radius: 50%; background: var(--rh-accent); cursor: pointer;
+    transition: opacity .2s, transform .12s;
   }
-  #rh-app .rh-stats::before {
-    content: ''; position: absolute; top: -1px; left: 0; height: 2px; width: 190px;
-    background: var(--rh-aurora); border-radius: 2px;
+  #rh-app .rh-dot--article { background: var(--rh-amber); }
+  #rh-app .rh-dot--off { opacity: 0.16; }
+  #rh-app .rh-dot--seen:not(.rh-dot--off) { opacity: 0.55; }
+  #rh-app .rh-dot:hover, #rh-app .rh-dot--on { transform: scale(1.9); opacity: 1; }
+  #rh-app .rh-month-label {
+    width: 34px; padding-top: 5px; border-top: 1px solid var(--rh-border-strong);
+    font-size: 0.66rem; color: var(--rh-faint); font-variant-numeric: tabular-nums; white-space: nowrap;
   }
-  #rh-app .rh-stat { display: flex; flex-direction: column; gap: 3px; align-items: center; text-align: center; padding: 14px 8px 12px; position: relative; }
-  #rh-app .rh-stat + .rh-stat::before { content: ''; position: absolute; left: 0; top: 28%; height: 44%; width: 1px; background: var(--rh-border); }
-  #rh-app .rh-stat b {
-    font-size: clamp(1.2rem, 2vw, 1.5rem); font-weight: 900; color: var(--rh-text);
-    font-variant-numeric: tabular-nums; letter-spacing: -0.02em; line-height: 1.12;
+  #rh-app .rh-month-label b { color: var(--rh-muted); font-weight: 700; }
+  #rh-app .rh-map-key { display: flex; gap: 14px; align-items: center; margin: 10px 0 0; font-size: 0.72rem; color: var(--rh-faint); }
+  #rh-app .rh-map-key i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--rh-accent); margin-right: 5px; }
+  #rh-app .rh-map-key i.a { background: var(--rh-amber); }
+  #rh-app .rh-map-key span:last-child { margin-left: auto; }
+  #rh-app .rh-tip {
+    position: absolute; z-index: 5; pointer-events: none; max-width: 300px;
+    background: var(--rh-text); color: var(--rh-bg, #252a34); border-radius: 7px; padding: 7px 10px;
+    font-size: 0.78rem; font-weight: 600; line-height: 1.45; box-shadow: var(--rh-shadow);
   }
-  #rh-app .rh-stat span { font-size: 0.73rem; color: var(--rh-faint); letter-spacing: 0.05em; }
-
+  #rh-app .rh-tip small { display: block; font-weight: 500; opacity: 0.65; font-size: 0.9em; font-variant-numeric: tabular-nums; }
 
   #rh-app button, #rh-app input, #rh-app select { font-family: inherit; }
   #rh-app mark { background: rgba(var(--rh-a1), 0.3); color: inherit; border-radius: 3px; padding: 0 1px; }
@@ -125,14 +127,14 @@ description: "AI와 교육 논문리뷰를 한곳에서 탐색하는 리서치 �
     transition: border-color .18s, box-shadow .18s;
   }
   #rh-app .rh-controls.is-stuck { border-bottom-color: var(--rh-border); box-shadow: 0 10px 18px -16px rgba(2,8,20,0.7); }
-  #rh-app .rh-toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-  #rh-app .rh-filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  #rh-app .rh-toolbar { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+  #rh-app .rh-filters { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
   #rh-app .rh-search-wrap { position: relative; flex: 1 1 240px; min-width: 180px; }
   #rh-search {
     width: 100%; box-sizing: border-box; margin: 0;
     background: var(--rh-panel); border: 1px solid var(--rh-border-strong);
-    border-radius: 11px; color: var(--rh-text);
-    font-size: 0.95rem; padding: 0.66em 2.3em 0.66em 2.45em; outline: none;
+    border-radius: 10px; color: var(--rh-text);
+    font-size: 0.98rem; padding: 0.72em 2.3em 0.72em 2.5em; outline: none;
     transition: border-color .18s, box-shadow .18s, background .18s;
     -webkit-appearance: none; appearance: none;
   }
@@ -167,37 +169,38 @@ description: "AI와 교육 논문리뷰를 한곳에서 탐색하는 리서치 �
     animation: rh-spin 0.8s linear infinite; display: inline-block;
   }
   @keyframes rh-spin { to { transform: rotate(360deg); } }
-  #rh-app .rh-sel { position: relative; display: inline-flex; }
+  #rh-app .rh-sel { position: relative; display: inline-flex; padding-left: 12px; border-left: 1px solid var(--rh-border); }
   #rh-app .rh-sel::after {
-    content: '\25BE'; position: absolute; right: 0.85em; top: 50%; transform: translateY(-50%);
+    content: '\25BE'; position: absolute; right: 0.3em; top: 50%; transform: translateY(-50%);
     color: var(--rh-faint); pointer-events: none; font-size: 0.75em;
   }
   #rh-sort {
     -webkit-appearance: none; appearance: none; margin: 0;
-    background: var(--rh-panel); border: 1px solid var(--rh-border-strong);
-    border-radius: 11px; color: var(--rh-text); font-size: 0.88rem;
-    padding: 0.62em 2.1em 0.62em 0.9em; outline: none; cursor: pointer;
-    transition: border-color .18s;
+    background: none; border: none; border-radius: 6px; color: var(--rh-muted); font-size: 0.88rem;
+    padding: 0.5em 1.5em 0.5em 0.2em; cursor: pointer;
   }
-  #rh-sort:focus { border-color: var(--rh-accent); }
-  #rh-app .rh-seg { display: inline-flex; gap: 3px; background: var(--rh-chip); padding: 3px; border-radius: 11px; border: 1px solid var(--rh-border); }
+  #rh-sort:hover { color: var(--rh-text); }
+  #rh-sort option { background: var(--rh-card); color: var(--rh-text); }
+  /* 유형·연도는 상자 없는 글자 탭 — 고른 것만 밑줄. 검색창 하나만 상자로 남겨 시선을 모은다 */
+  #rh-app .rh-seg { display: inline-flex; gap: 2px; padding-left: 12px; border-left: 1px solid var(--rh-border); }
   #rh-app .rh-seg-btn {
-    background: none; border: none; color: var(--rh-muted);
-    font-size: 0.85rem; padding: 0.42em 0.85em; border-radius: 8px; cursor: pointer;
-    transition: background .15s, color .15s; white-space: nowrap;
+    background: none; border: none; color: var(--rh-faint);
+    font-size: 0.88rem; padding: 0.5em 0.55em; cursor: pointer; white-space: nowrap;
+    box-shadow: inset 0 -2px 0 transparent; transition: color .15s, box-shadow .15s;
   }
   #rh-app .rh-seg-btn:hover { color: var(--rh-text); }
-  #rh-app .rh-seg-btn.active { background: var(--rh-accent); color: var(--rh-accent-ink); font-weight: 700; }
+  #rh-app .rh-seg-btn.active { color: var(--rh-text); font-weight: 700; box-shadow: inset 0 -2px 0 var(--rh-accent); }
   #rh-app .rh-saved-toggle, #rh-app .rh-filter-toggle {
     display: inline-flex; align-items: center; gap: 6px;
-    background: var(--rh-panel); border: 1px solid var(--rh-border-strong);
-    border-radius: 11px; color: var(--rh-muted); font-size: 0.86rem; font-weight: 600;
-    padding: 0.6em 0.9em; cursor: pointer; white-space: nowrap;
+    background: none; border: 1px solid transparent;
+    border-radius: 9px; color: var(--rh-muted); font-size: 0.88rem;
+    padding: 0.5em 0.6em; cursor: pointer; white-space: nowrap;
     transition: background .16s, color .16s, border-color .16s;
   }
-  #rh-app .rh-saved-toggle:hover, #rh-app .rh-filter-toggle:hover { color: var(--rh-text); border-color: var(--rh-accent); }
-  #rh-app .rh-saved-toggle.on { background: var(--rh-accent-soft); color: var(--rh-accent); border-color: var(--rh-accent-line); }
+  #rh-app .rh-saved-toggle:hover, #rh-app .rh-filter-toggle:hover { color: var(--rh-text); }
+  #rh-app .rh-saved-toggle.on { color: var(--rh-amber); font-weight: 700; }
   #rh-app .rh-saved-toggle.on svg { fill: currentColor; }
+  #rh-app .rh-filter-toggle { border-color: var(--rh-border-strong); }
   #rh-app .rh-saved-toggle b { font-variant-numeric: tabular-nums; font-weight: 700; }
   #rh-app .rh-filter-toggle { display: none; }
   #rh-app .rh-filter-toggle b {
@@ -238,16 +241,16 @@ description: "AI와 교육 논문리뷰를 한곳에서 탐색하는 리서치 �
   #rh-app .rh-tagbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
   #rh-app .rh-tagbar--all { max-height: 15.5em; overflow-y: auto; padding: 2px 4px 2px 0; }
   #rh-app .rh-tag-btn {
-    background: var(--rh-chip); border: 1px solid transparent;
-    color: var(--rh-muted); font-size: 0.82rem; padding: 0.34em 0.75em;
+    background: none; border: 1px solid var(--rh-border);
+    color: var(--rh-muted); font-size: 0.82rem; padding: 0.3em 0.72em;
     border-radius: 999px; cursor: pointer; transition: background .15s, color .15s, border-color .15s, opacity .15s;
     white-space: nowrap;
   }
   #rh-app .rh-tag-btn:hover { color: var(--rh-text); border-color: var(--rh-border-strong); }
   #rh-app .rh-tag-btn.active { background: var(--rh-accent); color: var(--rh-accent-ink); border-color: var(--rh-accent); font-weight: 700; }
   #rh-app .rh-tag-btn:disabled { opacity: 0.38; cursor: default; }
-  #rh-app .rh-tag-btn:disabled:hover { color: var(--rh-muted); border-color: transparent; }
-  #rh-app .rh-tag-btn .rh-tag-n { opacity: 0.6; font-size: 0.85em; margin-left: 4px; font-variant-numeric: tabular-nums; }
+  #rh-app .rh-tag-btn:disabled:hover { color: var(--rh-muted); border-color: var(--rh-border); }
+  #rh-app .rh-tag-btn .rh-tag-n { opacity: 0.55; font-size: 0.8em; margin-left: 5px; font-variant-numeric: tabular-nums; }
   #rh-app .rh-tag-more {
     background: none; border: 1px dashed var(--rh-border-strong); border-radius: 999px;
     color: var(--rh-accent); font-size: 0.8rem; cursor: pointer; padding: 0.32em 0.8em;
@@ -257,27 +260,25 @@ description: "AI와 교육 논문리뷰를 한곳에서 탐색하는 리서치 �
   #rh-app .rh-tag-none { font-size: 0.82rem; color: var(--rh-faint); }
 
   /* ── Grid ── */
-  #rh-app .rh-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
-  @keyframes rh-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  #rh-app .rh-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
   #rh-app .rh-card {
     position: relative;
     background: var(--rh-card); border: 1px solid var(--rh-border);
-    border-radius: 14px; overflow: hidden; padding: 16px 17px;
-    transition: border-color .18s, box-shadow .18s, transform .18s, background .18s;
+    border-radius: 10px; overflow: hidden; padding: 18px 20px 16px;
+    transition: border-color .18s, background .18s;
     display: flex; flex-direction: column;
   }
-  #rh-app .rh-card--in { animation: rh-in .34s cubic-bezier(.16,1,.3,1) both; }
   /* 오로라 상단 스레드 — 호버·선택 때 드러나는 시그니처 라인 */
   #rh-app .rh-card::before {
     content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
     background: var(--rh-aurora); opacity: 0; transition: opacity .22s; pointer-events: none;
   }
-  #rh-app .rh-card:hover { border-color: var(--rh-border-strong); background: var(--rh-card-hover); box-shadow: var(--rh-shadow); transform: translateY(-3px); }
+  #rh-app .rh-card:hover { border-color: var(--rh-border-strong); background: var(--rh-card-hover); }
   #rh-app .rh-card:hover::before, #rh-app .rh-card--current::before { opacity: 1; }
   #rh-app .rh-card--current { border-color: var(--rh-accent-line); }
   #rh-app .rh-card-meta {
     display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-    font-size: 0.74rem; color: var(--rh-faint); margin: 0 30px 8px 0;
+    font-size: 0.74rem; color: var(--rh-faint); margin: 0 30px 10px 0;
   }
   #rh-app .rh-card-date { font-variant-numeric: tabular-nums; letter-spacing: 0.01em; }
   #rh-app .rh-card-src {
@@ -291,8 +292,8 @@ description: "AI와 교육 논문리뷰를 한곳에서 탐색하는 리서치 �
   #rh-app .rh-card-seen { display: inline-flex; align-items: center; gap: 3px; font-size: 0.7rem; color: var(--rh-faint); }
   #rh-app .rh-card-seen::before { content: '\2713'; font-size: 0.9em; }
   #rh-app .rh-card-title {
-    font-size: 1.05rem; font-weight: 800; line-height: 1.42; margin: 0 0 8px;
-    letter-spacing: -0.012em; text-wrap: pretty;
+    font-family: var(--rh-serif); font-size: 1.08rem; font-weight: 700; line-height: 1.48; margin: 0 0 9px;
+    letter-spacing: -0.02em; text-wrap: pretty;
   }
   #rh-app .rh-card-link { color: var(--rh-text); text-decoration: none; transition: color .15s; }
   /* 제목 링크가 카드 전체를 덮는다 — 카드 어디를 눌러도 열리고, 태그·저장 버튼은 그 위에 뜬다 */
@@ -311,15 +312,15 @@ description: "AI와 교육 논문리뷰를 한곳에서 탐색하는 리서치 �
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
   }
   #rh-app .rh-card-hit b { color: var(--rh-accent); font-weight: 700; margin-right: 6px; font-size: 0.92em; }
-  #rh-app .rh-card-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: auto; }
+  #rh-app .rh-card-tags { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: auto; padding-top: 2px; }
   #rh-app .rh-mini-tag {
     position: relative; z-index: 1;
-    font-size: 0.72rem; color: var(--rh-faint); border: none;
-    background: var(--rh-chip); padding: 2.5px 9px; border-radius: 999px;
+    font-size: 0.76rem; color: var(--rh-faint); border: none; background: none; padding: 3px 0;
     cursor: pointer; transition: color .15s;
   }
+  #rh-app .rh-mini-tag::before { content: '#'; opacity: 0.6; }
   #rh-app .rh-mini-tag:hover { color: var(--rh-accent); }
-  #rh-app .rh-mini-tag.on { color: var(--rh-accent); font-weight: 600; background: var(--rh-accent-soft); }
+  #rh-app .rh-mini-tag.on { color: var(--rh-accent); font-weight: 700; }
   #rh-app .rh-save {
     position: absolute; top: 9px; right: 9px; z-index: 1;
     width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center;
@@ -333,7 +334,7 @@ description: "AI와 교육 논문리뷰를 한곳에서 탐색하는 리서치 �
 
   /* ── Skeleton / more / empty ── */
   @keyframes rh-pulse { 50% { opacity: 0.45; } }
-  #rh-app .rh-skel { height: 172px; border-radius: 14px; background: var(--rh-card); border: 1px solid var(--rh-border); animation: rh-pulse 1.4s ease-in-out infinite; }
+  #rh-app .rh-skel { height: 172px; border-radius: 10px; background: var(--rh-card); border: 1px solid var(--rh-border); animation: rh-pulse 1.4s ease-in-out infinite; }
   #rh-app .rh-more { text-align: center; padding: 1.6em 0 0; }
   #rh-app .rh-more button {
     background: none; border: 1px solid var(--rh-border-strong); color: var(--rh-muted);
@@ -344,7 +345,7 @@ description: "AI와 교육 논문리뷰를 한곳에서 탐색하는 리서치 �
   #rh-app .rh-end { text-align: center; color: var(--rh-faint); font-size: 0.8rem; padding: 2em 0 0; }
   #rh-app .rh-empty {
     text-align: center; color: var(--rh-muted); padding: 3em 1em; font-size: 0.95rem;
-    border: 1px dashed var(--rh-border-strong); border-radius: 14px;
+    border: 1px dashed var(--rh-border-strong); border-radius: 10px;
   }
   #rh-app .rh-empty p { margin: 0 0 1em; }
   #rh-app .rh-empty-acts { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
@@ -390,12 +391,12 @@ description: "AI와 교육 논문리뷰를 한곳에서 탐색하는 리서치 �
   #rh-app .rh-reader-scroll { flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
   #rh-app .rh-reader-head { padding: 22px 30px 0; }
   #rh-app .rh-reader-title {
-    font-size: clamp(1.3rem, 2.4vw, 1.62rem); font-weight: 900; line-height: 1.34; letter-spacing: -0.02em;
+    font-family: var(--rh-serif); font-size: clamp(1.35rem, 2.4vw, 1.7rem); font-weight: 700; line-height: 1.4; letter-spacing: -0.025em;
     margin: 0 0 12px; color: var(--rh-text); text-wrap: balance;
   }
   #rh-app .rh-reader-lede { font-size: 0.96rem; color: var(--rh-muted); line-height: 1.75; margin: 0 0 14px; }
-  #rh-app .rh-reader-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; }
-  #rh-app .rh-reader-tags .rh-mini-tag { font-size: 0.76rem; padding: 3px 10px; }
+  #rh-app .rh-reader-tags { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 0 0 16px; }
+  #rh-app .rh-reader-tags .rh-mini-tag { font-size: 0.82rem; }
   #rh-app .rh-actions { display: flex; flex-wrap: wrap; gap: 8px; }
   #rh-app .rh-secnav {
     position: sticky; top: 0; z-index: 2; background: var(--rh-card);
@@ -416,14 +417,14 @@ description: "AI와 교육 논문리뷰를 한곳에서 탐색하는 리서치 �
   #rh-app .rh-sec:first-child { border-top: none; margin-top: 0; }
   #rh-app .rh-sec-label {
     display: flex; align-items: center;
-    font-size: 0.8rem; font-weight: 800; letter-spacing: 0.04em;
-    color: var(--rh-accent); margin: 0 0 10px;
+    font-family: var(--rh-serif); font-size: 1.05rem; font-weight: 700; letter-spacing: -0.01em;
+    color: var(--rh-text); margin: 0 0 12px;
   }
   #rh-app .rh-sec-label::before {
-    content: ''; width: 0.42rem; height: 0.9em; border-radius: 2px; margin-right: 0.55em;
-    background: linear-gradient(var(--rh-accent), var(--rh-amber)); flex: none;
+    content: ''; width: 7px; height: 7px; border-radius: 50%; margin-right: 0.6em;
+    background: var(--rh-accent); flex: none;
   }
-  #rh-app .rh-sec-body { font-size: 0.96rem; color: var(--rh-text); line-height: 1.8; }
+  #rh-app .rh-sec-body { font-size: 0.96rem; color: var(--rh-text); line-height: 1.85; max-width: 40em; }
   #rh-app .rh-sec-body p { margin: 0 0 0.75em; }
   #rh-app .rh-sec-body ul { margin: 0.2em 0 0.8em; padding-left: 1.25em; }
   #rh-app .rh-sec-body li { margin-bottom: 0.5em; }
@@ -449,21 +450,28 @@ description: "AI와 교육 논문리뷰를 한곳에서 탐색하는 리서치 �
   #rh-app .rh-reader-foot small { display: block; font-size: 0.72rem; color: var(--rh-faint); margin-bottom: 3px; }
   #rh-app .rh-reader-foot span { display: block; font-size: 0.86rem; font-weight: 700; line-height: 1.4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
+  @media (max-width: 1060px) {
+    #rh-app .rh-hero { grid-template-columns: minmax(0, 1fr); align-items: start; }
+    #rh-app .rh-dots { overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+    #rh-app .rh-dots::-webkit-scrollbar { display: none; }
+    #rh-app .rh-month { flex: none; }
+  }
   /* ── Mobile ── */
   @media (max-width: 600px) {
     #rh-app { padding: 1em 0.9em 3em; }
-    #rh-app .rh-hero { gap: 10px; padding-top: 0.2em; }
-    #rh-app .rh-hero h1 { font-size: 1.65rem; }
+    #rh-app .rh-hero h1 { font-size: 1.6rem; }
     #rh-app .rh-sub { font-size: 0.92rem; }
-    #rh-app .rh-stats { margin-top: 1em; }
-    #rh-app .rh-stats::before { width: 120px; }
-    #rh-app .rh-stat { padding: 10px 2px 9px; }
-    #rh-app .rh-stat b { font-size: 0.98rem; }
-    #rh-app .rh-stat span { font-size: 0.68rem; letter-spacing: 0; }
-    #rh-app .rh-ask-cta { width: 100%; justify-content: center; padding: 0.75em 1em; margin-top: 0; }
+    #rh-app .rh-ask-cta { width: 100%; justify-content: center; padding: 0.75em 1em; box-sizing: border-box; }
+    #rh-app .rh-hero { gap: 18px; padding: 0.6em 0 1.1em; }
+    #rh-app .rh-hero h1 .rh-br { display: none; }
+    #rh-app .rh-dots { min-height: 0; gap: 7px; }
+    #rh-app .rh-dot { width: 6px; height: 6px; }
+    #rh-app .rh-month-dots, #rh-app .rh-month-label { width: 30px; }
+    #rh-app .rh-map-key { margin-top: 8px; }
     #rh-app .rh-stick-sentinel { margin-top: 0.8em; }
     #rh-app .rh-controls { margin: 0 -0.9em; padding: 0.6em 0.9em 0.5em; }
     #rh-app .rh-toolbar { gap: 8px; flex-wrap: nowrap; }
+    #rh-app .rh-seg, #rh-app .rh-sel { padding-left: 0; border-left: none; }
     #rh-app .rh-search-wrap { flex: 1 1 0; min-width: 0; }
     /* iOS Safari는 입력 폰트가 16px 미만이면 포커스 시 강제 줌 */
     #rh-search, #rh-sort, #rh-app .rh-tagfind { font-size: 16px; }
@@ -485,10 +493,11 @@ description: "AI와 교육 논문리뷰를 한곳에서 탐색하는 리서치 �
     #rh-app .rh-tagbar:not(.rh-tagbar--all)::-webkit-scrollbar { display: none; }
     #rh-app .rh-tagfind { max-width: none; }
     #rh-app .rh-grid { grid-template-columns: 1fr; gap: 11px; }
-    #rh-app .rh-card { padding: 14px 15px; }
+    #rh-app .rh-card { padding: 15px 16px 13px; }
     #rh-app .rh-card-title { font-size: 0.98rem; }
     #rh-app .rh-save { opacity: 0.8; width: 36px; height: 36px; top: 5px; right: 5px; }
     #rh-app .rh-skel { height: 150px; }
+    #rh-app .rh-sec-body { max-width: none; }
     #rh-app .rh-btn { padding: 0.6em 1em; }
     #rh-app .rh-reader-panel { width: 100vw; border-left: none; transform: translateY(24px); }
     #rh-app .rh-reader-head { padding: 18px 18px 0; }
@@ -500,28 +509,25 @@ description: "AI와 교육 논문리뷰를 한곳에서 탐색하는 리서치 �
     #rh-app .rh-ibtn .rh-ibtn-t { display: none; }
   }
   @media (prefers-reduced-motion: reduce) {
-    #rh-app .rh-card, #rh-app .rh-card--in, #rh-app .rh-skel, #rh-app .rh-reader-panel, #rh-app .rh-reader-backdrop,
+    #rh-app .rh-card, #rh-app .rh-dot, #rh-app .rh-skel, #rh-app .rh-reader-panel, #rh-app .rh-reader-backdrop,
     #rh-app .rh-tag-btn, #rh-app .rh-seg-btn, #rh-app .rh-btn { transition: none; animation: none; }
-    #rh-app .rh-card:hover { transform: none; }
+    #rh-app .rh-dot:hover, #rh-app .rh-dot--on { transform: none; }
   }
 </style>
 
 <div id="rh-app">
   <header class="rh-hero">
     <div class="rh-hero-text">
-      <p class="rh-eyebrow">DOT <i>&#9679;</i> CONNECTOR &#8212; RESEARCH</p>
-      <h1>AI &#183; 교육 <em>리서치 허브</em></h1>
-      <p class="rh-sub">AI와 교육을 다룬 논문 리뷰·아티클 <b id="rh-total">…</b>편을 한곳에 모았다. 태그·연도·키워드로 걸러 <b>주요 발견</b>과 <b>교육적 시사점</b>을 원문까지 가지 않고 바로 읽는다.</p>
+      <h1>AI와 교육,<br class="rh-br"> 리서치 허브</h1>
+      <p class="rh-sub">AI와 교육을 다룬 논문 리뷰와 아티클 <b id="rh-total">…</b>편을 모았다. 주요 발견과 교육적 시사점을 원문까지 가지 않고 읽는다.</p>
+      <a class="rh-ask-cta" id="rh-ask-cta" href="/ask/"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.6a8 8 0 0 1-8.4 8H5l2-2.5A8 8 0 1 1 21 11.6z"></path></svg> AI에게 묻기</a>
     </div>
-    <a class="rh-ask-cta" id="rh-ask-cta" href="/ask/"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.6a8 8 0 0 1-8.4 8H5l2-2.5A8 8 0 1 1 21 11.6z"></path></svg> AI에게 묻기</a>
+    <div class="rh-map" id="rh-map">
+      <div class="rh-dots" id="rh-dots" role="img" aria-label="월별로 올린 글 수를 점으로 나타낸 그림"></div>
+      <p class="rh-map-key" aria-hidden="true"><span><i></i>논문리뷰</span><span><i class="a"></i>아티클</span><span>점 하나가 글 한 편</span></p>
+      <div class="rh-tip" id="rh-tip" hidden></div>
+    </div>
   </header>
-
-  <div class="rh-stats" id="rh-stats" hidden>
-    <div class="rh-stat"><b id="rh-stat-count">&#8230;</b><span>논문리뷰</span></div>
-    <div class="rh-stat"><b id="rh-stat-src">&#8230;</b><span>원문 링크</span></div>
-    <div class="rh-stat"><b id="rh-stat-tags">&#8230;</b><span>태그</span></div>
-    <div class="rh-stat"><b id="rh-stat-years">&#8230;</b><span>연도 범위</span></div>
-  </div>
 
   <div class="rh-stick-sentinel" id="rh-sentinel" aria-hidden="true"></div>
   <div class="rh-controls" id="rh-controls">
@@ -756,17 +762,15 @@ description: "AI와 교육 논문리뷰를 한곳에서 탐색하는 리서치 �
     return b;
   }
   function metaHtml(post) {
-    var cats = (post.categories || []).slice(0, 2).join(' · ');
-    return '<span class="rh-card-date">' + esc(post.date) + '</span>' +
-      (cats ? '<span>· ' + esc(cats) + '</span>' : '') + srcBadges(post);
+    return '<span class="rh-card-date">' + esc(String(post.date).replace(/-/g, '.')) + '</span>' + srcBadges(post);
   }
   function srcActions(post) {
     var src = post.source || {}, acts = '';
     if (src.link) {
       var lbl = src.arxiv_id ? 'arXiv 원문' : (src.doi ? 'DOI 원문' : '원문 보기');
-      acts += '<a class="rh-btn rh-btn-primary" href="' + esc(src.link) + '" target="_blank" rel="noopener">' + lbl + ' &#8599;</a>';
+      acts += '<a class="rh-btn rh-btn-primary" href="' + esc(src.link) + '" target="_blank" rel="noopener">' + lbl + '</a>';
     }
-    acts += '<a class="rh-btn ' + (src.link ? 'rh-btn-ghost' : 'rh-btn-primary') + '" href="' + esc(post.url) + '">블로그에서 전문 읽기 &#8594;</a>';
+    acts += '<a class="rh-btn ' + (src.link ? 'rh-btn-ghost' : 'rh-btn-primary') + '" href="' + esc(post.url) + '">블로그에서 전문 읽기</a>';
     return acts;
   }
 
@@ -789,7 +793,7 @@ description: "AI와 교육 논문리뷰를 한곳에서 탐색하는 리서치 �
   function buildCard(rec) {
     var p = rec.post;
     var el = document.createElement('article');
-    el.className = 'rh-card rh-card--in';
+    el.className = 'rh-card';
     el.setAttribute('data-slug', rec.slug);
     var tagsHtml = (p.tags || []).filter(function (t) { return !NOISE[t]; }).slice(0, 4).map(function (t) {
       return '<button type="button" class="rh-mini-tag" data-tag="' + esc(t) + '" title="이 태그로 좁히기">' + esc(t) + '</button>';
@@ -801,7 +805,6 @@ description: "AI와 교육 논문리뷰를 한곳에서 탐색하는 리서치 �
       '<p class="rh-card-summary"></p>' +
       '<p class="rh-card-hit" hidden></p>' +
       '<div class="rh-card-tags">' + tagsHtml + '</div>';
-    el.addEventListener('animationend', function () { el.classList.remove('rh-card--in'); });
     rec.el = el;
     return el;
   }
@@ -930,6 +933,7 @@ description: "AI와 교육 논문리뷰를 한곳에서 탐색하는 리서치 �
     renderStatus();
     syncControls();
     syncTagButtons();
+    syncDots();
     if (!opts.keepUrl) history.replaceState(history.state, '', buildUrl(current ? current.slug : null));
     if (current) updateReaderNav();
   }
@@ -1057,6 +1061,66 @@ description: "AI와 교육 논문리뷰를 한곳에서 탐색하는 리서치 �
       }).join('');
   }
 
+  // ── 점 지도 — 글 한 편이 점 하나. 달마다 쌓아 올리고, 걸러 낸 결과만 밝힌다 ──
+  var dotsEl = $('rh-dots'), tipEl = $('rh-tip'), mapEl = $('rh-map');
+  function buildDots() {
+    var byMonth = {}, keys = [];
+    recs.forEach(function (r) {
+      var k = String(r.post.date).slice(0, 7);
+      if (!byMonth[k]) { byMonth[k] = []; keys.push(k); }
+      byMonth[k].push(r);
+    });
+    if (!keys.length) { mapEl.hidden = true; return; }
+    keys.sort();
+    var y = +keys[0].slice(0, 4), m = +keys[0].slice(5, 7);
+    var endY = +keys[keys.length - 1].slice(0, 4), endM = +keys[keys.length - 1].slice(5, 7);
+    var frag = document.createDocumentFragment(), first = true;
+    while (y < endY || (y === endY && m <= endM)) {        // 글이 없는 달도 빈 칸으로 남긴다
+      var k = y + '-' + (m < 10 ? '0' : '') + m;
+      var col = document.createElement('div'); col.className = 'rh-month';
+      var box = document.createElement('div'); box.className = 'rh-month-dots';
+      (byMonth[k] || []).sort(function (a, b) { return a.post.date < b.post.date ? -1 : 1; }).forEach(function (r) {
+        var d = document.createElement('i');
+        d.className = 'rh-dot' + (r.type === 'article' ? ' rh-dot--article' : '') + (isSeen(r) ? ' rh-dot--seen' : '');
+        d.setAttribute('data-slug', r.slug);
+        r.dot = d;
+        box.appendChild(d);
+      });
+      var lab = document.createElement('div'); lab.className = 'rh-month-label';
+      lab.innerHTML = (first || m === 1) ? '<b>' + String(y).slice(2) + '.' + m + '</b>' : m + '월';
+      col.appendChild(box); col.appendChild(lab);
+      frag.appendChild(col);
+      first = false;
+      m++; if (m > 12) { m = 1; y++; }
+    }
+    dotsEl.appendChild(frag);
+    dotsEl.scrollLeft = dotsEl.scrollWidth;                 // 좁은 화면에서는 최근 달부터 보인다
+  }
+  function syncDots() {
+    var on = new Set(view);
+    recs.forEach(function (r) { if (r.dot) r.dot.classList.toggle('rh-dot--off', !on.has(r)); });
+  }
+  function hideTip() { tipEl.hidden = true; }
+  dotsEl.addEventListener('mouseover', function (ev) {
+    var d = ev.target.closest('.rh-dot'); if (!d) { hideTip(); return; }
+    var rec = bySlug[d.getAttribute('data-slug')]; if (!rec) return;
+    tipEl.innerHTML = '<small>' + esc(String(rec.post.date).replace(/-/g, '.')) + '</small>' + esc(rec.post.title);
+    tipEl.hidden = false;
+    var mr = mapEl.getBoundingClientRect(), dr = d.getBoundingClientRect();
+    var left = dr.left - mr.left + dr.width / 2 - tipEl.offsetWidth / 2;
+    left = Math.max(0, Math.min(left, mr.width - tipEl.offsetWidth));
+    tipEl.style.left = left + 'px';
+    tipEl.style.top = (dr.top - mr.top - tipEl.offsetHeight - 9) + 'px';
+  });
+  dotsEl.addEventListener('mouseleave', hideTip);
+  dotsEl.addEventListener('scroll', hideTip, { passive: true });
+  dotsEl.addEventListener('click', function (ev) {
+    var d = ev.target.closest('.rh-dot'); if (!d) return;
+    var rec = bySlug[d.getAttribute('data-slug')];
+    hideTip();
+    if (rec) openReader(rec);
+  });
+
   // ── 주소(URL) 상태 — 걸러 놓은 화면을 그대로 공유·북마크·뒤로가기 ──
   function buildUrl(slug) {
     var sp = new URLSearchParams();
@@ -1111,6 +1175,7 @@ description: "AI와 교육 논문리뷰를 한곳에서 탐색하는 리서치 �
     seenIds.add(rec.post.id);
     lsSet('rh_seen', Array.from(seenIds).slice(-1000));
     paintCardState(rec);
+    if (rec.dot) rec.dot.classList.add('rh-dot--seen');
   }
 
   // ── 읽기 패널 ──
@@ -1174,6 +1239,8 @@ description: "AI와 교육 논문리뷰를 한곳에서 탐색하는 리서치 �
     updateReaderNav();
     gridEl.querySelectorAll('.rh-card--current').forEach(function (c) { c.classList.remove('rh-card--current'); });
     if (rec.el) rec.el.classList.add('rh-card--current');
+    dotsEl.querySelectorAll('.rh-dot--on').forEach(function (d) { d.classList.remove('rh-dot--on'); });
+    if (rec.dot) rec.dot.classList.add('rh-dot--on');
   }
   function openReader(rec, opts) {
     opts = opts || {};
@@ -1205,6 +1272,7 @@ description: "AI와 교육 논문리뷰를 한곳에서 탐색하는 리서치 �
     lockScroll(false);
     var rec = current;
     current = null;
+    if (rec && rec.dot) rec.dot.classList.remove('rh-dot--on');
     if (rec && rec.el) {
       rec.el.classList.remove('rh-card--current');
       var link = rec.el.querySelector('.rh-card-link');
@@ -1534,23 +1602,10 @@ description: "AI와 교육 논문리뷰를 한곳에서 탐색하는 리서치 �
       totalEl.textContent = (META.count || posts.length);
       // 글의 4분의 3 넘게 붙은 태그는 고르는 의미가 없다 — 태그바·카드에서 뺀다
       (META.tags || []).forEach(function (t) { if (posts.length && t.count / posts.length > 0.75) NOISE[t.name] = 1; });
-      // 히어로 통계 — 원문 링크 보유 수·태그 수·연도 범위
-      (function fillStats() {
-        var statsEl = $('rh-stats');
-        if (!statsEl) return;
-        var linked = 0;
-        posts.forEach(function (p) { if (p.source && p.source.link) linked++; });
-        var ys = (META.years || []).map(String).slice().sort();
-        $('rh-stat-count').textContent = META.count || posts.length;
-        $('rh-stat-src').textContent = linked;
-        $('rh-stat-tags').textContent = (META.tags || []).length;
-        $('rh-stat-years').textContent =
-          ys.length ? (ys[0] === ys[ys.length - 1] ? ys[0] : ys[0] + '–' + ys[ys.length - 1]) : '—';
-        statsEl.hidden = false;
-      })();
       recs = posts.map(makeRec);
       recs.forEach(function (r) { bySlug[r.slug] = r; });
       renderYears();
+      buildDots();
       var r0 = readUrl();
       renderTagBar();
       loadingEl.hidden = true;
