@@ -116,34 +116,40 @@ html[data-theme="light"] #about-app .ab-say{--saybg:#fff;box-shadow:0 10px 26px 
 #about-app .ab-node .t em{font-style:normal;font-size:.82em;font-weight:700;color:var(--acc);margin-left:.4em}
 #about-app .ab-node .s{display:block;font-size:.73rem;color:var(--muted);margin-top:2px}
 
-/* 스택 모드(모바일·태블릿): 연결선 없이 카드 그리드. 홀수 개면 마지막 카드는 한 줄 전체 */
-#about-app .ab-hero:not(.gm) .ab-nodes{margin-top:30px}
-#about-app .ab-hero:not(.gm) .ab-node:last-child:nth-child(odd){grid-column:1/-1}
+/* 홀수 개면 마지막 카드는 한 줄 전체 */
+#about-app .ab-node:last-child:nth-child(odd){grid-column:1/-1}
 
-/* 스택 모드 넓은 화면: 헤드 중앙 정렬 (그래프 모드 미만 태블릿·데스크톱) */
-@media (min-width:700px){
-  #about-app .ab-hero:not(.gm) .ab-head{max-width:640px;margin:0 auto;text-align:center}
-  #about-app .ab-hero:not(.gm) .ab-eyebrow{justify-content:center}
-  #about-app .ab-hero:not(.gm) .ab-intro{margin-left:auto;margin-right:auto;max-width:560px}
-  #about-app .ab-hero:not(.gm) .ab-chips{justify-content:center;max-width:640px;margin-left:auto;margin-right:auto}
+/* 레이아웃 분기는 전부 미디어쿼리로 한다(2026-12-26). 예전에는 JS가 1260px 이상에서 .gm을 붙여
+   노드를 절대 좌표로 흩어 놓았는데, 스크립트가 돌기 전에는 스택 배치가 먼저 그려졌다가 자리를 옮겼고
+   폰트가 늦게 오면 한 번 더 옮겨 첫 화면이 어수선했다. 지금은 CSS만으로 자리가 정해져 움직이지 않는다 */
+
+/* 태블릿(700~1023px): 헤드 중앙 정렬 */
+@media (min-width:700px) and (max-width:1023px){
+  #about-app .ab-head{max-width:640px;margin:0 auto;text-align:center}
+  #about-app .ab-eyebrow{justify-content:center}
+  #about-app .ab-intro{margin-left:auto;margin-right:auto;max-width:560px}
+  #about-app .ab-chips{justify-content:center;max-width:640px;margin-left:auto;margin-right:auto}
 }
 
-/* 그래프 모드 (JS가 1260px 이상에서 .gm 부여) */
-#about-app .ab-hero.gm{height:700px;padding:0;overflow:hidden}
-#about-app .gm .ab-links{display:block;position:absolute;inset:0;width:100%;height:100%}
-#about-app .gm .ab-head{position:absolute;left:56px;top:64px;z-index:3;max-width:460px}
-#about-app .gm .ab-head h1{font-size:4.1rem}
-#about-app .gm .ab-me{position:absolute;z-index:4;margin:0;left:50%;bottom:82px;transform:translateX(-50%)}
-#about-app .gm .ab-buddy{height:430px}
-/* 그래프 모드 말풍선: 머리 오른쪽 위, 꼬리는 왼쪽 아래(머리 쪽) */
-#about-app .gm .ab-say{left:94%;bottom:auto;top:-30px;translate:none;transform-origin:0 100%;max-width:280px}
-#about-app .gm .ab-say::after{left:18px;transform:translate(0,-5.5px) rotate(45deg)}
-#about-app .gm .ab-nodes{display:contents}
-#about-app .gm .ab-node{position:absolute;z-index:2;white-space:nowrap;border-radius:999px;
-  transform:translate(-50%,-50%)}
-#about-app .gm .ab-node:hover{transform:translate(-50%,-52%)}
-#about-app .gm .ab-chips{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);
-  margin:0;max-width:none;width:max-content;z-index:3}
+/* 데스크톱(1024px 이상): 왼쪽 소개 · 가운데 캐릭터 · 오른쪽 바로가기, 세 칸 */
+@media (min-width:1024px){
+  #about-app .ab-hero{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+    grid-template-areas:"head me nodes" "chips me nodes";grid-template-rows:auto 1fr;
+    column-gap:clamp(28px,4vw,64px);align-items:start;
+    padding:64px clamp(28px,4vw,56px) 56px;overflow:hidden}
+  #about-app .ab-links{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  #about-app .ab-head{grid-area:head;position:relative;z-index:1;align-self:end;padding-top:34px}
+  #about-app .ab-head h1{font-size:clamp(2.9rem,4.4vw,4.1rem)}
+  #about-app .ab-chips{grid-area:chips;position:relative;z-index:1;justify-content:flex-start;margin:26px 0 0;max-width:460px}
+  #about-app .ab-me{grid-area:me;z-index:2;margin:86px 0 0;align-self:center}
+  #about-app .ab-buddy{height:clamp(340px,30vw,410px)}
+  #about-app .ab-say{max-width:300px}
+  #about-app .ab-nodes{grid-area:nodes;position:relative;z-index:1;align-self:center;
+    margin:0 0 0 auto;width:100%;max-width:440px;gap:10px}
+  #about-app .ab-node{text-align:left;padding:.7em 1.05em;border-radius:14px}
+  #about-app .ab-node .t em{float:right;margin-left:.6em}
+  #about-app .ab-node .s{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
 
 /* ---------- 숫자 밴드 ---------- */
 #about-app .ab-stats{border-top:1px solid var(--line);border-bottom:1px solid var(--line);
@@ -338,8 +344,8 @@ html[data-theme="light"] #about-app .ab-tl::before{
     /* 평소 대사는 한 바퀴만 돌고 마지막 줄에 멈춘다(자동으로 끝없이 바뀌는 글 방지).
        동작 줄이기 설정이면 첫 인사만 정적으로 둔다. */
     if(IDLE.length&&!reduce){
-      if(sayLive)sayLive.textContent='';
-      setTimeout(function(){wave();if(Date.now()>=holdUntil)speak(IDLE[0],5200);},450);
+      /* 첫 인사는 HTML에 적힌 그대로 둔다. 비웠다가 다시 치면 첫 화면에 빈 말풍선이 먼저 보인다 */
+      setTimeout(wave,450);
       var idleTimer=setInterval(function(){
         if(document.hidden||!B.vis||Date.now()<holdUntil)return;
         idleI++;
@@ -360,56 +366,10 @@ html[data-theme="light"] #about-app .ab-tl::before{
   for(var i=0;i<140;i++)AMB.push({x:rnd(),y:rnd(),r:0.6+rnd()*2.0,a:0.08+rnd()*0.34,tw:rnd()*6.28,ts:0.6+rnd()*1.4});
   var GM=false,mx=0,my=0,t0=0,rafId=null,heroVisible=true,lastT=0;
 
-  /* 겹침을 사각형 측정으로 푼다 — 좌표를 믿지 않고 실측으로 해소해야
-     폰트 로딩·줄바꿈·화면 폭이 바뀌어도 노드가 제목이나 캐릭터를 덮지 않는다 */
-  function rel(r,base,pad){return {l:r.left-base.left-pad,t:r.top-base.top-pad,r:r.right-base.left+pad,b:r.bottom-base.top+pad};}
-  function hits(a,b){return a.l<b.r&&a.r>b.l&&a.t<b.b&&a.b>b.t;}
+  /* 노드 자리는 CSS 그리드가 정한다. 여기서는 별 배경을 그릴지 말지만 가린다 */
   function layout(){
-    var want=window.innerWidth>=1260&&!!lk;
-    GM=want;
-    if(hero)hero.classList.toggle('gm',want);
-    if(!want){
-      nodes.forEach(function(el){el.style.left='';el.style.top='';el.style.transform='';});
-      stopLoop();return;
-    }
-    var heroRect=hero.getBoundingClientRect(),W=heroRect.width,H=heroRect.height;
-    nodes.forEach(function(el){
-      el._bx=parseFloat(el.dataset.x)/100*W;
-      el._by=parseFloat(el.dataset.y)/100*H;
-      el._dx=0;el._dy=0;el._tx=0;el._ty=0;
-    });
-    var head=hero.querySelector('.ab-head'),PAD=12;
-    var heads=head?[].slice.call(head.children).map(function(k){return rel(k.getBoundingClientRect(),heroRect,PAD);}):[];
-    /* 캐릭터 몸과 말풍선 자리(머리 오른쪽 위, 가장 긴 대사 폭만큼) */
-    var keep=[];
-    if(buddy){
-      var br=rel(buddy.getBoundingClientRect(),heroRect,18);
-      keep.push({l:br.l,t:br.t,r:br.r,b:br.b+46});
-      if(sayEl){
-        var sr=sayEl.getBoundingClientRect(),cs=getComputedStyle(sayEl);
-        var sw=parseFloat(cs.maxWidth)||280,lh=parseFloat(cs.lineHeight)||21;
-        var sl=sr.left-heroRect.left,st=sr.top-heroRect.top;
-        keep.push({l:sl-14,t:st-14,r:sl+sw+14,b:st+lh*2+parseFloat(cs.paddingTop)*2+20});
-      }
-    }
-    nodes.forEach(function(el){
-      var w=el.offsetWidth,h=el.offsetHeight;
-      function box(){return {l:el._bx-w/2,t:el._by-h/2,r:el._bx+w/2,b:el._by+h/2};}
-      /* 제목 블록: 아래 또는 오른쪽으로 */
-      heads.forEach(function(k){
-        if(!hits(box(),k))return;
-        var dDown=(k.b+h/2)-el._by,dRight=(k.r+w/2)-el._bx;
-        if(dDown<=dRight)el._by=Math.min(k.b+h/2,H-h/2-84);
-        else el._bx=Math.min(k.r+w/2,W-w/2-8);
-      });
-      /* 캐릭터·말풍선: 바깥쪽(좌우)으로 */
-      keep.forEach(function(k){
-        if(!hits(box(),k))return;
-        if(el._bx<(k.l+k.r)/2)el._bx=Math.max(w/2+8,k.l-w/2);
-        else el._bx=Math.min(W-w/2-8,k.r+w/2);
-      });
-      el.style.left=el._bx+'px';el.style.top=el._by+'px';
-    });
+    GM=window.innerWidth>=1024&&!!lk;
+    if(!GM){stopLoop();return;}
     draw(lastT);
     if(!reduce)startLoop();
   }
@@ -436,14 +396,6 @@ html[data-theme="light"] #about-app .ab-tl::before{
     if(!GM||!heroVisible)return;
     if(!t0)t0=ts;
     var t=(ts-t0)/1000;
-    nodes.forEach(function(el,i){
-      var depth=parseFloat(el.dataset.d)||1;
-      var ix=Math.sin(t*0.5+i*1.7)*2.4,iy=Math.cos(t*0.42+i*1.3)*2.2;
-      el._tx=mx*depth*16+ix;el._ty=my*depth*12+iy;
-      el._dx=(el._dx||0)+((el._tx-(el._dx||0))*0.06);
-      el._dy=(el._dy||0)+((el._ty-(el._dy||0))*0.06);
-      el.style.transform='translate(calc(-50% + '+el._dx.toFixed(2)+'px), calc(-50% + '+el._dy.toFixed(2)+'px))';
-    });
     lastT=t;draw(t);
     rafId=requestAnimationFrame(tick);
   }
