@@ -171,6 +171,26 @@ description: "AI·교육 논문 리뷰·아티클을 근거로 답하는 리서�
     border-radius: 11px; padding: 14px 16px; font-size: 0.88rem;
     color: var(--ak-muted); line-height: 1.65;
   }
+  /* 안내 상자: 제목 · 한 줄 설명 · 번호 단계 · 입력 · 항목별 설명 */
+  #ask-app .ak-lock { padding: 22px 22px 20px; }
+  #ask-app .ak-lock-title { font-family: "Noto Serif KR", "Nanum Myeongjo", serif; font-size: 1.18rem; font-weight: 700; color: var(--ak-text); margin: 0; letter-spacing: -0.01em; border: 0; padding: 0; }
+  #ask-app .ak-lock-lead { margin: 6px 0 0; font-size: 0.88rem; color: var(--ak-muted); }
+  #ask-app .ak-steps { list-style: none; counter-reset: akstep; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 18px 0 0; padding: 0; }
+  #ask-app .ak-steps li { counter-increment: akstep; margin: 0; padding: 12px 13px 13px; background: var(--ak-card); border: 1px solid var(--ak-border); border-radius: 10px; }
+  #ask-app .ak-steps li::before { content: counter(akstep); display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: var(--ak-accent-soft); color: var(--ak-accent); font-size: 0.72rem; font-weight: 700; margin-bottom: 8px; }
+  #ask-app .ak-steps b { display: block; font-size: 0.9rem; font-weight: 700; color: var(--ak-text); }
+  #ask-app .ak-steps span { display: block; font-size: 0.8rem; line-height: 1.5; color: var(--ak-muted); margin-top: 2px; }
+  #ask-app .ak-lock .ak-keyform { margin-top: 16px; }
+  #ask-app .ak-facts { list-style: none; margin: 18px 0 0; padding: 0; border-top: 1px solid var(--ak-border); }
+  #ask-app .ak-facts li { display: grid; grid-template-columns: 6.2em minmax(0, 1fr); gap: 12px; margin: 0; padding: 10px 0; border-bottom: 1px solid var(--ak-border); font-size: 0.82rem; line-height: 1.55; }
+  #ask-app .ak-facts b { font-weight: 700; color: var(--ak-text); }
+  #ask-app .ak-facts span { color: var(--ak-muted); }
+  #ask-app .ak-lock a { color: var(--ak-accent); }
+  /* 입력창 아래: 내 키 사용 표시 */
+  #ask-app .ak-keybar { display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 0.74rem; color: var(--ak-faint); margin: 0.8em 0 0; }
+  #ask-app .ak-keybar span { display: inline-flex; align-items: center; gap: 6px; }
+  #ask-app .ak-keybar i { width: 6px; height: 6px; border-radius: 50%; background: #3fb27f; }
+  #ask-app .ak-keybar + .ak-disclaim { margin-top: 0.3em; }
   #ask-app .ak-error { color: #e07a6a; font-size: 0.85rem; padding: 8px 2px; }
   #ask-app .ak-error.is-quiet { color: var(--ak-muted); }
   #ask-app .ak-keyform { display: flex; gap: 7px; margin-top: 11px; flex-wrap: wrap; }
@@ -205,6 +225,11 @@ description: "AI·교육 논문 리뷰·아티클을 근거로 답하는 리서�
     #ask-app { padding: 0.9em 0.85em 1.2em; }
     #ask-app .ak-head h1 { font-size: 1.55rem; }
     #ak-examples { grid-template-columns: 1fr; }
+    #ask-app .ak-lock { padding: 18px 16px 16px; }
+    #ask-app .ak-steps { grid-template-columns: 1fr; gap: 7px; }
+    #ask-app .ak-steps li { display: grid; grid-template-columns: 20px minmax(0, 1fr); column-gap: 10px; align-items: start; padding: 10px 12px; }
+    #ask-app .ak-steps li::before { grid-row: 1 / 3; margin: 1px 0 0; }
+    #ask-app .ak-facts li { grid-template-columns: 1fr; gap: 1px; }
     #ask-app .ak-desc { font-size: 0.85rem; }
     #ask-app .ak-msg { max-width: 100%; }
     #ask-app .ak-bot-body { padding: 12px 13px; }
@@ -243,7 +268,7 @@ description: "AI·교육 논문 리뷰·아티클을 근거로 답하는 리서�
     <span class="ak-count" id="ak-count" hidden></span>
     <button id="ak-send" type="button" disabled>보내기</button>
   </div>
-  <p class="ak-disclaim" id="ak-disclaim" hidden>답변은 블로그의 논문리뷰 범위 안에서 생성된다. 중요한 판단에는 원문을 확인하라.</p>
+  <p class="ak-disclaim" id="ak-disclaim" hidden>블로그의 논문리뷰 범위 안에서만 답한다. 중요한 판단에는 원문을 확인한다.</p>
 </div>
 
 <script>
@@ -574,7 +599,8 @@ description: "AI·교육 논문 리뷰·아티클을 근거로 답하는 리서�
       var bar = document.createElement('p');
       bar.className = 'ak-disclaim';
       bar.id = 'ak-gkey-bar';
-      bar.innerHTML = '내 Gemini 키로 이용 중 (호출량은 내 키의 무료 할당량에서 차감) &#183; <button class="ak-linkbtn" id="ak-gkey-del" type="button">키 삭제</button>';
+      bar.className = 'ak-keybar';
+      bar.innerHTML = '<span><i aria-hidden="true"></i>내 Gemini 키로 이용 중</span><button class="ak-linkbtn" id="ak-gkey-del" type="button">키 삭제</button>';
       disclaim.parentNode.insertBefore(bar, disclaim);
       document.getElementById('ak-gkey-del').addEventListener('click', function () {
         dropGKey();
@@ -604,19 +630,30 @@ description: "AI·교육 논문 리뷰·아티클을 근거로 답하는 리서�
       '<div class="ak-keyform" id="ak-owner-form"' + (byok ? ' hidden' : '') + '><input type="password" id="ak-key-in" placeholder="접근 키" aria-label="접근 키 입력">' +
       '<button id="ak-key-btn">확인</button></div>' +
       '<p class="ak-keyerr" id="ak-key-err">키가 일치하지 않는다.</p>';
+    var altRow = '<li><b>키 없이 읽기</b><span><a href="/research/">리서치 허브</a>에서 태그와 키워드로 같은 논문리뷰를 찾아 읽을 수 있다.</span></li>';
     if (byok) {
-      n.innerHTML = '리서치 어시스턴트는 서버 비용 때문에 <strong>본인의 Gemini API 키</strong>를 넣어 쓴다. ' +
-        'Google AI Studio에서 무료로 받은 키를 넣으면 바로 대화할 수 있다.' +
+      n.className = 'ak-notice ak-lock';
+      n.innerHTML = '<h2 class="ak-lock-title">Gemini API 키를 넣으면 바로 쓸 수 있다</h2>' +
+        '<p class="ak-lock-lead">서버 비용 때문에 각자 자기 키로 쓰는 방식이다. 키는 무료로 받는다.</p>' +
+        '<ol class="ak-steps">' +
+        '<li><b>키 받기</b><span><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>에서 무료로 만든다.</span></li>' +
+        '<li><b>붙여 넣기</b><span>아래 칸에 넣고 시작하기를 누른다.</span></li>' +
+        '<li><b>질문하기</b><span>논문리뷰를 근거로 한 답을 받는다.</span></li>' +
+        '</ol>' +
         '<div class="ak-keyform"><input type="password" id="ak-gkey-in" placeholder="Gemini API 키 (AIza&#8230;)" aria-label="Gemini API 키 입력">' +
         '<button id="ak-gkey-btn">시작하기</button></div>' +
         '<p class="ak-keyerr" id="ak-gkey-err"></p>' +
-        '<p class="ak-lock-meta">키는 지금 쓰는 브라우저에만 저장되고 서버에는 저장되지 않는다. 질문할 때 Gemini 호출에만 쓰인다. ' +
-        '<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">키 무료 발급 &#8599;</a></p>' +
-        '<p class="ak-lock-meta">키 없이도 <a href="/research/">리서치 허브</a>에서 태그·키워드 탐색으로 같은 논문리뷰를 읽을 수 있다.</p>' +
+        '<ul class="ak-facts">' +
+        '<li><b>키 보관</b><span>지금 쓰는 브라우저에만 저장된다. 서버에는 남지 않는다.</span></li>' +
+        '<li><b>키 사용</b><span>질문할 때 Gemini를 부르는 데만 쓴다. 호출량은 내 키의 무료 할당량에서 빠진다.</span></li>' +
+        altRow +
+        '</ul>' +
         '<button class="ak-owner-link" id="ak-owner-link" type="button">블로그 주인장이라면 접근 키로 입장</button>' + ownerForm;
     } else {
-      n.innerHTML = '리서치 어시스턴트는 API 비용 문제로 현재 <strong>블로그 주인장 전용</strong>으로 운영 중이다. ' +
-        '방문자는 <a href="/research/">리서치 허브</a>에서 태그·키워드·카드 탐색으로 같은 논문리뷰를 자유롭게 읽을 수 있다.' + ownerForm;
+      n.className = 'ak-notice ak-lock';
+      n.innerHTML = '<h2 class="ak-lock-title">지금은 블로그 주인장만 쓸 수 있다</h2>' +
+        '<p class="ak-lock-lead">API 비용 때문에 접근 키가 있어야 답변을 받는다.</p>' +
+        '<ul class="ak-facts">' + altRow + '</ul>' + ownerForm;
     }
     thread.appendChild(n);
 
@@ -699,8 +736,10 @@ description: "AI·교육 논문 리뷰·아티클을 근거로 답하는 리서�
         showStart(false);
         var n = document.createElement('div');
         n.className = 'ak-notice';
-        n.innerHTML = 'AI 어시스턴트에 연결하지 못했다. <button class="ak-linkbtn" type="button">다시 연결</button>' +
-          '<p class="ak-lock-meta">그동안 <a href="/research/">리서치 허브</a>에서 태그와 키워드로 같은 논문리뷰를 찾아 읽을 수 있다.</p>';
+        n.className = 'ak-notice ak-lock';
+        n.innerHTML = '<h2 class="ak-lock-title">AI 어시스턴트에 연결하지 못했다</h2>' +
+          '<p class="ak-lock-lead">잠시 뒤 다시 시도해 본다. <button class="ak-linkbtn" type="button">다시 연결</button></p>' +
+          '<ul class="ak-facts"><li><b>그동안</b><span><a href="/research/">리서치 허브</a>에서 태그와 키워드로 같은 논문리뷰를 찾아 읽을 수 있다.</span></li></ul>';
         n.querySelector('button').addEventListener('click', function () { n.remove(); probe(); });
         thread.appendChild(n);
       })
