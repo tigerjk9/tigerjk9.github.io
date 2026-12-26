@@ -289,8 +289,28 @@ html[data-theme="light"] #about-app .ab-tl::before{
   var sayEl=document.getElementById('ab-say');
   var sayGhost=sayEl?sayEl.querySelector('.g'):null,sayLive=sayEl?sayEl.querySelector('.l'):null;
   function splitLines(attr){return ((buddy&&buddy.getAttribute(attr))||'').split('|').filter(function(s){return s;});}
-  var IDLE=splitLines('data-lines'),POKE=splitLines('data-poke');
-  var idleI=0,pokeI=0,typeTimer=null,holdUntil=0;
+  /* 대사는 방문할 때마다 섞는다. 첫 인사만 고정, 둘째 줄은 시각에 맞춘 인사,
+     나머지는 풀에서 몇 줄만 뽑아 한 바퀴 돌고 멈춘다(끝없이 바뀌는 글 방지) */
+  function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+  function timeLine(){
+    var h=new Date().getHours();
+    var k=h<5?'night':h<11?'morning':h<14?'lunch':h<18?'afternoon':h<23?'evening':'night';
+    return (buddy&&buddy.getAttribute('data-t-'+k))||'';
+  }
+  var IDLE=splitLines('data-lines'),POKE=shuffle(splitLines('data-poke')),COMBO=shuffle(splitLines('data-combo'));
+  if(IDLE.length>1){
+    var tl=timeLine();
+    IDLE=[IDLE[0]].concat(tl?[tl]:[],shuffle(IDLE.slice(1)).slice(0,4));
+  }
+  var idleI=0,pokeI=0,comboI=0,typeTimer=null,holdUntil=0,lastPoke=0,streak=0;
+  /* 노드 대사는 '|'로 나눈 여러 줄 가운데 하나. 같은 줄이 연달아 나오지 않게 한다 */
+  function pick(el){
+    var a=(el.dataset.say||'').split('|').filter(function(x){return x;});
+    if(!a.length)return '';
+    var i=Math.floor(Math.random()*a.length);
+    if(a.length>1&&i===el._sayI)i=(i+1)%a.length;
+    el._sayI=i;return a[i];
+  }
   function speak(text,hold){
     if(!sayEl||!sayGhost||!sayLive||!text)return;
     holdUntil=Date.now()+(hold||5200);
@@ -339,7 +359,10 @@ html[data-theme="light"] #about-app .ab-tl::before{
   if(buddy){
     buddy.addEventListener('click',function(){
       if(!reduce)boing();
-      if(POKE.length){speak(POKE[pokeI%POKE.length],3800);pokeI++;}
+      /* 빠르게 연달아 누르면(1.1초 안에 4번째부터) 연타 대사 */
+      var now=Date.now();streak=(now-lastPoke<1100)?streak+1:1;lastPoke=now;
+      if(streak>=4&&COMBO.length){speak(COMBO[comboI%COMBO.length],3800);comboI++;streak=0;}
+      else if(POKE.length){speak(POKE[pokeI%POKE.length],3800);pokeI++;}
     });
     /* 평소 대사는 한 바퀴만 돌고 마지막 줄에 멈춘다(자동으로 끝없이 바뀌는 글 방지).
        동작 줄이기 설정이면 첫 인사만 정적으로 둔다. */
@@ -411,7 +434,7 @@ html[data-theme="light"] #about-app .ab-tl::before{
         B.look=((nr.left+nr.width/2)<(br.left+br.width/2)?-1:1)*5;
         B.vel+=B.look*6;B.liftV-=40;
       }
-      if(el.dataset.say)speak(el.dataset.say,6500);
+      var line=pick(el);if(line)speak(line,6500);
     }
     function leave(){el._hot=0;B.look=0;}
     el.addEventListener('mouseenter',enter);el.addEventListener('focus',enter);
