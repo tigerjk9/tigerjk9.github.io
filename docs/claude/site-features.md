@@ -32,7 +32,16 @@
 - 데이터: `scripts/build_research_db.py`가 **2계층**으로 파싱 → `assets/research-db.json` (2026-07 기준 147편). ① structured — '리뷰어의 ADD' 헤딩 보유 고정 6섹션(/paper 출력, 100편) ② article — 자유구조(/edit-paper 등, 47편)는 실제 H2(부족하면 H3) 헤딩 그대로 섹션화. **대상 판정 3신호**: ADD 헤딩 ∪ `논문리뷰` 태그 ∪ **출처 블록의 arXiv/DOI**(edit-paper 출력 일부가 태그 없이 생성되는 것 포착 — 단 본문 폴백은 오탐이라 블록 발견만 인정). **sections는 `[{key,label,body}]` 배열 스키마** (research.md·build_embeddings.py·research-ask ask.js 모두 이 스키마 소비 — 바꾸면 셋 다 함께 수정+서비스 재배포)
 - 파서 설계: 섹션 원자화 금지·텍스트 블롭 보존(h2/h3·번호 off-by-one·존칭/단정체 편차 흡수). structured 매핑은 번호 아닌 **헤딩 키워드**(목적/방법/발견/결론/ADD/탐구, '목적 및 방법' 결합 헤딩은 목적 우선). article은 출처류 헤딩 제외 최대 10섹션, 요약은 첫 헤딩 앞 도입부. 출처 6종 포맷(`## 출처`·`_**출처:**_`·`**출처**:`·`### 📚 APA`) 유연 추출 후 arXiv/DOI 정규식. 요약은 본문에서 추출(생성·환각 금지)
 - 헤딩이 하나도 없는 글이 출처 블록의 DOI만으로 대상에 잡히면 섹션을 만들 수 없어 DB에서 빠진다. `논문리뷰` 태그가 없는 글(논문을 인용한 칼럼, 예: `2026-08-02-llm-beyond-stochastic-parrot.md`)은 경고 없이 제외하고, 태그가 있는데 섹션이 없을 때만 "article 섹션 추출 실패" 경고를 낸다(2026-12-17)
-- UI: 태그 칩 AND 필터 + 연도 + 키워드 검색(제목·요약·발견·시사점) + 정렬. 카드 인라인 확장(마크다운 라이트 렌더 — 볼드·불릿·`####` 소제목·인용·**표**·링크). 원문 링크(arXiv/DOI) + 블로그 링크
+- UI(2026-12-26 사용성 개편): 태그 칩 AND 필터 + 유형(논문리뷰·아티클) + 연도 + 키워드 검색 + 정렬. 원문 링크(arXiv/DOI) + 블로그 링크
+  - 카드는 24장씩 그린다(`PAGE`). 282장을 한 번에 깔면 데스크톱 3만 px, 모바일 7만 px였다. 끝에 가까워지면 `IntersectionObserver`가 다음 묶음을 붙이고, 카드 DOM은 `rec.el`에 캐시해 재사용한다
+  - 카드를 누르면 인라인 확장 대신 오른쪽 읽기 패널(`#rh-reader`, 모바일은 전체 화면)이 열린다. 섹션 바로가기 칩, 이전·다음(←/→), Esc 닫기, 포커스 가두기. 마크다운 라이트 렌더(볼드·불릿·`####` 소제목·인용·표·링크)는 그대로다
+  - 필터 상태는 주소에 남는다: `?q=`·`tag=`(반복)·`type=review|article`·`year=`·`saved=1`·`sort=`·`p=<슬러그>`. 필터는 `replaceState`, 패널 열기는 `pushState`라 뒤로가기가 패널을 닫는다. `?p=<슬러그>`만 붙이면 그 글 요약으로 바로 간다(슬러그 = id에서 `post/`를 뗀 것)
+  - 검색은 띄어 쓴 낱말을 모두 포함하는 글을 찾고(이전엔 통째 부분 문자열), 검색 중에는 관련도순(제목 6·태그 4·요약 2·본문 1)이 기본이다. 일치 부분은 `<mark>`, 본문에만 걸린 글은 섹션 이름과 앞뒤 토막을 카드에 보여 준다
+  - 태그 숫자는 지금 조건에서 그 태그를 더했을 때 남는 편수이고 0이면 잠근다. 글의 75% 넘게 붙은 태그(`논문리뷰`)는 `NOISE`로 빼서 태그바·카드에 내지 않는다. 태그 전체를 펼치면 이름 찾기 입력이 나온다
+  - 검색·필터·결과 수·걸린 조건 칩은 `.rh-controls`(sticky)에 있다. 배경색은 `body` 계산값을 `--rh-bg`로 읽어 오고 테마가 바뀌면 다시 읽는다. 붙은 상태에서 조건을 바꾸면 결과 맨 앞으로 스크롤한다. 모바일은 유형·연도·정렬·저장을 "필터" 버튼 뒤로 접는다
+  - 저장(책갈피)은 localStorage `rh_saved`, 읽음은 `rh_seen` + 블로그 `readPosts`(`read-tracker.js`)를 합쳐 표시한다
+  - 사이트 전역 `/` 단축키는 검색 오버레이가 쓰므로 허브 검색창에 걸지 않았다
+  - 로컬 확인: `_layouts`·`_includes`·`_sass`·`_data`·`assets/css`·`assets/js`·`research.md`·`assets/research-*.json`만 심볼릭 링크한 축소 소스로 `jekyll build`하면 1초 안에 끝난다(`_posts`·`assets` 582MB를 건너뛴다)
 - **재생성 필수 (2단계)**: 논문리뷰 포스트를 새로 올리거나 수정하면 `py scripts/build_research_db.py` → `py scripts/build_embeddings.py` 순서로 재실행 → `assets/research-db.json`·`research-emb-posts.json`·`research-rag-index.json` 커밋. `/paper` 후처리 QA 마지막에 이 단계를 추가한다(안 하면 허브·AI 검색·챗봇이 신규 글을 누락). 임베딩은 텍스트 해시 기반 증분이라 신규 포스트 분량만 API 호출
 - 격리: `research.md`는 front matter에 `categories`/`tags` 없음 → 사이드바·카테고리/태그 페이지·지식그래프에 침투 0건. 검증은 `bundle exec jekyll build && ls _site/categories | wc -l` 카운트가 추가 전후 동일해야 함
 
