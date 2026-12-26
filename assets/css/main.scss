@@ -3303,3 +3303,14 @@ html[data-theme="light"] .search-hint kbd {
 
 @import "lectures";
 
+/* ==========================================================================
+   모바일에서 '소개' 메뉴가 잠깐 보였다 사라지던 문제
+   .visible-links는 flex-end + overflow:hidden이라, greedy-nav 스크립트(본문 끝의
+   main.min.js)가 넘치는 항목을 ☰ 메뉴로 옮기기 전에는 맨 끝 항목(소개)만 오른쪽에
+   삐져나와 보인다. 스크립트가 끝나 html에 nav-ready가 붙을 때까지 가려 둔다.
+   display:none이 아니라 visibility인 이유: 스크립트가 항목 폭을 재서 옮기므로
+   자리는 남아 있어야 한다. JS가 꺼진 환경(html.no-js)은 건드리지 않는다.
+   ========================================================================== */
+@media (max-width: 1023px) {
+  html.js:not(.nav-ready) .greedy-nav .visible-links { visibility: hidden; }
+}

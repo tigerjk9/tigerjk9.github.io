@@ -5,6 +5,9 @@
 {% else %}
   <script src="{{ '/assets/js/main.min.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 {% endif %}
+<!-- 메뉴 접기(greedy-nav)가 끝났다는 표시. main.scss가 이 클래스가 붙을 때까지 좁은 화면의 상단 메뉴를 가린다.
+     main.min.js가 실패해도 이 줄은 따로 실행되므로 메뉴가 영영 숨지는 않는다 -->
+<script>document.documentElement.classList.add('nav-ready');</script>
 
 {% if site.search == true or page.layout == "search" %}
   {%- assign search_provider = site.search_provider | default: "lunr" -%}
