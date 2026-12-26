@@ -8,6 +8,7 @@
 (function () {
   var root = document.getElementById('cat-brain');
   var KB = window.KGBrain;
+  if (root && !KB) root.classList.add('is-idle'); // 뇌 모양 스크립트가 없으면 로딩 고리를 끈다
   if (!root || !KB) return;
   var stage = root.querySelector('.cat-brain__stage');
   var cloud = root.querySelector('.cat-brain__cloud');
@@ -233,7 +234,7 @@
   }
 
   function init() {
-    if (!layout()) return;
+    if (!layout()) { root.classList.add('is-idle'); return; } // 그릴 수 없으면 로딩 고리를 끈다
     root.classList.add('is-ready');
     t0 = performance.now();
     draw(0);

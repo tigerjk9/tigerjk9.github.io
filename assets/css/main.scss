@@ -2749,6 +2749,27 @@ html[data-theme="light"] .taxonomy__count { color: #6b7280; }
   &.is-ready .cat-brain__stage canvas,
   &.is-ready .cat-brain__hubs { opacity: 1; }
 
+  /* 지도가 그려지기 전: 검은 빈 칸 대신 도는 고리와 한 줄 글. 스크립트가 is-ready(다 그림)나
+     is-idle(그릴 수 없음)을 붙이면 사라진다. 지식그래프 로더(.kg-loader-ring)와 같은 모양이다 */
+  .cat-brain__stage::before {
+    content: "";
+    position: absolute; left: 50%; top: 50%; z-index: 1;
+    width: 34px; height: 34px; margin: -30px 0 0 -17px; border-radius: 50%;
+    border: 2px solid rgba(255, 106, 43, 0.18); border-top-color: #ff6a2b;
+    animation: cat-brain-spin 0.9s linear infinite;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+  }
+  .cat-brain__stage::after {
+    content: "지도를 그리는 중";
+    position: absolute; left: 0; right: 0; top: 50%; z-index: 1; margin-top: 18px;
+    text-align: center; font-size: 12.5px; color: rgba(241, 235, 226, 0.55);
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+  }
+  &.is-ready .cat-brain__stage::before, &.is-ready .cat-brain__stage::after,
+  &.is-idle .cat-brain__stage::before, &.is-idle .cat-brain__stage::after { opacity: 0; animation: none; }
+
   .cat-brain__hub {
     position: absolute;
     display: flex;
@@ -2799,6 +2820,7 @@ html[data-theme="light"] .taxonomy__count { color: #6b7280; }
 
   @media (prefers-reduced-motion: reduce) {
     .cat-brain__stage canvas, .cat-brain__hubs, .cat-brain__hub, .cat-brain__cta { transition: none; }
+    .cat-brain__stage::before { animation-duration: 2.4s; }
   }
 }
 
@@ -3314,3 +3336,5 @@ html[data-theme="light"] .search-hint kbd {
 @media (max-width: 1023px) {
   html.js:not(.nav-ready) .greedy-nav .visible-links { visibility: hidden; }
 }
+
+@keyframes cat-brain-spin { to { transform: rotate(360deg); } }
