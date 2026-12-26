@@ -1,0 +1,29 @@
+---
+layout: null
+title: "바이브코딩"
+permalink: /vibecoding/
+---
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>바이브코딩 · {{ site.title }}</title>
+  <meta name="description" content="닷커넥터의 바이브코딩 프로젝트가 건물로 선 3D 마을, 닷타운.">
+  <link rel="canonical" href="{{ '/vibecoding/' | absolute_url }}">
+  <style>
+    html, body { margin: 0; height: 100%; background: #252a34; overflow: hidden; }
+    html[data-theme="light"], html[data-theme="light"] body { background: #fff; }
+    #vc-frame { position: fixed; left: 0; right: 0; bottom: 0; top: var(--site-bar-h); width: 100%; height: calc(100% - var(--site-bar-h)); border: 0; display: block; background: #f4efe4; }
+    #vc-open { position: fixed; right: 14px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); z-index: 5; padding: 8px 12px; border-radius: 999px;
+      background: rgba(20,24,32,.82); color: #fff; font: 600 12px/1 -apple-system, "Pretendard", "Malgun Gothic", sans-serif; text-decoration: none; }
+    #vc-open:hover { background: #141820; }
+    #vc-open:focus-visible { outline: 2px solid #2ec4cc; outline-offset: 2px; }
+  </style>
+</head>
+<body>
+{% include site-bar.html %}
+<iframe id="vc-frame" src="https://vibe-project-collection.vercel.app/" title="닷타운, 바이브코딩 프로젝트 모음" allow="fullscreen; autoplay; clipboard-write; gamepad" allowfullscreen></iframe>
+<a id="vc-open" href="https://vibe-project-collection.vercel.app/" target="_blank" rel="noopener">새 탭에서 크게 보기 ↗</a>
+</body>
+</html>
