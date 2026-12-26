@@ -1430,7 +1430,7 @@ description: "AI와 교육 논문리뷰를 한곳에서 탐색하는 리서치 �
       if (!rank.size) {
         setAiNote('이 주제와 의미가 닿는 논문리뷰가 없다. 다른 표현으로 시도하거나 키워드 검색으로 전환해 보라.');
       } else {
-        setAiNote('의미 기반 결과 <b>' + rank.size + '</b>편, 유사도순 정렬. 더 깊은 답이 필요하면 <a href="/ask/">AI에게 묻기</a>');
+        setAiNote('의미 기반 결과 <b>' + rank.size + '</b>편, 유사도순 정렬. 같은 질문을 <a href="/ask/?q=' + encodeURIComponent(q) + '">AI에게 묻기</a>');
       }
       render();
     }).catch(function (err) {

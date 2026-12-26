@@ -5,6 +5,8 @@ permalink: /ask/
 description: "AI·교육 논문 리뷰·아티클을 근거로 답하는 리서치 어시스턴트. 질문하면 관련 연구의 발견과 시사점을 출처와 함께 알려준다."
 ---
 
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap">
 <style>
   #ask-app {
     --ak-card: #2c313d;
@@ -49,9 +51,28 @@ description: "AI·교육 논문 리뷰·아티클을 근거로 답하는 리서�
     --ak-shadow: 0 6px 20px rgba(30,40,60,0.09);
   }
 
-  #ask-app .ak-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 0.4em; }
-  #ask-app .ak-head h1 { font-size: 1.55rem; font-weight: 800; margin: 0; letter-spacing: -0.01em; color: var(--ak-text); }
+  #ask-app .ak-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 0.5em; }
+  #ask-app .ak-head h1 { font-family: "Noto Serif KR", "Nanum Myeongjo", serif; font-size: 1.9rem; font-weight: 700; margin: 0; letter-spacing: -0.02em; color: var(--ak-text); }
+  #ask-app .ak-head-act { display: flex; align-items: baseline; gap: 16px; }
+  #ask-app .ak-new { background: none; border: none; padding: 0; font: inherit; font-size: 0.85rem; color: var(--ak-muted); cursor: pointer; white-space: nowrap; }
+  #ask-app .ak-new:hover { color: var(--ak-accent); text-decoration: underline; }
   #ask-app .ak-back { font-size: 0.85rem; color: var(--ak-accent); text-decoration: none; white-space: nowrap; }
+  /* 연결 중 표시 */
+  #ask-app .ak-status { display: flex; align-items: center; gap: 9px; font-size: 0.86rem; color: var(--ak-muted); margin: 0.6em 0 1em; }
+  #ask-app .ak-spin { width: 13px; height: 13px; flex: none; border-radius: 50%; border: 2px solid var(--ak-border-strong); border-top-color: var(--ak-accent); animation: ak-spin .8s linear infinite; }
+  @keyframes ak-spin { to { transform: rotate(360deg); } }
+  /* 답변 아래 도구(복사) · 오류의 다시 시도 */
+  #ask-app .ak-tools { display: flex; gap: 14px; margin-top: 8px; padding-left: 2px; }
+  #ask-app .ak-tool, #ask-app .ak-retry { background: none; border: none; padding: 0; font: inherit; font-size: 0.78rem; color: var(--ak-faint); cursor: pointer; }
+  #ask-app .ak-tool:hover { color: var(--ak-accent); }
+  #ask-app .ak-retry { color: var(--ak-accent); text-decoration: underline; margin-left: 8px; font-size: inherit; }
+  #ask-app .ak-src-head { font-size: 0.74rem; font-weight: 700; color: var(--ak-faint); letter-spacing: 0.02em; margin: 12px 2px 0; }
+  #ask-app .ak-src.is-hot { border-color: var(--ak-accent); background: var(--ak-accent-soft); }
+  #ask-app .ak-msg { scroll-margin-top: 84px; }
+  #ask-app .ak-loadtext { font-size: 0.84rem; color: var(--ak-muted); margin-left: 10px; }
+  #ask-app .ak-count { align-self: center; font-size: 0.74rem; color: var(--ak-faint); white-space: nowrap; }
+  #ask-app .ak-count.is-max { color: #e07a6a; }
+  #ask-app #ak-send.is-stop { background: none; color: var(--ak-muted); box-shadow: inset 0 0 0 1px var(--ak-border-strong); }
   #ask-app .ak-back:hover { text-decoration: underline; color: var(--ak-accent); }
   #ask-app .ak-desc { font-size: 0.9rem; color: var(--ak-muted); line-height: 1.6; margin: 0 0 1.1em; }
   #ask-app .ak-desc b { color: var(--ak-accent); font-weight: 700; }
@@ -108,11 +129,14 @@ description: "AI·교육 논문 리뷰·아티클을 근거로 답하는 리서�
   @keyframes ak-bounce { 0%, 70%, 100% { transform: translateY(0); opacity: .45; } 35% { transform: translateY(-5px); opacity: 1; } }
 
   /* ── 예시 질문 ── */
-  #ak-examples { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 1em; }
+  #ak-start { margin-bottom: 1.1em; }
+  #ask-app .ak-start-label { font-size: 0.8rem; font-weight: 700; color: var(--ak-faint); margin: 0 0 9px; }
+  #ak-examples { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   #ask-app .ak-ex {
-    background: var(--ak-panel); border: 1px solid var(--ak-border-strong);
-    border-radius: 999px; color: var(--ak-muted); font-size: 0.84rem;
-    padding: 0.45em 1em; cursor: pointer; font-family: inherit; transition: all .15s;
+    background: var(--ak-panel); border: 1px solid var(--ak-border);
+    border-radius: 11px; color: var(--ak-text); font-size: 0.88rem; line-height: 1.45;
+    padding: 0.8em 1em; cursor: pointer; font-family: inherit; text-align: left;
+    transition: border-color .15s, color .15s;
   }
   #ask-app .ak-ex:hover { color: var(--ak-accent); border-color: var(--ak-accent); }
 
@@ -130,6 +154,9 @@ description: "AI·교육 논문 리뷰·아티클을 근거로 답하는 리서�
     color: var(--ak-text); font-size: 0.95rem; font-family: inherit;
     line-height: 1.55; max-height: 7.5em; padding: 4px 0;
   }
+  /* 테마가 textarea에 테두리·그림자·포커스 링을 건다. 입력바 안에서 상자가 겹쳐 보이므로 끈다 */
+  #ask-app #ak-input, #ask-app #ak-input:focus { border: 0; box-shadow: none; background: none; margin: 0; outline: none; }
+  #ask-app .ak-tool:focus:not(:focus-visible), #ask-app .ak-new:focus:not(:focus-visible), #ask-app .ak-ex:focus:not(:focus-visible) { outline: none; }
   #ak-input::placeholder { color: var(--ak-faint); }
   #ak-send {
     flex-shrink: 0; background: var(--ak-accent); color: var(--ak-accent-ink);
@@ -145,6 +172,7 @@ description: "AI·교육 논문 리뷰·아티클을 근거로 답하는 리서�
     color: var(--ak-muted); line-height: 1.65;
   }
   #ask-app .ak-error { color: #e07a6a; font-size: 0.85rem; padding: 8px 2px; }
+  #ask-app .ak-error.is-quiet { color: var(--ak-muted); }
   #ask-app .ak-keyform { display: flex; gap: 7px; margin-top: 11px; flex-wrap: wrap; }
   #ask-app .ak-keyform input {
     flex: 1 1 180px; background: var(--ak-card); border: 1px solid var(--ak-border-strong);
@@ -175,11 +203,11 @@ description: "AI·교육 논문 리뷰·아티클을 근거로 답하는 리서�
 
   @media (max-width: 600px) {
     #ask-app { padding: 0.9em 0.85em 1.2em; }
-    #ask-app .ak-head h1 { font-size: 1.35rem; }
+    #ask-app .ak-head h1 { font-size: 1.55rem; }
+    #ak-examples { grid-template-columns: 1fr; }
     #ask-app .ak-desc { font-size: 0.85rem; }
     #ask-app .ak-msg { max-width: 100%; }
     #ask-app .ak-bot-body { padding: 12px 13px; }
-    #ask-app .ak-ex { font-size: 0.82rem; padding: 0.5em 0.9em; }
     /* iOS Safari는 입력 폰트가 16px 미만이면 포커스 시 강제 줌 */
     #ak-input, #ask-app .ak-keyform input { font-size: 16px; }
     #ak-inputbar { bottom: calc(8px + env(safe-area-inset-bottom, 0px)); border-radius: 12px; padding: 8px 8px 8px 13px; }
@@ -187,24 +215,33 @@ description: "AI·교육 논문 리뷰·아티클을 근거로 답하는 리서�
     #ask-app .ak-src { padding: 9px 10px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    #ask-app .ak-dots span { animation: none; }
+    #ask-app .ak-dots span, #ask-app .ak-spin { animation: none; }
   }
 </style>
 
 <div id="ask-app">
   <div class="ak-head">
-    <h1>&#128172; AI에게 묻기</h1>
-    <a class="ak-back" href="/research/">&#8592; 리서치 허브</a>
+    <h1>AI에게 묻기</h1>
+    <div class="ak-head-act">
+      <button class="ak-new" id="ak-new" type="button" hidden>새 대화</button>
+      <a class="ak-back" href="/research/">리서치 허브</a>
+    </div>
   </div>
-  <p class="ak-desc">AI·교육 논문 리뷰·아티클<span id="ak-total-wrap" hidden> <b id="ak-total"></b>편</span>을 근거로 답하는 리서치 어시스턴트. 답변의 모든 주장에는 근거 논문이 붙는다. 근거가 없으면 없다고 말한다.</p>
+  <p class="ak-desc">AI·교육 논문 리뷰와 아티클<span id="ak-total-wrap" hidden> <b id="ak-total"></b>편</span>을 근거로 답한다. 답변에는 근거가 된 글이 붙고, 근거가 없으면 없다고 말한다.</p>
+
+  <p class="ak-status" id="ak-status" role="status"><span class="ak-spin" aria-hidden="true"></span>어시스턴트에 연결하는 중이다. 처음에는 몇 초 걸릴 수 있다.</p>
 
   <div id="ak-thread" aria-live="polite"></div>
 
-  <div id="ak-examples"></div>
+  <div id="ak-start" hidden>
+    <p class="ak-start-label">이런 질문으로 시작할 수 있다</p>
+    <div id="ak-examples"></div>
+  </div>
 
   <div id="ak-inputbar" hidden>
-    <textarea id="ak-input" rows="1" placeholder="예: AI 피드백이 학습에 효과가 있나?" aria-label="질문 입력"></textarea>
-    <button id="ak-send" disabled>보내기</button>
+    <textarea id="ak-input" rows="1" maxlength="500" placeholder="궁금한 것을 물어본다" aria-label="질문 입력"></textarea>
+    <span class="ak-count" id="ak-count" hidden></span>
+    <button id="ak-send" type="button" disabled>보내기</button>
   </div>
   <p class="ak-disclaim" id="ak-disclaim" hidden>답변은 블로그의 논문리뷰 범위 안에서 생성된다. 중요한 판단에는 원문을 확인하라.</p>
 </div>
@@ -219,7 +256,9 @@ description: "AI·교육 논문 리뷰·아티클을 근거로 답하는 리서�
     'AI 피드백이 학습에 효과가 있나?',
     '챗GPT가 학생의 비판적 사고를 해치나?',
     'AI 시대 교사의 역할은 어떻게 달라지나?',
-    '자기조절학습을 돕는 AI 설계 원칙은?'
+    '자기조절학습을 돕는 AI 설계 원칙은?',
+    'AI에 지나치게 기대면 학습에 어떤 문제가 생기나?',
+    '초등학생에게 생성형 AI를 쓰게 할 때 주의할 점은?'
   ];
 
   var thread = document.getElementById('ak-thread');
@@ -229,8 +268,24 @@ description: "AI·교육 논문 리뷰·아티클을 근거로 답하는 리서�
   var sendBtn = document.getElementById('ak-send');
   var disclaim = document.getElementById('ak-disclaim');
 
+  var startEl = document.getElementById('ak-start');
+  var statusEl = document.getElementById('ak-status');
+  var newBtn = document.getElementById('ak-new');
+  var countEl = document.getElementById('ak-count');
+
   var history = [];   // {role: 'user'|'bot', text}
   var busy = false;
+  var askCtrl = null;     // 진행 중인 질문의 AbortController (중지 버튼)
+  var lastHealth = null;  // 마지막 /api/health 응답 (키가 만료되면 잠금 화면을 다시 그릴 때 쓴다)
+  var restored = false;
+
+  // 대화는 탭이 열려 있는 동안 sessionStorage에 둔다. 근거 글을 읽고 돌아와도 대화가 남는다.
+  var THREAD_STORE = 'dc_ask_thread';
+  var turns = [];         // {q, a, s}
+  function saveTurns() { try { sessionStorage.setItem(THREAD_STORE, JSON.stringify(turns.slice(-20))); } catch (e) {} }
+  function loadTurns() { try { var v = JSON.parse(sessionStorage.getItem(THREAD_STORE) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+  function showStart(on) { startEl.hidden = !on; }
+  function syncNew() { newBtn.hidden = !thread.querySelector('.ak-msg'); }
 
   // 접근 키(주인장) + Gemini API 키(방문자 BYOK) — localStorage, 기기당 1회 입력
   var KEY_STORE = 'dc_ask_key';
@@ -286,60 +341,120 @@ description: "AI·교육 논문 리뷰·아티클을 근거로 답하는 리서�
     return out.join('');
   }
 
-  function addUserMsg(q) {
+  function addUserMsg(q, quiet) {
     var el = document.createElement('div');
     el.className = 'ak-msg ak-msg-user';
     el.textContent = q;
     thread.appendChild(el);
-    el.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    syncNew();
+    if (!quiet) el.scrollIntoView({ behavior: 'smooth', block: 'end' });
   }
 
-  function addBotMsg(answer, sources) {
+  function plainAnswer(answer, sources) {
+    var t = String(answer || '').replace(/\*\*(.+?)\*\*/g, '$1');
+    if (sources && sources.length) {
+      t += '\n\n근거\n' + sources.map(function (s) {
+        return '[' + s.n + '] ' + s.title + ' ' + location.origin + s.url;
+      }).join('\n');
+    }
+    return t;
+  }
+
+  function addBotMsg(answer, sources, quiet) {
     var el = document.createElement('div');
     el.className = 'ak-msg ak-msg-bot';
     var srcHtml = '';
     if (sources && sources.length) {
-      srcHtml = '<div class="ak-sources">' + sources.map(function (s) {
-        return '<a class="ak-src" href="' + esc(s.url) + '">' +
+      srcHtml = '<p class="ak-src-head">근거가 된 글 ' + sources.length + '편</p><div class="ak-sources">' + sources.map(function (s) {
+        return '<a class="ak-src" data-n="' + esc(s.n) + '" href="' + esc(s.url) + '">' +
           '<span class="ak-src-n">[' + s.n + ']</span>' +
           '<span class="ak-src-t">' + esc(s.title) +
           '<span class="ak-src-m">' + esc(s.date) + ' · ' + esc((s.secs || []).join(' · ')) + '</span></span></a>';
       }).join('') + '</div>';
     }
-    el.innerHTML = '<div class="ak-bot-body">' + renderAnswer(answer, sources) + '</div>' + srcHtml;
+    el.innerHTML = '<div class="ak-bot-body">' + renderAnswer(answer, sources) + '</div>' + srcHtml +
+      '<div class="ak-tools"><button class="ak-tool" type="button">답변 복사</button></div>';
+    // 본문의 [n]에 올리면 아래 근거 카드가 강조된다
+    [].forEach.call(el.querySelectorAll('.ak-cite'), function (c) {
+      var n = c.textContent.replace(/[^0-9]/g, '');
+      var card = el.querySelector('.ak-src[data-n="' + n + '"]');
+      if (!card) return;
+      var on = function () { card.classList.add('is-hot'); }, off = function () { card.classList.remove('is-hot'); };
+      c.addEventListener('mouseenter', on); c.addEventListener('focus', on);
+      c.addEventListener('mouseleave', off); c.addEventListener('blur', off);
+    });
+    var copyBtn = el.querySelector('.ak-tool');
+    copyBtn.addEventListener('click', function () {
+      var text = plainAnswer(answer, sources);
+      var done = function () { copyBtn.textContent = '복사했다'; setTimeout(function () { copyBtn.textContent = '답변 복사'; }, 1600); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () {});
+      else {
+        var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); done(); } catch (e) {}
+        ta.remove();
+      }
+    });
     thread.appendChild(el);
-    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    syncNew();
+    if (!quiet) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   function addLoading() {
     var el = document.createElement('div');
     el.className = 'ak-msg ak-msg-bot ak-loading';
-    el.innerHTML = '<div class="ak-bot-body ak-dots"><span></span><span></span><span></span></div>';
+    el.innerHTML = '<div class="ak-bot-body ak-dots"><span></span><span></span><span></span>' +
+      '<em class="ak-loadtext" style="font-style:normal">관련 논문리뷰를 찾는 중</em></div>';
+    // 검색 뒤 생성까지 몇 초 걸린다. 무엇을 하는 중인지 단계로 알린다
+    el._t = setTimeout(function () {
+      var t = el.querySelector('.ak-loadtext'); if (t) t.textContent = '찾은 글을 읽고 답변을 쓰는 중';
+    }, 3200);
     thread.appendChild(el);
     el.scrollIntoView({ behavior: 'smooth', block: 'end' });
     return el;
   }
+  function dropLoading(el) { clearTimeout(el._t); el.remove(); }
 
-  function addError(msg) {
+  // q를 주면 '다시 시도' 버튼이 붙는다
+  function addError(msg, q, quiet) {
     var el = document.createElement('div');
-    el.className = 'ak-error';
+    el.className = 'ak-error' + (quiet ? ' is-quiet' : '');
     el.textContent = msg;
+    if (q) {
+      var b = document.createElement('button');
+      b.className = 'ak-retry'; b.type = 'button'; b.textContent = '다시 시도';
+      b.addEventListener('click', function () { if (busy) return; el.remove(); ask(q); });
+      el.appendChild(b);
+    }
     thread.appendChild(el);
+    el.scrollIntoView({ behavior: 'smooth', block: 'end' });
+  }
+
+  function setBusy(on) {
+    busy = on;
+    sendBtn.classList.toggle('is-stop', on);
+    sendBtn.textContent = on ? '중지' : '보내기';
+    sendBtn.disabled = on ? false : !input.value.trim();
   }
 
   function send(q) {
     q = (q || input.value).trim();
     if (!q || busy) return;
-    busy = true;
-    sendBtn.disabled = true;
     input.value = '';
     autosize();
-    examplesEl.style.display = 'none';
+    syncCount();
+    showStart(false);
     addUserMsg(q);
+    ask(q);
+  }
+
+  function ask(q) {
+    setBusy(true);
     var loader = addLoading();
+    askCtrl = ('AbortController' in window) ? new AbortController() : null;
 
     fetch(ASK_API + '/api/ask', {
       method: 'POST',
+      signal: askCtrl ? askCtrl.signal : undefined,
       headers: keyHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({
         q: q,
@@ -348,37 +463,52 @@ description: "AI·교육 논문 리뷰·아티클을 근거로 답하는 리서�
     }).then(function (r) {
       return r.json().then(function (data) { return { status: r.status, data: data }; });
     }).then(function (res) {
-      loader.remove();
+      dropLoading(loader);
       if (res.status === 401) {
+        // 키가 만료됐다. 새로고침을 시키지 않고 그 자리에서 키 입력 화면을 다시 연다
         if (res.data && res.data.error === 'bad_gemini_key') {
           dropGKey();
-          addError('Gemini API 키가 더 이상 유효하지 않다. 페이지를 새로고침해 키를 다시 입력해 달라.');
+          addError('Gemini API 키가 더 이상 유효하지 않다. 아래에 키를 다시 입력해 달라.');
         } else {
           try { localStorage.removeItem(KEY_STORE); } catch (e) {}
-          addError('접근 키가 더 이상 유효하지 않다. 페이지를 새로고침해 키를 다시 입력해 달라.');
+          addError('접근 키가 더 이상 유효하지 않다. 아래에 키를 다시 입력해 달라.');
         }
+        inputbar.hidden = true; disclaim.hidden = true;
+        var gbar = document.getElementById('ak-gkey-bar'); if (gbar) gbar.remove();
+        lockedUi(lastHealth || { byok: true });
         return;
       }
       if (res.status === 429) {
-        addError(res.data.message || '요청이 너무 잦다. 잠시 후 다시 시도해 달라.');
+        addError(res.data.message || '요청이 너무 잦다. 잠시 후 다시 시도해 달라.', q);
         return;
       }
       if (res.status !== 200 || !res.data.answer) {
-        addError(res.data.message || '답변 생성에 실패했다. 잠시 후 다시 시도해 달라.');
+        addError(res.data.message || '답변 생성에 실패했다.', q);
         return;
       }
       addBotMsg(res.data.answer, res.data.sources);
       history.push({ role: 'user', text: q });
       history.push({ role: 'bot', text: res.data.answer });
+      turns.push({ q: q, a: res.data.answer, s: res.data.sources || [] });
+      saveTurns();
     }).catch(function (err) {
+      dropLoading(loader);
+      if (err && err.name === 'AbortError') { addError('답변을 중지했다.', q, true); return; }
       console.error(err);
-      loader.remove();
-      addError('네트워크 오류가 발생했다. 잠시 후 다시 시도해 달라.');
+      addError('네트워크 오류가 발생했다.', q);
     }).finally(function () {
-      busy = false;
-      sendBtn.disabled = !input.value.trim();
-      input.focus();
+      askCtrl = null;
+      setBusy(false);
+      // 터치 기기에서는 답변이 올 때마다 자판이 올라오지 않게 한다
+      if (!(window.matchMedia && matchMedia('(pointer: coarse)').matches)) input.focus();
     });
+  }
+
+  function syncCount() {
+    var n = input.value.length;
+    countEl.hidden = n < 400;
+    countEl.textContent = n + ' / 500';
+    countEl.classList.toggle('is-max', n >= 500);
   }
 
   function autosize() {
@@ -387,18 +517,32 @@ description: "AI·교육 논문 리뷰·아티클을 근거로 답하는 리서�
   }
 
   input.addEventListener('input', function () {
-    sendBtn.disabled = !input.value.trim() || busy;
+    if (!busy) sendBtn.disabled = !input.value.trim();
     autosize();
+    syncCount();
   });
   input.addEventListener('keydown', function (ev) {
-    if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); send(); }
+    // 한글 조합 중 Enter는 글자 확정이다. 이때 보내면 마지막 글자가 한 번 더 전송된다
+    if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing && ev.keyCode !== 229) { ev.preventDefault(); send(); }
   });
-  sendBtn.addEventListener('click', function () { send(); });
+  sendBtn.addEventListener('click', function () {
+    if (busy) { if (askCtrl) askCtrl.abort(); return; }
+    send();
+  });
+  newBtn.addEventListener('click', function () {
+    if (busy && askCtrl) askCtrl.abort();
+    history = []; turns = []; saveTurns();
+    [].slice.call(thread.querySelectorAll('.ak-msg, .ak-error')).forEach(function (el) { el.remove(); });
+    syncNew();
+    if (!inputbar.hidden) { showStart(true); input.focus(); }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
 
   // 예시 질문 칩
   EXAMPLES.forEach(function (q) {
     var b = document.createElement('button');
     b.className = 'ak-ex';
+    b.type = 'button';
     b.textContent = q;
     b.addEventListener('click', function () { send(q); });
     examplesEl.appendChild(b);
@@ -406,9 +550,24 @@ description: "AI·교육 논문 리뷰·아티클을 근거로 답하는 리서�
 
   // 서비스 프로브 — 인증되면 채팅 UI, 키 필요하면 잠금 UI, 서비스 없으면 안내
   function unlockUi(h) {
+    lastHealth = h || lastHealth;
+    statusEl.hidden = true;
     inputbar.hidden = false;
     disclaim.hidden = false;
-    examplesEl.style.display = '';
+    // 같은 탭에서 하던 대화를 되살린다 (근거 글을 읽고 돌아온 경우)
+    if (!restored) {
+      restored = true;
+      turns = loadTurns();
+      turns.forEach(function (t) {
+        addUserMsg(t.q, true); addBotMsg(t.a, t.s, true);
+        history.push({ role: 'user', text: t.q }); history.push({ role: 'bot', text: t.a });
+      });
+      if (turns.length) {
+        var last = thread.querySelectorAll('.ak-msg-user');
+        last[last.length - 1].scrollIntoView({ block: 'start' });
+      }
+    }
+    showStart(!thread.querySelector('.ak-msg'));
     if (h && h.posts) { document.getElementById('ak-total').textContent = h.posts; document.getElementById('ak-total-wrap').hidden = false; }
     // 방문자 본인 키로 이용 중이면 표시 + 키 삭제 수단 제공
     if (getGKey() && !document.getElementById('ak-gkey-bar')) {
@@ -422,11 +581,21 @@ description: "AI·교육 논문 리뷰·아티클을 근거로 답하는 리서�
         location.reload();
       });
     }
-    input.focus();
+    // ?q=질문 으로 들어오면 바로 묻는다 (리서치 허브 AI 검색에서 넘어오는 길)
+    var pq = '';
+    try { pq = (new URLSearchParams(location.search).get('q') || '').trim().slice(0, 500); } catch (e) {}
+    if (pq) {
+      try { window.history.replaceState(null, '', location.pathname); } catch (e) {}
+      send(pq);
+      return;
+    }
+    if (!(window.matchMedia && matchMedia('(pointer: coarse)').matches)) input.focus({ preventScroll: true });
   }
 
   function lockedUi(h) {
-    examplesEl.style.display = 'none';
+    lastHealth = h || lastHealth;
+    statusEl.hidden = true;
+    showStart(false);
     if (h && h.posts) { document.getElementById('ak-total').textContent = h.posts; document.getElementById('ak-total-wrap').hidden = false; }
     var byok = Boolean(h && h.byok); // 백엔드가 방문자 키 모드를 지원할 때만 키 입력 UI 노출
     var n = document.createElement('div');
@@ -436,8 +605,8 @@ description: "AI·교육 논문 리뷰·아티클을 근거로 답하는 리서�
       '<button id="ak-key-btn">확인</button></div>' +
       '<p class="ak-keyerr" id="ak-key-err">키가 일치하지 않는다.</p>';
     if (byok) {
-      n.innerHTML = '리서치 어시스턴트는 서버 비용 문제로 <strong>본인의 Gemini API 키</strong>를 넣어 쓰는 방식으로 열려 있다. ' +
-        'Google AI Studio에서 무료로 발급받은 키를 입력하면 누구나 바로 대화할 수 있다.' +
+      n.innerHTML = '리서치 어시스턴트는 서버 비용 때문에 <strong>본인의 Gemini API 키</strong>를 넣어 쓴다. ' +
+        'Google AI Studio에서 무료로 받은 키를 넣으면 바로 대화할 수 있다.' +
         '<div class="ak-keyform"><input type="password" id="ak-gkey-in" placeholder="Gemini API 키 (AIza&#8230;)" aria-label="Gemini API 키 입력">' +
         '<button id="ak-gkey-btn">시작하기</button></div>' +
         '<p class="ak-keyerr" id="ak-gkey-err"></p>' +
@@ -514,23 +683,30 @@ description: "AI·교육 논문 리뷰·아티클을 근거로 답하는 리서�
 
   // /api/health는 콜드스타트 시 데이터 로드 때문에 4초 이상 걸릴 수 있다 (실측 4.4초) —
   // 타임아웃이 이보다 짧으면 응답 전에 abort돼 "아직 준비되지 않았다"는 오탐 메시지가 뜬다.
-  var ctrl = ('AbortController' in window) ? new AbortController() : null;
-  var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 9000) : null;
-  fetch(ASK_API + '/api/health', { signal: ctrl ? ctrl.signal : undefined, headers: keyHeaders() })
-    .then(function (r) { return r.json(); })
-    .then(function (h) {
-      if (h && h.ok && h.hasKey && (!h.authRequired || h.authorized)) unlockUi(h);
-      else if (h && h.ok && h.authRequired) lockedUi(h);
-      else throw new Error('not ready');
-    })
-    .catch(function () {
-      examplesEl.style.display = 'none';
-      var n = document.createElement('div');
-      n.className = 'ak-notice';
-      n.innerHTML = 'AI 어시스턴트가 아직 준비되지 않았다. 그동안 <a href="/research/">리서치 허브</a>에서 태그·키워드로 논문리뷰를 탐색할 수 있다.';
-      thread.appendChild(n);
-    })
-    .finally(function () { if (timer) clearTimeout(timer); });
+  function probe() {
+    statusEl.hidden = false;
+    var ctrl = ('AbortController' in window) ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 9000) : null;
+    fetch(ASK_API + '/api/health', { signal: ctrl ? ctrl.signal : undefined, headers: keyHeaders() })
+      .then(function (r) { return r.json(); })
+      .then(function (h) {
+        if (h && h.ok && h.hasKey && (!h.authRequired || h.authorized)) unlockUi(h);
+        else if (h && h.ok && h.authRequired) lockedUi(h);
+        else throw new Error('not ready');
+      })
+      .catch(function () {
+        statusEl.hidden = true;
+        showStart(false);
+        var n = document.createElement('div');
+        n.className = 'ak-notice';
+        n.innerHTML = 'AI 어시스턴트에 연결하지 못했다. <button class="ak-linkbtn" type="button">다시 연결</button>' +
+          '<p class="ak-lock-meta">그동안 <a href="/research/">리서치 허브</a>에서 태그와 키워드로 같은 논문리뷰를 찾아 읽을 수 있다.</p>';
+        n.querySelector('button').addEventListener('click', function () { n.remove(); probe(); });
+        thread.appendChild(n);
+      })
+      .finally(function () { if (timer) clearTimeout(timer); });
+  }
+  probe();
 })();
 {% endraw %}
 </script>
