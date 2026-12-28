@@ -385,6 +385,56 @@ def _resolve_ledger_rebase(rel: str) -> bool:
     return True
 
 
+def sync_posts_before_run() -> None:
+    """발행 대상을 고르기 전에 저장소를 원격 최신으로 맞춘다.
+
+    이 단계가 없으면 새 글은 push_state 의 rebase 때만 들어온다. 그런데 발행할 글이
+    없으면 push_state 가 돌지 않으므로, 밀린 글을 다 올린 뒤에는 새 글을 영영 못 보고
+    '발행할 포스트가 없습니다'만 반복한다(2026-11-30부터 12-28까지 실제로 멈췄다).
+
+    작업 중인 다른 파일은 건드리지 않는다. 겹치는 변경이 있으면 git 이 거부하고,
+    그때는 경고만 남긴 채 지금 있는 글로 진행한다.
+    """
+    if not _git_ok():
+        return
+    try:
+        if _git("rev-parse", "--abbrev-ref", "HEAD").stdout.strip() != "main":
+            print("[WARN] main 브랜치가 아닙니다 - 새 글 받아오기를 건너뜁니다")
+            return
+        r = _git("fetch", "origin", "--quiet", timeout=120)
+        if r.returncode != 0:
+            print(f"[WARN] git fetch 실패 - 새 글 받아오기 건너뜀: {r.stderr.strip()[:200]}")
+            return
+        before = _git("rev-parse", "HEAD").stdout.strip()
+        if before == _git("rev-parse", "origin/main").stdout.strip():
+            return
+        # 커밋되지 않은 이력이 남아 있으면 병합이 거부된다. 메모리에 들고 있다가
+        # 맞춘 뒤 다시 합친다. 어떤 경로로 끝나든 한 건도 잃지 않는다.
+        rel = STATE_FILE.relative_to(ROOT).as_posix()
+        kept = None
+        if _git("status", "--porcelain", "--", rel).stdout.strip():
+            kept = json.loads(STATE_FILE.read_text(encoding="utf-8"))
+            _git("checkout", "HEAD", "--", rel)
+        try:
+            up = _git("merge", "--ff-only", "origin/main", timeout=180)
+            if up.returncode != 0:
+                # 올리지 못한 로컬 커밋이 있는 경우. 작업 중인 변경이 있으면 git 이 거부한다.
+                up = _git("rebase", "origin/main", timeout=180)
+                if up.returncode != 0 and not _resolve_ledger_rebase(rel):
+                    _git("rebase", "--abort")
+                    print("[WARN] 저장소를 최신으로 맞추지 못했습니다 - 지금 있는 글로 진행합니다: "
+                          f"{up.stderr.strip()[:200]}")
+                    return
+        finally:
+            if kept is not None:
+                current = load_json(STATE_FILE, {"posted": {}})
+                save_json(STATE_FILE, merge_state(current, kept)[0])
+        print(f"[SYNC] 저장소 최신화 {before[:7]} -> "
+              f"{_git('rev-parse', '--short', 'HEAD').stdout.strip()}")
+    except Exception as e:
+        print(f"[WARN] 새 글 받아오기 실패 - 지금 있는 글로 진행합니다: {e}")
+
+
 def push_state(note: str) -> None:
     """이력 파일만 커밋·푸시한다. 다른 작업 중인 변경은 건드리지 않는다."""
     if not _git_ok():
@@ -421,8 +471,12 @@ def push_state(note: str) -> None:
         print(f"[WARN] 이력 push 실패: {e}")
 
 
-def recent_post_count(state: dict, hours: int = 24) -> int:
-    """최근 N시간 발행 수. 수동 실행과 스케줄 실행이 겹쳐 과발행되는 것을 막는다."""
+def recent_post_count(state: dict, hours: int = 23) -> int:
+    """최근 N시간 발행 수. 수동 실행과 스케줄 실행이 겹쳐 과발행되는 것을 막는다.
+
+    24시간으로 세면 어제 같은 회차의 글이 몇 초~몇 분 차이로 아직 창 안에 남아,
+    매일 같은 시각에 도는 스케줄이 이틀에 한 번꼴로만 발행한다. 그래서 23시간이다.
+    """
     cutoff = time.time() - hours * 3600
     n = 0
     for v in state.get("posted", {}).values():
@@ -1558,7 +1612,7 @@ def main():
     ap.add_argument("--limit", type=int, default=None,
                     help="이번 실행 최대 발행 수 (기본 15, --backfill이면 8)")
     ap.add_argument("--daily-cap", type=int, default=None,
-                    help="최근 24시간 발행 상한 (0=해제, 기본 30, --backfill이면 10)")
+                    help="하루 발행 상한 (0=해제, 기본 10). 최근 23시간 발행분으로 센다")
     ap.add_argument("--post", help="특정 포스트 파일만 발행 (이미 게시된 글도 재발행)")
     ap.add_argument("--update", metavar="LOGNO",
                     help="기존 네이버 글의 본문을 교체 (--post와 함께 사용, 제목·카테고리 유지)")
@@ -1580,7 +1634,7 @@ def main():
     # 네이버는 하루 총량보다 짧은 시간 몰아쓰기를 스팸 신호로 본다.
     # 명시적으로 준 값이 있으면 그것을 우선한다.
     _dflt = {"limit": 8, "daily_cap": 10, "min_wait": 60, "max_wait": 120} if args.backfill \
-        else {"limit": 15, "daily_cap": 30, "min_wait": 25, "max_wait": 50}
+        else {"limit": 15, "daily_cap": 10, "min_wait": 25, "max_wait": 50}
     for k, v in _dflt.items():
         if getattr(args, k) is None:
             setattr(args, k, v)
@@ -1604,6 +1658,9 @@ def main():
 
 
 def _run(args):
+    # 새 글을 먼저 받는다. 이력을 읽기 '전'이어야 맞춰진 이력 파일을 읽는다.
+    if not args.no_git_sync:
+        sync_posts_before_run()
     state = load_json(STATE_FILE, {"posted": {}})
     # 대상 산정 전에 원격 이력을 합친다. 이 순서가 아니면 원격에만 기록된 발행분이
     # 미게시로 잡혀 그대로 중복 발행된다(2026-08-03 실제 사고, 20편).
@@ -1704,11 +1761,11 @@ def _run(args):
                 done = recent_post_count(state)
                 room = args.daily_cap - done
                 if room <= 0:
-                    print(f"최근 24시간 발행 {done}편 — 일일 상한 {args.daily_cap}편 도달. "
+                    print(f"최근 23시간 발행 {done}편 — 일일 상한 {args.daily_cap}편 도달. "
                           "이번 실행을 건너뜁니다.")
                     return
                 if room < limit:
-                    print(f"최근 24시간 발행 {done}편 — 상한까지 남은 {room}편만 발행합니다.")
+                    print(f"최근 23시간 발행 {done}편 — 상한까지 남은 {room}편만 발행합니다.")
                     limit = room
 
             batch = pending[:limit]
