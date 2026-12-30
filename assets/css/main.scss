@@ -726,10 +726,16 @@ html[data-theme="light"] .greedy-nav__toggle {
 @media screen and (min-width: 1024px) {
   .greedy-nav .visible-links .masthead__menu-item > a {
     font-size: 0.78rem;
-    padding-inline: 0.45rem;
+    /* 테마 기본 좌우 여백(1rem)을 없애 9개 항목이 1024px에서도 접히지 않게 한다 (2026-12-30) */
+    margin-inline: 0;
+    padding-inline: 0.5rem;
     letter-spacing: -0.01em;
     white-space: nowrap;
   }
+  /* 남는 폭은 항목 사이에 고르게 나눈다. 항목 자체의 폭은 그대로라
+     greedy-nav의 접힘 계산(li 폭 합계)에 영향이 없다 */
+  .greedy-nav .visible-links { justify-content: space-evenly; }
+  .greedy-nav .search__toggle { margin-inline: 0.4rem; }
 }
 
 html[data-theme="light"] .hidden-links {

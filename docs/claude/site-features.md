@@ -81,7 +81,7 @@
 - **주 1회 자동 갱신** (`.github/workflows/skill-library.yml`): 매주 월 06:00 KST(일 21:00 UTC, GitHub 예약은 몇 시간 늦게 돌기도 한다)에 `--strict`로 빌드해 `assets/skill-library.json`만 `skill-library-bot` 이름으로 커밋·푸시한다. yml 목록은 건드리지 않는다. 후보 표는 러너에서 사라지므로 실행 요약(Actions 실행 화면의 Summary)에 붙여 둔다. 수동 실행은 `gh workflow run skill-library.yml`
 - **봇 푸시는 배포를 깨우지 않는다 (2026-12-30 실측)**: Pages가 `build_type: workflow`(`pages-deploy.yml`, push 트리거)인데, `GITHUB_TOKEN`으로 한 푸시는 push 워크플로를 실행시키지 않는다. `digest-bot` 커밋 세 건(12-14·12-20·12-27 UTC) 모두 배포 실행 기록의 head에 없었다. 그래서 이 워크플로는 푸시 뒤 `gh workflow run pages-deploy.yml`로 배포를 직접 부른다(`permissions: actions: write` 필요, workflow_dispatch는 `GITHUB_TOKEN`으로도 실행된다)
 - 포크는 "직접 만든 것"이 아니다. `hangeul-gosu`·`showreel`·`korean-report-skills`·`fluent-korean`은 내 계정에 있어도 포크라 원본 저장소를 `pick`에 올렸다
-- 메뉴 폭(로컬 실측): 항목이 9개가 되어 1280px에서 마지막 "소개"가 ☰ 안으로 접힌다. 1536px에서는 모두 보인다
+- 메뉴 폭: 항목이 9개가 되어 "소개"가 ☰ 안으로 접히던 것을 2026-12-30에 고쳤다(`docs/claude/site-ui.md`의 "데스크톱 메뉴 간격")
 - 격리: front matter에 `categories`/`tags` 없음(프롬프트 라이브러리와 같다)
 - 문체: 페이지 문구와 yml의 `note`·`caution`은 존댓말(합니다체)로 쓴다(주인장 지정, 2026-12-30). `use`는 "~할 때"로 끝나는 구절이다
 - Jekyll 없이 화면 확인: 라이브 `/prompts/` HTML에서 프롬프트 페이지의 `<style>`~`</script>` 구간을 새 페이지 본문으로 바꿔 끼우고 `/assets/` 경로를 라이브 주소로 돌린 뒤 `py -m http.server`로 연다. 테마 CSS·메뉴·다크/라이트 전환이 실제와 같이 돈다
