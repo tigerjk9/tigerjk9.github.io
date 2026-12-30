@@ -14,7 +14,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 |------|------|
 | `/wrap` 전역 자산 동기화, 새 머신 온보딩, 커맨드 전역화와 `BLOG_ROOT` 해석 | `docs/claude/global-assets.md` |
 | 자동화 건강검진 `health_check.py`, 예약 실행, 낡은 UA | `docs/claude/health-check.md` |
-| 지식그래프·미니 그래프, 리서치 허브, AI 검색·RAG 챗봇(Vercel), 프롬프트 라이브러리, 사이드바, Live-Artifact | `docs/claude/site-features.md` |
+| 지식그래프·미니 그래프, 리서치 허브, AI 검색·RAG 챗봇(Vercel), 프롬프트 라이브러리, 스킬 라이브러리, 사이드바, Live-Artifact | `docs/claude/site-features.md` |
 | 화면 배율, 커스텀 UI 기능표, 독자 편의 UI, 소개 페이지, `tools/` 정적 페이지, 공유 패널(카카오), 모바일 | `docs/claude/site-ui.md` |
 | `/paper` 변환과 그림·arXiv·표 후처리 | `docs/claude/paper.md` |
 | `/video`·`/paraph`·`/plain-*`, `--edit` 프레임, 비공개 레포 소스 | `docs/claude/video-paraph.md` |

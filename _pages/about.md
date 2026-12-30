@@ -448,6 +448,10 @@ description: "점을 잇는 사람, 닷커넥터 김진관. 지식·경험·사�
 <td>교육자용 프롬프트 큐레이션</td>
 </tr>
 <tr>
+<td><a href="/skills/">스킬 라이브러리</a></td>
+<td>직접 만들었거나 써 보고 고른 에이전트 스킬·플러그인·MCP</td>
+</tr>
+<tr>
 <td><a href="/tools/ne-designer/">NE 수업 디자이너</a></td>
 <td>노벨 엔지니어링 수업 설계 도구</td>
 </tr>

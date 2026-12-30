@@ -1,0 +1,58 @@
+name: Skill Library Refresh
+
+# /skills/ 페이지의 별 수·갱신일·틸더스 순위를 주 1회 새로 받아 assets/skill-library.json을 커밋한다.
+# 선반에 올릴 항목(_data/skill_library.yml)은 사람이 고친다. 이 워크플로는 목록을 바꾸지 않는다.
+
+on:
+  schedule:
+    # 매주 월요일 06:00 KST (일요일 21:00 UTC). GitHub 예약 실행은 몇 시간 늦을 수 있다
+    - cron: "0 21 * * 0"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  actions: write # 아래 배포 호출용
+
+concurrency:
+  group: skill-library
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    env:
+      TZ: Asia/Seoul
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install pyyaml requests
+
+      - name: Build skill library data
+        run: python scripts/build_skill_library.py --strict
+
+      - name: Show candidates in run summary
+        run: |
+          if [ -f scripts/.skill_candidates.md ]; then
+            cat scripts/.skill_candidates.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Commit, push and deploy
+        run: |
+          git config user.name "skill-library-bot"
+          git config user.email "actions@github.com"
+          git add assets/skill-library.json
+          if git diff --cached --quiet; then
+            echo "변경 없음, 커밋 생략"
+            exit 0
+          fi
+          git commit -m "chore: 스킬 라이브러리 수치 갱신 ($(date +%F), 자동)"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          # GITHUB_TOKEN으로 한 푸시는 push 워크플로를 깨우지 않는다. 배포를 직접 부른다
+          gh workflow run pages-deploy.yml --ref main

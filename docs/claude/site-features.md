@@ -1,4 +1,4 @@
-# 사이트 기능 — 지식그래프·리서치 허브·AI 검색·프롬프트 라이브러리·사이드바
+# 사이트 기능 — 지식그래프·리서치 허브·AI 검색·프롬프트 라이브러리·스킬 라이브러리·사이드바
 
 > CLAUDE.md에서 옮긴 상세 기록(2026-12-08 분리). 실측으로 얻은 함정·교훈 보존용이다. 이 영역을 고치거나 자동화를 돌리기 전에 읽는다.
 
@@ -68,6 +68,23 @@
 - `clean_prompt`: prompts.chat 변수 문법 정리 — `${이름:기본값}`→기본값 치환, 단독 라인 `${이름}`→제거, 인라인→`[이름]`. 기여자 필드는 이메일·다중어절 제거(GitHub 아이디만 공개 JSON에 유지 — 개인정보)
 - UI: 카테고리 필터+검색+**프롬프트 복사**(복사 시 한글 프롬프트 블록 자동 펼침)+영어 원문 토글. 표시 블록은 연속 빈 줄을 squeeze(복사는 원본 유지)
 - 격리: front matter에 `categories`/`tags` 없음 → 사이드바·지식그래프·카테고리/태그 페이지 침투 0. 확장 설계는 `scripts/prompt-library-hub-prd.md`
+
+**스킬 라이브러리** (`/skills/`, 2026-12-30):
+- 페이지: `skill-library.md` (layout `default`, `#sl-app` 스코프, 리서치 허브와 같은 블루·앰버 토큰). 데이터: `assets/skill-library.json`. 상단 메뉴 "스킬"(`_data/navigation.yml`), 소개 페이지 도구 표에도 링크
+- 선반 셋: 직접 만든 것(`shelf: mine`), 써 보고 고른 것(`shelf: pick`), 틸더스에서 뜨는 것(하이프 상위 8건, 제목·수치·링크만)
+- **항목 추가·수정 = `_data/skill_library.yml`만 고친 뒤 `py -X utf8 scripts/build_skill_library.py` → JSON 커밋.** 별·라이선스·갱신일은 빌드가 GitHub에서 가져오므로 yml에 적지 않는다. `--check`는 네트워크 없이 yml만 검증, `--no-tuilders`는 틸더스 조회를 건너뛴다. 과금 없음
+- GitHub 조회는 `gh api`를 쓴다(스크립트가 토큰을 직접 다루지 않는다). 이 PC는 TLS 검사로 인증서 검증이 실패해, 토큰을 싣지 않는 공개 GET에 한해 검증 없이 재시도한다
+- 틸더스: 공개 API `https://tuilders.com/api/v1/assets?sort=hype&limit=N`(`next_cursor` 페이지네이션, 항목의 `hype_total`·`recommend_count`·`page_url`·`repo`). `sort`는 `hype`만 확인했고 다른 값은 `items` 없는 응답이 온다. CORS 헤더가 없어 브라우저에서 직접 못 부르므로 빌드 때 받는다. 소개글(`tagline`)은 공유한 사람의 글이라 싣지 않는다. API 이용 조건은 확인하지 못했다
+- 후보: 빌드가 틸더스 하이프 상위 40건 중 목록에 없는 것을 `scripts/.skill_candidates.md`(gitignore)에 적는다. 써 보고 괜찮은 것만 yml에 손으로 올린다. 자동으로 올리지 않는다
+- 별 증가분: 직전 빌드가 다른 날이면 그때 별 수를 `stars_base`로 남겨 카드에 "▲ N (MM-DD 이후)"를 보인다. 첫 빌드에는 없다. 갱신이 180일 넘게 없으면 "갱신 뜸", 보관된 저장소는 "보관됨" 표시(페이지 JS가 계산)
+- 조회 실패한 항목과 틸더스 목록은 직전 JSON 값을 그대로 둔다. GitHub 조회가 전부 실패하면 JSON을 쓰지 않고 종료한다(`--strict`면 하나만 실패해도). 옛 수치에 기준일만 새로 찍히는 일을 막는다
+- **주 1회 자동 갱신** (`.github/workflows/skill-library.yml`): 매주 월 06:00 KST(일 21:00 UTC, GitHub 예약은 몇 시간 늦게 돌기도 한다)에 `--strict`로 빌드해 `assets/skill-library.json`만 `skill-library-bot` 이름으로 커밋·푸시한다. yml 목록은 건드리지 않는다. 후보 표는 러너에서 사라지므로 실행 요약(Actions 실행 화면의 Summary)에 붙여 둔다. 수동 실행은 `gh workflow run skill-library.yml`
+- **봇 푸시는 배포를 깨우지 않는다 (2026-12-30 실측)**: Pages가 `build_type: workflow`(`pages-deploy.yml`, push 트리거)인데, `GITHUB_TOKEN`으로 한 푸시는 push 워크플로를 실행시키지 않는다. `digest-bot` 커밋 세 건(12-14·12-20·12-27 UTC) 모두 배포 실행 기록의 head에 없었다. 그래서 이 워크플로는 푸시 뒤 `gh workflow run pages-deploy.yml`로 배포를 직접 부른다(`permissions: actions: write` 필요, workflow_dispatch는 `GITHUB_TOKEN`으로도 실행된다)
+- 포크는 "직접 만든 것"이 아니다. `hangeul-gosu`·`showreel`·`korean-report-skills`·`fluent-korean`은 내 계정에 있어도 포크라 원본 저장소를 `pick`에 올렸다
+- 메뉴 폭(로컬 실측): 항목이 9개가 되어 1280px에서 마지막 "소개"가 ☰ 안으로 접힌다. 1536px에서는 모두 보인다
+- 격리: front matter에 `categories`/`tags` 없음(프롬프트 라이브러리와 같다)
+- 문체: 페이지 문구와 yml의 `note`·`caution`은 존댓말(합니다체)로 쓴다(주인장 지정, 2026-12-30). `use`는 "~할 때"로 끝나는 구절이다
+- Jekyll 없이 화면 확인: 라이브 `/prompts/` HTML에서 프롬프트 페이지의 `<style>`~`</script>` 구간을 새 페이지 본문으로 바꿔 끼우고 `/assets/` 경로를 라이브 주소로 돌린 뒤 `py -m http.server`로 연다. 테마 CSS·메뉴·다크/라이트 전환이 실제와 같이 돈다
 
 **Custom Sidebar** (`_includes/sidebar/`):
 - `categories.html` — 카테고리별 포스트 수

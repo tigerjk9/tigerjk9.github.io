@@ -14,6 +14,9 @@ main:
     description: "바이브코딩 프로젝트가 건물로 선 3D 마을, 닷타운"
   - title: "자료실"
     url: /lectures/
+  - title: "스킬"
+    url: /skills/
+    description: "직접 만들었거나 써 보고 고른 에이전트 스킬·플러그인·MCP"
   - title: "학습과학 아틀라스"
     url: /learning-science-atlas/
   - title: "소개"
