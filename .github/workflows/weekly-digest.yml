@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: write
+  actions: write # 아래 배포 호출용
 
 jobs:
   digest:
@@ -28,7 +29,9 @@ jobs:
       - name: Generate digest
         run: python scripts/weekly_digest.py --no-push
 
-      - name: Commit and push
+      - name: Commit, push and deploy
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "digest-bot"
           git config user.email "actions@github.com"
@@ -38,4 +41,6 @@ jobs:
           else
             git commit -m "add: $(date +%F) 주간 다이제스트 (자동)"
             git push
+            # GITHUB_TOKEN으로 한 푸시는 push 워크플로를 깨우지 않는다. 배포를 직접 부른다
+            gh workflow run pages-deploy.yml --ref main
           fi
