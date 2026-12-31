@@ -2,7 +2,7 @@
 layout: default
 title: "스킬 라이브러리"
 permalink: /skills/
-description: "직접 만들고, 포크하고, 써 보고 고른 에이전트 스킬, 플러그인, MCP를 모은 선반입니다. 교실과 교무실에서 어떤 때 쓰는지 함께 적었습니다."
+description: "직접 만들고, 포크하고, 골라 쓰는 에이전트 스킬, 플러그인, MCP 모음."
 ---
 
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -289,10 +289,10 @@ description: "직접 만들고, 포크하고, 써 보고 고른 에이전트 스
     <div class="sl-hero-row">
       <div>
         <h1>스킬 라이브러리</h1>
-        <p class="sl-sub">직접 만들고, 포크하고, 써 보고 고른 에이전트 스킬 <b id="sl-total">…</b>개를 꽂아 두었습니다. 책등을 누르면 교실과 교무실에서 어떤 때 쓰는지 볼 수 있습니다.</p>
+        <p class="sl-sub">직접 만들고, 포크하고, 골라 쓰는 에이전트 스킬 <b id="sl-total">…</b>개.</p>
       </div>
       <p class="sl-key" aria-hidden="true">
-        <span class="sl-mine"><i></i>직접 만든 것</span><span class="sl-fork"><i></i>포크해 둔 것</span><span class="sl-pick"><i></i>써 보고 고른 것</span><span>키가 클수록 GitHub 별이 많음</span>
+        <span class="sl-mine"><i></i>직접 만든 것</span><span class="sl-fork"><i></i>포크해 둔 것</span><span class="sl-pick"><i></i>써 보고 고른 것</span><span>높이는 GitHub 별 수</span>
       </p>
     </div>
     <div class="sl-case" id="sl-case">
@@ -317,21 +317,21 @@ description: "직접 만들고, 포크하고, 써 보고 고른 에이전트 스
 
   <section class="sl-shelf" id="sl-shelf-own">
     <div class="sl-mine" id="sl-box-mine">
-      <div class="sl-shelf-head"><h2>직접 만든 것<span id="sl-c-mine"></span></h2><p>학교 일을 하며 다듬어 공개한 저장소</p></div>
+      <div class="sl-shelf-head"><h2>직접 만든 것<span id="sl-c-mine"></span></h2></div>
       <div id="sl-grid-mine" class="sl-grid"></div>
     </div>
     <div class="sl-forks sl-fork" id="sl-box-fork">
-      <div class="sl-shelf-head"><h3>포크해 둔 것<span id="sl-c-fork"></span></h3><p>원본을 만든 분은 카드마다 적었습니다. 별 수는 원본 저장소의 것입니다</p></div>
+      <div class="sl-shelf-head"><h3>포크해 둔 것<span id="sl-c-fork"></span></h3><p>별 수는 원본 기준</p></div>
       <div id="sl-grid-fork" class="sl-grid"></div>
     </div>
   </section>
 
   <section class="sl-shelf sl-pick" id="sl-box-pick">
-    <div class="sl-shelf-head"><h2>써 보고 고른 것<span id="sl-c-pick"></span></h2><p>다른 분이 만든 공개 저장소</p></div>
+    <div class="sl-shelf-head"><h2>써 보고 고른 것<span id="sl-c-pick"></span></h2></div>
     <div id="sl-grid-pick" class="sl-grid"></div>
   </section>
 
-  <div id="sl-empty" class="sl-empty" hidden>조건에 맞는 항목이 없습니다. 검색어나 분류를 바꿔 보세요.</div>
+  <div id="sl-empty" class="sl-empty" hidden>맞는 항목이 없습니다.</div>
 
   <section class="sl-shelf" id="sl-shelf-tu" hidden>
     <div class="sl-shelf-head"><h2>틸더스에서 뜨는 것</h2><p id="sl-tu-sub"></p></div>
@@ -340,8 +340,7 @@ description: "직접 만들고, 포크하고, 써 보고 고른 에이전트 스
 
   <footer class="sl-foot">
     <p id="sl-date"></p>
-    <p>설치하기 전에 저장소의 라이선스와 스킬이 요구하는 권한을 직접 확인해 주세요. 별 수는 관심의 크기일 뿐 안전을 보증하지 않습니다.</p>
-    <p>붙여 넣어 바로 쓰는 프롬프트는 <a href="/prompts/">프롬프트 라이브러리</a>에 있습니다.</p>
+    <p>설치 전에 라이선스와 요구 권한을 확인하세요.</p>
   </footer>
 
   <div class="sl-reader" id="sl-reader" hidden>
@@ -481,7 +480,7 @@ description: "직접 만들고, 포크하고, 써 보고 고른 에이전트 스
   function renderTuilders(page) {
     if (!TU || !TU.items || !TU.items.length) return;
     var max = Math.max.apply(null, TU.items.map(function (t) { return Number(t.hype) || 0; })) || 1;
-    $('sl-tu-sub').innerHTML = '교육 서비스 빌더 커뮤니티 <a href="' + href(page) + '" target="_blank" rel="noopener">틸더스 애셋·스킬</a>의 하이프 상위, ' + esc(String(TU.fetched_at).replace(/-/g, '.')) + ' 기준';
+    $('sl-tu-sub').innerHTML = '<a href="' + href(page) + '" target="_blank" rel="noopener">틸더스 애셋·스킬</a> 하이프 순, ' + esc(String(TU.fetched_at).replace(/-/g, '.')) + ' 기준';
     $('sl-rank').innerHTML = TU.items.map(function (t, i) {
       return '<li><span class="sl-no">' + (i + 1) + '</span>' +
         '<span><a href="' + href(t.url) + '" target="_blank" rel="noopener">' + esc(t.title) + '</a><small>' + esc(t.kind_name) + '</small></span>' +
@@ -508,7 +507,7 @@ description: "직접 만들고, 포크하고, 써 보고 고른 에이전트 스
         fact('만든 사람', esc(owner(p))) + fact('라이선스', esc(p.license)) + fact('언어', esc(p.language)) +
         fact(p.fork_of ? '포크 기준' : '마지막 갱신', esc(String(p.pushed_at || '').replace(/-/g, '.'))) + '</dl>' +
       (p.use ? '<section class="sl-sec"><h3>이럴 때 씁니다</h3><p>' + esc(p.use) + '</p></section>' : '') +
-      (p.fork_of ? '<section class="sl-sec"><h3>내 포크</h3><p>' + (p.fork_note ? esc(p.fork_note) : '원본을 그대로 떠 둔 저장소입니다. 최신 기능은 원본에서 확인해 주세요.') + '</p></section>' : '') +
+      (p.fork_of ? '<section class="sl-sec"><h3>내 포크</h3><p>' + (p.fork_note ? esc(p.fork_note) : '고치지 않은 사본입니다. 최신판은 원본에 있습니다.') + '</p></section>' : '') +
       (p.caution ? '<section class="sl-sec"><h3>알아 둘 점</h3><p>' + esc(p.caution) + '</p></section>' : '') +
       (p.post ? '<section class="sl-sec"><h3>이 블로그에서 다룬 글</h3><p><a href="' + href(p.post.url) + '">' + esc(p.post.title) + '</a></p></section>' : '') +
       (near.length ? '<section class="sl-sec"><h3>같은 칸에 꽂힌 스킬</h3><div class="sl-near">' + near.map(function (q) {
@@ -625,7 +624,7 @@ description: "직접 만들고, 포크하고, 써 보고 고른 에이전트 스
       GEN = (meta.generated_at || '').slice(0, 10);
       DATA.forEach(function (p) { p.group = p.fork_of ? 'fork' : p.shelf; BY[p.repo] = p; });
       $('sl-total').textContent = DATA.length;
-      $('sl-date').textContent = GEN ? '별 수와 갱신일은 ' + GEN.replace(/-/g, '.') + '에 GitHub에서 가져왔습니다.' : '';
+      $('sl-date').textContent = GEN ? 'GitHub 수치는 ' + GEN.replace(/-/g, '.') + ' 기준.' : '';
       buildBooks(); renderTuilders(meta.tuilders_page); render();
       var p = fromUrl(); if (p) open(p, true);
     })
