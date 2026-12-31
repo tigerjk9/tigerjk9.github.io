@@ -390,8 +390,8 @@
   },
   {
    "repo": "tigerjk9/html-anything",
-   "fork_of": "nexu-io/html-anything",
-   "fork_of_url": "https://github.com/nexu-io/html-anything",
+   "fork_of": "nexu-io/openmotion",
+   "fork_of_url": "https://github.com/nexu-io/openmotion",
    "fork_note": "",
    "shelf": "mine",
    "kind": "tool",
@@ -459,8 +459,8 @@
   },
   {
    "repo": "tigerjk9/andrej-karpathy-skills",
-   "fork_of": "forrestchang/andrej-karpathy-skills",
-   "fork_of_url": "https://github.com/forrestchang/andrej-karpathy-skills",
+   "fork_of": "multica-ai/andrej-karpathy-skills",
+   "fork_of_url": "https://github.com/multica-ai/andrej-karpathy-skills",
    "fork_note": "",
    "shelf": "mine",
    "kind": "plugin",

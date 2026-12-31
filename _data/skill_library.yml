@@ -179,7 +179,7 @@ items:
 
   - repo: tigerjk9/html-anything
     shelf: mine
-    fork_of: nexu-io/html-anything
+    fork_of: nexu-io/openmotion
     kind: tool
     category: 디자인·영상
     title: HTML Anything
@@ -214,7 +214,7 @@ items:
 
   - repo: tigerjk9/andrej-karpathy-skills
     shelf: mine
-    fork_of: forrestchang/andrej-karpathy-skills
+    fork_of: multica-ai/andrej-karpathy-skills
     kind: plugin
     category: 개발 워크플로
     title: 카파시 코딩 지침
