@@ -49,6 +49,18 @@ items:
       - label: 단계 도식 보기
         url: https://tigerjk9.github.io/book-publisher-workflow/
 
+  - repo: tigerjk9/spatial-sound-skill
+    shelf: mine
+    kind: skill
+    category: 디자인·영상
+    title: 공간 사운드 스킬
+    note: 웹 3D 장면에 거리와 방향이 있는 소리를 넣어 주는 스킬입니다. 분수, 파도, 기차, 갈매기, 발소리를 음원 파일 없이 Web Audio로 만들고, 좌우와 크기를 숫자로 재서 확인합니다.
+    use: 직접 만든 3D 전시관이나 게임에서 가까이 가면 소리가 들리게 하고 싶을 때
+    caution: 소리는 숫자로만 확인했습니다. 이어폰으로 들어 보고 크기를 맞추세요.
+    links:
+      - label: 데모 바로 걷기
+        url: https://tigerjk9.github.io/spatial-sound-skill/demo/
+
   # ── 써 보고 고른 것 ───────────────────────────────────────────
   - repo: chrisryugj/kordoc
     shelf: pick

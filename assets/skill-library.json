@@ -1,6 +1,6 @@
 {
  "meta": {
-  "generated_at": "2026-12-30T12:45:52+09:00",
+  "generated_at": "2026-12-31T10:03:11+09:00",
   "categories": [
    "학교 업무",
    "한글 문서",
@@ -35,7 +35,9 @@
    "license": "MIT",
    "language": "Python",
    "pushed_at": "2026-12-15",
-   "archived": false
+   "archived": false,
+   "stars_base": 4,
+   "stars_base_date": "2026-12-30"
   },
   {
    "repo": "tigerjk9/Harness-Engineering",
@@ -51,9 +53,11 @@
    "url": "https://github.com/tigerjk9/Harness-Engineering",
    "stars": 7,
    "license": "MIT",
-   "language": "Shell",
+   "language": "JavaScript",
    "pushed_at": "2026-12-30",
-   "archived": false
+   "archived": false,
+   "stars_base": 7,
+   "stars_base_date": "2026-12-30"
   },
   {
    "repo": "tigerjk9/book-publisher-workflow",
@@ -76,6 +80,31 @@
    "license": "MIT",
    "language": "HTML",
    "pushed_at": "2026-12-18",
+   "archived": false,
+   "stars_base": 1,
+   "stars_base_date": "2026-12-30"
+  },
+  {
+   "repo": "tigerjk9/spatial-sound-skill",
+   "shelf": "mine",
+   "kind": "skill",
+   "category": "디자인·영상",
+   "title": "공간 사운드 스킬",
+   "note": "웹 3D 장면에 거리와 방향이 있는 소리를 넣어 주는 스킬입니다. 분수, 파도, 기차, 갈매기, 발소리를 음원 파일 없이 Web Audio로 만들고, 좌우와 크기를 숫자로 재서 확인합니다.",
+   "use": "직접 만든 3D 전시관이나 게임에서 가까이 가면 소리가 들리게 하고 싶을 때",
+   "caution": "소리는 숫자로만 확인했습니다. 이어폰으로 들어 보고 크기를 맞추세요.",
+   "post": null,
+   "links": [
+    {
+     "label": "데모 바로 걷기",
+     "url": "https://tigerjk9.github.io/spatial-sound-skill/demo/"
+    }
+   ],
+   "url": "https://github.com/tigerjk9/spatial-sound-skill",
+   "stars": 1,
+   "license": "MIT",
+   "language": "JavaScript",
+   "pushed_at": "2026-12-30",
    "archived": false
   },
   {
@@ -93,11 +122,13 @@
    },
    "links": [],
    "url": "https://github.com/chrisryugj/kordoc",
-   "stars": 3432,
+   "stars": 3439,
    "license": "MIT",
    "language": "TypeScript",
-   "pushed_at": "2026-12-29",
-   "archived": false
+   "pushed_at": "2026-12-31",
+   "archived": false,
+   "stars_base": 3432,
+   "stars_base_date": "2026-12-30"
   },
   {
    "repo": "yoorrard/hangeul-gosu",
@@ -115,7 +146,9 @@
    "license": "MIT",
    "language": "Python",
    "pushed_at": "2026-12-11",
-   "archived": false
+   "archived": false,
+   "stars_base": 191,
+   "stars_base_date": "2026-12-30"
   },
   {
    "repo": "NomaDamas/k-skill",
@@ -129,11 +162,13 @@
    "post": null,
    "links": [],
    "url": "https://github.com/NomaDamas/k-skill",
-   "stars": 8784,
+   "stars": 8787,
    "license": "MIT",
    "language": "JavaScript",
-   "pushed_at": "2026-12-26",
-   "archived": false
+   "pushed_at": "2026-12-30",
+   "archived": false,
+   "stars_base": 8784,
+   "stars_base_date": "2026-12-30"
   },
   {
    "repo": "chrisryugj/korean-law-mcp",
@@ -147,11 +182,13 @@
    "post": null,
    "links": [],
    "url": "https://github.com/chrisryugj/korean-law-mcp",
-   "stars": 3101,
+   "stars": 3106,
    "license": "MIT",
    "language": "TypeScript",
-   "pushed_at": "2026-12-27",
-   "archived": false
+   "pushed_at": "2026-12-30",
+   "archived": false,
+   "stars_base": 3101,
+   "stars_base_date": "2026-12-30"
   },
   {
    "repo": "epoko77-ai/im-not-ai",
@@ -165,11 +202,13 @@
    "post": null,
    "links": [],
    "url": "https://github.com/epoko77-ai/im-not-ai",
-   "stars": 7221,
+   "stars": 7231,
    "license": "MIT",
    "language": "Python",
    "pushed_at": "2026-12-15",
-   "archived": false
+   "archived": false,
+   "stars_base": 7221,
+   "stars_base_date": "2026-12-30"
   },
   {
    "repo": "snflkd/fluent-korean",
@@ -186,11 +225,13 @@
    },
    "links": [],
    "url": "https://github.com/snflkd/fluent-korean",
-   "stars": 1615,
+   "stars": 1616,
    "license": "MIT",
    "language": "",
    "pushed_at": "2026-08-23",
-   "archived": false
+   "archived": false,
+   "stars_base": 1615,
+   "stars_base_date": "2026-12-30"
   },
   {
    "repo": "JangHyun-bin/korean-report-skills",
@@ -211,7 +252,9 @@
    "license": "Apache-2.0",
    "language": "Python",
    "pushed_at": "2026-12-21",
-   "archived": false
+   "archived": false,
+   "stars_base": 102,
+   "stars_base_date": "2026-12-30"
   },
   {
    "repo": "obra/superpowers",
@@ -225,11 +268,13 @@
    "post": null,
    "links": [],
    "url": "https://github.com/obra/superpowers",
-   "stars": 345647,
+   "stars": 346137,
    "license": "MIT",
    "language": "Shell",
-   "pushed_at": "2026-12-25",
-   "archived": false
+   "pushed_at": "2026-12-30",
+   "archived": false,
+   "stars_base": 345647,
+   "stars_base_date": "2026-12-30"
   },
   {
    "repo": "Yeachan-Heo/oh-my-claudecode",
@@ -243,11 +288,13 @@
    "post": null,
    "links": [],
    "url": "https://github.com/Yeachan-Heo/oh-my-claudecode",
-   "stars": 41469,
+   "stars": 41480,
    "license": "",
    "language": "JavaScript",
-   "pushed_at": "2026-12-30",
-   "archived": false
+   "pushed_at": "2026-12-31",
+   "archived": false,
+   "stars_base": 41469,
+   "stars_base_date": "2026-12-30"
   },
   {
    "repo": "garrytan/gstack",
@@ -261,11 +308,13 @@
    "post": null,
    "links": [],
    "url": "https://github.com/garrytan/gstack",
-   "stars": 146436,
+   "stars": 146590,
    "license": "MIT",
    "language": "TypeScript",
-   "pushed_at": "2026-12-29",
-   "archived": false
+   "pushed_at": "2026-12-30",
+   "archived": false,
+   "stars_base": 146436,
+   "stars_base_date": "2026-12-30"
   },
   {
    "repo": "pbakaus/impeccable",
@@ -282,11 +331,13 @@
    },
    "links": [],
    "url": "https://github.com/pbakaus/impeccable",
-   "stars": 133158,
+   "stars": 134019,
    "license": "Apache-2.0",
    "language": "Rust",
    "pushed_at": "2026-12-29",
-   "archived": false
+   "archived": false,
+   "stars_base": 133158,
+   "stars_base_date": "2026-12-30"
   },
   {
    "repo": "cathrynlavery/diagram-design",
@@ -303,11 +354,13 @@
    },
    "links": [],
    "url": "https://github.com/cathrynlavery/diagram-design",
-   "stars": 84739,
+   "stars": 84889,
    "license": "MIT",
    "language": "HTML",
-   "pushed_at": "2026-12-29",
-   "archived": false
+   "pushed_at": "2026-12-30",
+   "archived": false,
+   "stars_base": 84739,
+   "stars_base_date": "2026-12-30"
   },
   {
    "repo": "revfactory/showreel",
@@ -325,7 +378,9 @@
    "license": "MIT",
    "language": "Python",
    "pushed_at": "2026-10-30",
-   "archived": false
+   "archived": false,
+   "stars_base": 89,
+   "stars_base_date": "2026-12-30"
   },
   {
    "repo": "revfactory/harness",
@@ -339,11 +394,13 @@
    "post": null,
    "links": [],
    "url": "https://github.com/revfactory/harness",
-   "stars": 9489,
+   "stars": 9491,
    "license": "Apache-2.0",
    "language": "JavaScript",
    "pushed_at": "2026-12-15",
-   "archived": false
+   "archived": false,
+   "stars_base": 9489,
+   "stars_base_date": "2026-12-30"
   },
   {
    "repo": "anthropics/skills",
@@ -357,15 +414,17 @@
    "post": null,
    "links": [],
    "url": "https://github.com/anthropics/skills",
-   "stars": 213556,
+   "stars": 213787,
    "license": "",
    "language": "Python",
    "pushed_at": "2026-12-22",
-   "archived": false
+   "archived": false,
+   "stars_base": 213556,
+   "stars_base_date": "2026-12-30"
   }
  ],
  "tuilders": {
-  "fetched_at": "2026-12-30",
+  "fetched_at": "2026-12-31",
   "items": [
    {
     "title": "한글 데스크톱 스킬",
@@ -383,7 +442,7 @@
     "recommend": 1,
     "url": "https://tuilders.com/assets/grill-me",
     "repo": "mattpocock/skills",
-    "stars": 360107
+    "stars": 361828
    },
    {
     "title": "safe-anything · 배포 전 API 키 유출·보안 구멍을 찾아주는 로컬 스캐너",
@@ -392,7 +451,7 @@
     "recommend": 1,
     "url": "https://tuilders.com/assets/safe-anything",
     "repo": "erkamyaman/safe-anything",
-    "stars": 1398
+    "stars": 1405
    },
    {
     "title": "line-art-animation · 손그림 선화 애니메이션",
@@ -401,7 +460,7 @@
     "recommend": 3,
     "url": "https://tuilders.com/assets/line-art-animation",
     "repo": "JDhruv14/line-art-animation",
-    "stars": 1814
+    "stars": 1827
    },
    {
     "title": "ARTEX - 해커의 기술로 업무를 재설계하다",
@@ -419,7 +478,7 @@
     "recommend": 2,
     "url": "https://tuilders.com/assets/universal-lpc",
     "repo": "LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator",
-    "stars": 2341
+    "stars": 2348
    },
    {
     "title": "PixelLab · 픽셀 아트 MCP",
