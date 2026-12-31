@@ -120,6 +120,32 @@
    "archived": false
   },
   {
+   "repo": "tigerjk9/collect-answers-skill",
+   "fork_of": "",
+   "fork_of_url": "",
+   "fork_note": "",
+   "shelf": "mine",
+   "kind": "skill",
+   "category": "학교 업무",
+   "title": "학생 답 모으기 스킬",
+   "note": "직접 만든 수업용 웹앱에서 학생 답을 선생님 화면에 모아 주는 스킬입니다. 서버 없이 QR과 링크로 한 장씩 걷거나, 여섯 자리 방 코드로 저절로 모이게 합니다. 로그인과 이름은 받지 않습니다.",
+   "use": "문제는 학생 기기로 보냈는데 답을 어떻게 돌려받을지 막혔을 때",
+   "caution": "저절로 모으려면 본인의 무료 Supabase 프로젝트가 필요합니다. QR 하나에는 한글 60자쯤 담깁니다.",
+   "post": null,
+   "links": [
+    {
+     "label": "데모 열기",
+     "url": "https://tigerjk9.github.io/collect-answers-skill/demo/"
+    }
+   ],
+   "url": "https://github.com/tigerjk9/collect-answers-skill",
+   "stars": 0,
+   "license": "MIT",
+   "language": "JavaScript",
+   "pushed_at": "2026-12-31",
+   "archived": false
+  },
+  {
    "repo": "tigerjk9/kordoc",
    "fork_of": "chrisryugj/kordoc",
    "fork_of_url": "https://github.com/chrisryugj/kordoc",
