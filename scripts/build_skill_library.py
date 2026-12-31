@@ -8,6 +8,9 @@ assets/skill-library.json으로 쓴다. 페이지(skill-library.md)의 JS가 이
 
 - GitHub는 gh CLI로 조회한다(로그인 토큰을 스크립트가 직접 다루지 않는다).
   gh가 없으면 비인증 REST로 내려간다(시간당 60회 한도).
+- 포크 항목(yml의 fork_of)은 포크와 원본을 둘 다 조회한다. 별·라이선스·언어·보관 여부는
+  원본 값, 주소·갱신일은 포크 값이다. 별 증가분도 원본 기준이라, 고른 것(pick)에 있던 원본을
+  포크 항목으로 바꿔도 직전 값을 이어받는다. 별을 모르면 stars는 null이다.
 - 틸더스는 공개 API(/api/v1/assets)에서 제목·수치·링크만 가져온다.
   소개글은 공유한 사람이 쓴 글이라 가져오지 않는다.
 - 조회에 실패한 항목은 직전 JSON의 값을 그대로 두고 경고만 낸다.
@@ -18,7 +21,7 @@ assets/skill-library.json으로 쓴다. 페이지(skill-library.md)의 JS가 이
   py -X utf8 scripts/build_skill_library.py              # 빌드
   py -X utf8 scripts/build_skill_library.py --no-tuilders # 틸더스 조회 생략(직전 값 유지)
   py -X utf8 scripts/build_skill_library.py --check       # yml 검증만, 네트워크 없음
-  py -X utf8 scripts/build_skill_library.py --strict      # GitHub 조회가 하나라도 실패하면 쓰지 않고 종료(예약 실행용)
+  py -X utf8 scripts/build_skill_library.py --strict      # GitHub 조회가 하나라도(포크·원본 포함) 실패하면 쓰지 않고 종료(예약 실행용)
 
 예약 실행: .github/workflows/skill-library.yml이 매주 --strict로 돌려 JSON을 커밋하고 배포를 부른다.
 """
@@ -26,6 +29,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -48,6 +52,7 @@ UA = "skill-library-build/1.0"
 KST = timezone(timedelta(hours=9))
 
 SHELVES = ("mine", "pick")
+REPO_RE = re.compile(r"[A-Za-z0-9-]+/[A-Za-z0-9._-]+")
 KINDS = {"skill": "스킬", "plugin": "플러그인", "mcp": "MCP", "tool": "도구"}
 
 
@@ -60,15 +65,27 @@ def load_source() -> tuple[list[str], list[dict]]:
     doc = yaml.safe_load(SRC.read_text(encoding="utf-8")) or {}
     cats = doc.get("categories") or []
     items = doc.get("items") or []
-    errors, seen = [], set()
+    errors, seen, origins = [], set(), {}
     for i, it in enumerate(items, 1):
         repo = str(it.get("repo") or "")
         where = repo or f"{i}번째 항목"
-        if repo.count("/") != 1:
+        if not REPO_RE.fullmatch(repo):
             errors.append(f"{where}: repo는 owner/name 꼴이어야 한다")
         if repo.lower() in seen:
             errors.append(f"{where}: 중복")
         seen.add(repo.lower())
+        if "fork_of" in it:
+            origin = str(it.get("fork_of") or "")
+            if not REPO_RE.fullmatch(origin):
+                errors.append(f"{where}: fork_of는 owner/name 꼴이어야 한다")
+            elif origin.lower() in origins:
+                errors.append(f"{where}: 원본 {origin}이(가) {origins[origin.lower()]}와 겹친다")
+            else:
+                origins[origin.lower()] = where
+            if it.get("shelf") != "mine":
+                errors.append(f"{where}: fork_of는 shelf가 mine일 때만 쓴다")
+        elif it.get("fork_note"):
+            errors.append(f"{where}: fork_note는 fork_of와 함께 쓴다")
         if it.get("shelf") not in SHELVES:
             errors.append(f"{where}: shelf는 {SHELVES} 중 하나")
         if it.get("kind") not in KINDS:
@@ -83,6 +100,9 @@ def load_source() -> tuple[list[str], list[dict]]:
         for ln in it.get("links") or []:
             if not (ln.get("label") and str(ln.get("url", "")).startswith("https://")):
                 errors.append(f"{where}: links 항목은 label과 https url이 필요하다")
+    for origin, where in origins.items():
+        if origin in seen:
+            errors.append(f"{where}: 원본 {origin}이(가) 목록에 따로 있다. 한 곳에만 둔다")
     if errors:
         print("목록 파일 오류:", file=sys.stderr)
         for e in errors:
@@ -129,6 +149,7 @@ def fetch_repo(repo: str) -> dict | None:
         "language": data.get("language") or "",
         "pushed_at": (data.get("pushed_at") or "")[:10],
         "archived": bool(data.get("archived")),
+        "parent": (data.get("parent") or {}).get("full_name") or "",   # 포크면 바로 위 원본
     }
 
 
@@ -165,32 +186,49 @@ def build(args: argparse.Namespace) -> None:
 
     prev = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
     prev_items = {i["repo"].lower(): i for i in prev.get("items", [])}
+    # 별·라이선스는 원본 저장소의 값이므로 원본 이름으로 찾는다(포크가 아니면 자기 이름)
+    prev_stats = {(i.get("fork_of") or i["repo"]).lower(): i for i in prev.get("items", [])}
     prev_date = (prev.get("meta") or {}).get("generated_at", "")[:10]
     today = datetime.now(KST).strftime("%Y-%m-%d")
 
-    items, failed = [], []
-    for it in src:
-        repo = it["repo"]
-        old = prev_items.get(repo.lower(), {})
+    items, failed, asked = [], [], 0
+
+    def ask(repo: str) -> dict | None:
+        nonlocal asked
+        asked += 1
         gh = fetch_repo(repo)
         if gh is None:
             failed.append(repo)
-            gh = {k: old.get(k) for k in ("url", "stars", "license", "language", "pushed_at", "archived")}
-            gh["full_name"] = repo
-            if gh["stars"] is None:
-                warn(f"{repo}: 직전 값도 없어 별·갱신일 없이 싣는다")
-                gh.update(url=f"https://github.com/{repo}", stars=0, license="",
-                          language="", pushed_at="", archived=False)
         elif gh["full_name"].lower() != repo.lower():
             warn(f"{repo}: 저장소가 {gh['full_name']}(으)로 옮겨졌다. yml을 고친다")
+        return gh
+
+    for it in src:
+        repo, fork_of = it["repo"], it.get("fork_of") or ""
+        origin = fork_of or repo
+        old = prev_items.get(repo.lower(), {})           # 주소·갱신일의 직전 값
+        old_stats = prev_stats.get(origin.lower(), {})   # 별·라이선스 등의 직전 값
+        own = ask(repo)
+        stats = ask(fork_of) if fork_of else own
+        if fork_of and own and own.get("parent", "").lower() != (stats or {}).get("full_name", fork_of).lower():
+            warn(f"{repo}: GitHub이 알려 준 원본은 {own.get('parent') or '없음'}인데 fork_of는 {fork_of}이다")
+        if own is None:
+            own = {"url": old.get("url") or f"https://github.com/{repo}", "pushed_at": old.get("pushed_at")}
+        if stats is None:
+            if not old_stats:
+                warn(f"{origin}: 직전 값도 없어 별·라이선스 없이 싣는다")
+            stats = {k: old_stats.get(k) for k in ("stars", "license", "language", "archived")}
 
         # 별 증가분: 직전 빌드가 다른 날이면 그 값을 기준으로, 같은 날이면 기준을 이어받는다
-        if old and prev_date and prev_date != today:
-            base, base_date = old.get("stars"), prev_date
+        if old_stats and prev_date and prev_date != today:
+            base, base_date = old_stats.get("stars"), prev_date
         else:
-            base, base_date = old.get("stars_base"), old.get("stars_base_date")
+            base, base_date = old_stats.get("stars_base"), old_stats.get("stars_base_date")
         entry = {
             "repo": repo,
+            "fork_of": fork_of,
+            "fork_of_url": f"https://github.com/{fork_of}" if fork_of else "",
+            "fork_note": (it.get("fork_note") or "").strip(),
             "shelf": it["shelf"],
             "kind": it["kind"],
             "category": it["category"],
@@ -200,21 +238,23 @@ def build(args: argparse.Namespace) -> None:
             "caution": (it.get("caution") or "").strip(),
             "post": it.get("post") or None,
             "links": it.get("links") or [],
-            "url": gh["url"],
-            "stars": gh["stars"],
-            "license": gh["license"] or "",
-            "language": gh["language"] or "",
-            "pushed_at": gh["pushed_at"] or "",
-            "archived": bool(gh["archived"]),
+            "url": own["url"],
+            "stars": stats["stars"],
+            "license": stats["license"] or "",
+            "language": stats["language"] or "",
+            "pushed_at": own["pushed_at"] or "",
+            "archived": bool(stats["archived"]),
         }
         if isinstance(base, int) and base_date:
             entry["stars_base"], entry["stars_base_date"] = base, base_date
         items.append(entry)
-        print(f"  {repo}: ★{entry['stars']} · {entry['license'] or '라이선스 미표기'} · {entry['pushed_at']}")
+        star = "?" if entry["stars"] is None else entry["stars"]
+        print(f"  {repo}{f' (원본 {fork_of})' if fork_of else ''}: ★{star} · "
+              f"{entry['license'] or '라이선스 미표기'} · {entry['pushed_at']}")
 
     # 조회가 전부 실패했거나(--strict면 하나라도) 기준일만 새로 찍히는 일을 막는다
-    if failed and (args.strict or len(failed) == len(src)):
-        print(f"\nGitHub 조회 실패 {len(failed)}/{len(src)}건이라 JSON을 쓰지 않는다: {', '.join(failed)}",
+    if failed and (args.strict or len(failed) == asked):
+        print(f"\nGitHub 조회 실패 {len(failed)}/{asked}건이라 JSON을 쓰지 않는다: {', '.join(failed)}",
               file=sys.stderr)
         sys.exit(1)
 
@@ -224,7 +264,8 @@ def build(args: argparse.Namespace) -> None:
         try:
             scanned = fetch_tuilders(TUILDERS_SCANNED)
             tuilders = {"fetched_at": today, "items": scanned[:TUILDERS_SHOWN]}
-            write_candidates(scanned, {i["repo"].lower() for i in items}, today)
+            have = {name.lower() for i in items for name in (i["repo"], i["fork_of"]) if name}
+            write_candidates(scanned, have, today)
         except Exception as e:  # noqa: BLE001
             warn(f"틸더스 조회 실패, 직전 값을 둔다 — {e}")
 
@@ -239,8 +280,10 @@ def build(args: argparse.Namespace) -> None:
         "tuilders": tuilders,
     }
     OUT.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    mine = sum(1 for i in items if i["shelf"] == "mine")
-    print(f"\n{OUT.relative_to(ROOT)} 저장: 직접 만든 것 {mine} · 고른 것 {len(items) - mine} · "
+    forks = sum(1 for i in items if i["fork_of"])
+    mine = sum(1 for i in items if i["shelf"] == "mine") - forks
+    print(f"\n{OUT.relative_to(ROOT)} 저장: 직접 만든 것 {mine} · 포크 {forks} · "
+          f"고른 것 {len(items) - mine - forks} · "
           f"틸더스 {len(tuilders['items'])}")
 
 

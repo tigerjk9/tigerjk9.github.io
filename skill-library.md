@@ -2,14 +2,14 @@
 layout: default
 title: "스킬 라이브러리"
 permalink: /skills/
-description: "직접 만들었거나 써 보고 고른 에이전트 스킬, 플러그인, MCP를 모은 선반입니다. 교실과 교무실에서 어떤 때 쓰는지 함께 적었습니다."
+description: "직접 만들고, 포크하고, 써 보고 고른 에이전트 스킬, 플러그인, MCP를 모은 선반입니다. 교실과 교무실에서 어떤 때 쓰는지 함께 적었습니다."
 ---
 
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap">
 <style>
-  /* ===== 스킬 라이브러리 — 리서치 허브와 같은 블루·앰버 토큰, 모든 셀렉터 #sl-app 스코프 ===== */
+  /* ===== 스킬 라이브러리 — 리서치 허브와 같은 토큰·카드·읽기 패널, 얼굴은 책꽂이, 모든 셀렉터 #sl-app 스코프 ===== */
   #sl-app {
     --sl-card: #262c37;
     --sl-border: rgba(240,246,252,0.09);
@@ -26,6 +26,7 @@ description: "직접 만들었거나 써 보고 고른 에이전트 스킬, 플�
     --sl-panel: rgba(255,255,255,0.03);
     --sl-shadow: 0 10px 30px rgba(2,8,20,0.4);
     --sl-a1: 230,184,74; --sl-a2: 241,143,165; --sl-a3: 157,140,255; --sl-a4: 108,184,255;
+    --sl-mine: #e6b84a; --sl-fork: #a99bff; --sl-pick: #6cb8ff; --sl-spine-ink: #0b1524; --sl-card-hover: #2b3240;
     --sl-serif: 'Noto Serif KR', 'Nanum Myeongjo', 'Apple SD Gothic Neo', serif;
     --sl-mono: "SFMono-Regular", Consolas, Menlo, monospace;
     --sl-aurora: linear-gradient(90deg, rgba(var(--sl-a1),.95), rgba(var(--sl-a2),.8) 34%, rgba(var(--sl-a3),.8) 66%, rgba(var(--sl-a4),.95));
@@ -56,152 +57,277 @@ description: "직접 만들었거나 써 보고 고른 에이전트 스킬, 플�
     --sl-panel: #f7f9fb;
     --sl-shadow: 0 10px 26px rgba(30,40,60,0.1);
     --sl-a1: 176,125,24; --sl-a2: 209,86,124; --sl-a3: 109,79,216; --sl-a4: 9,105,218;
+    --sl-mine: #966a12; --sl-fork: #6d4fd8; --sl-pick: #0969da; --sl-spine-ink: #ffffff; --sl-card-hover: #f7f9fc;
   }
 
+  #sl-app button, #sl-app input, #sl-app select { font-family: inherit; }
+  #sl-app .sl-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  #sl-app mark { background: rgba(var(--sl-a1), .3); color: inherit; border-radius: 3px; padding: 0 1px; }
+
   /* ── 머리 ── */
-  #sl-app .sl-hero { padding: 1.4em 0 1.3em; }
+  #sl-app .sl-hero { padding: 1.4em 0 1.5em; border-bottom: 1px solid var(--sl-border); }
+  #sl-app .sl-hero-row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px 40px; }
   #sl-app .sl-hero h1 {
     font-family: var(--sl-serif); font-size: clamp(1.9rem, 3.4vw, 2.5rem); font-weight: 700;
     margin: 0 0 .5em; letter-spacing: -0.03em; line-height: 1.2; color: var(--sl-text); border: 0; padding: 0;
   }
-  #sl-app .sl-sub { font-size: .98rem; color: var(--sl-muted); margin: 0; line-height: 1.75; max-width: 42em; text-wrap: pretty; }
-  #sl-app .sl-sub + .sl-sub { margin-top: .7em; }
-  #sl-app .sl-stats {
-    display: flex; flex-wrap: wrap; gap: .5em 2.4em; margin-top: 1.5em; padding: .95em 0 .9em;
-    border-bottom: 1px solid var(--sl-border); position: relative;
+  #sl-app .sl-sub { font-size: .98rem; color: var(--sl-muted); margin: 0; line-height: 1.75; max-width: 34em; text-wrap: pretty; }
+  #sl-app .sl-sub b { color: var(--sl-text); font-weight: 700; font-variant-numeric: tabular-nums; }
+  #sl-app .sl-key { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; font-size: .76rem; color: var(--sl-faint); }
+  #sl-app .sl-key i { display: inline-block; width: 7px; height: 13px; border-radius: 2px; margin-right: 6px; vertical-align: -2px; background: var(--c); }
+
+  /* ── 책꽂이 — 책등 하나가 스킬 하나, 키는 별 수(로그) ── */
+  #sl-app .sl-case { position: relative; margin-top: 26px; }
+  #sl-app .sl-books { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; min-height: 268px; padding-top: 12px; box-sizing: border-box; }
+  #sl-app .sl-bay { flex: 0 0 auto; }
+  #sl-app .sl-bay-books { display: flex; align-items: flex-end; gap: 3px; min-height: 40px; }
+  #sl-app .sl-spine {
+    --c: var(--sl-pick);
+    position: relative; flex: none; width: 27px; height: var(--h, 120px); margin: 0; padding: 9px 0 14px; box-sizing: border-box;
+    background: var(--c); color: var(--sl-spine-ink); border: 0; border-radius: 3px 3px 1px 1px; cursor: pointer; overflow: hidden;
+    display: flex; align-items: center; justify-content: flex-start;
+    /* 한글을 세워 쓰면 세로 자폭이 없는 글꼴에서 글자가 겹친다. 통째로 눕힌다 */
+    writing-mode: vertical-rl; text-orientation: sideways; font-size: 12px; font-weight: 600; line-height: 27px; letter-spacing: 0; text-align: left;
+    transform-origin: 50% 100%; transition: transform .16s cubic-bezier(.16,1,.3,1), opacity .2s;
   }
-  #sl-app .sl-stats::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--sl-aurora); border-radius: 2px; }
-  #sl-app .sl-stat { display: flex; align-items: baseline; gap: .45em; font-size: .86rem; color: var(--sl-muted); }
-  #sl-app .sl-stat b { font-size: 1.3rem; font-weight: 700; color: var(--sl-text); font-variant-numeric: tabular-nums; }
+  #sl-app .sl-spine span { display: block; max-height: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #sl-app .sl-spine::after { content: ''; position: absolute; left: 0; right: 0; bottom: 7px; height: 1px; background: currentColor; opacity: .45; }
+  #sl-app .sl-mine { --c: var(--sl-mine); }
+  #sl-app .sl-fork { --c: var(--sl-fork); }
+  #sl-app .sl-pick { --c: var(--sl-pick); }
+  /* 별 수를 아직 모르는 책은 빈 책등 — 짧다고 별이 적은 것으로 읽히지 않게 */
+  #sl-app .sl-spine.is-unk { background: none; color: var(--c); box-shadow: inset 0 0 0 1.5px var(--c); }
+  #sl-app .sl-spine:hover, #sl-app .sl-spine:focus-visible, #sl-app .sl-spine.is-on { transform: translateY(-9px); }
+  #sl-app .sl-spine:focus-visible { outline: 2px solid var(--sl-text); outline-offset: 1px; }
+  #sl-app .sl-spine.is-off { opacity: .16; }
+  #sl-app .sl-bay-label {
+    display: block; width: 100%; min-width: max-content; margin: 0; padding: 7px 0 0; text-align: left; cursor: pointer;
+    background: none; border: 0; border-top: 2px solid var(--sl-border-strong); border-radius: 0;
+    font-size: .74rem; line-height: 1.4; color: var(--sl-faint); white-space: nowrap; transition: color .15s, border-color .15s;
+  }
+  #sl-app .sl-bay-label:hover { color: var(--sl-text); }
+  #sl-app .sl-bay-label.is-on { color: var(--sl-text); font-weight: 700; border-top-color: var(--sl-accent); }
+  #sl-app .sl-tip {
+    position: absolute; z-index: 5; pointer-events: none; max-width: 270px;
+    background: var(--sl-text); color: var(--sl-bg, #252a34); border-radius: 7px; padding: 7px 10px;
+    font-size: .8rem; font-weight: 600; line-height: 1.45; box-shadow: var(--sl-shadow);
+  }
+  #sl-app .sl-tip small { display: block; font-weight: 500; opacity: .7; font-size: .9em; font-variant-numeric: tabular-nums; }
 
   /* ── 찾기 ── */
-  #sl-app .sl-controls { margin: 1.5em 0 .2em; }
-  #sl-app .sl-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  #sl-app .sl-controls {
+    position: sticky; top: 0; z-index: 20; background: var(--sl-bg, #252a34);
+    margin: 1.1em -0.8em 0; padding: .7em .8em .6em;
+  }
+  #sl-app .sl-toolbar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
   #sl-app .sl-search {
-    width: 100%; box-sizing: border-box; background: var(--sl-card); color: var(--sl-text);
+    flex: 1 1 260px; width: auto; min-width: 0; box-sizing: border-box; background: var(--sl-panel); color: var(--sl-text);
     border: 1px solid var(--sl-border-strong); border-radius: 10px;
-    padding: .7em .9em; font-size: 1rem; font-family: inherit; margin: 0 0 .9em; box-shadow: none;
+    padding: .72em .95em; font-size: .98rem; margin: 0; box-shadow: none; outline: none;
   }
   #sl-app .sl-search::placeholder { color: var(--sl-faint); }
-  #sl-app .sl-search:focus { outline: none; border-color: var(--sl-accent); }
-  #sl-app .sl-pills { display: flex; flex-wrap: wrap; gap: .45em; }
-  #sl-app .sl-pill {
-    cursor: pointer; font-family: inherit; font-size: .86rem; line-height: 1.4;
-    background: var(--sl-chip); color: var(--sl-muted);
-    border: 1px solid var(--sl-border); border-radius: 999px; padding: .36em .85em; margin: 0;
-    transition: border-color .12s ease, color .12s ease;
+  #sl-app .sl-search:focus { border-color: var(--sl-accent); background: var(--sl-card); box-shadow: 0 0 0 3px var(--sl-accent-soft); }
+  #sl-app .sl-seg { display: inline-flex; gap: 2px; padding-left: 12px; border-left: 1px solid var(--sl-border); }
+  #sl-app .sl-seg button {
+    background: none; border: 0; border-radius: 0; margin: 0; color: var(--sl-faint); font-size: .88rem; line-height: 1.5; padding: .5em .55em; cursor: pointer; white-space: nowrap;
+    box-shadow: inset 0 -2px 0 transparent; transition: color .15s, box-shadow .15s;
   }
-  #sl-app .sl-pill:hover { border-color: var(--sl-accent-line); color: var(--sl-text); }
-  #sl-app .sl-pill:focus-visible, #sl-app .sl-btn:focus-visible { outline: 2px solid var(--sl-accent); outline-offset: 2px; }
-  #sl-app .sl-pill.is-on { background: var(--sl-accent); color: var(--sl-accent-ink); border-color: var(--sl-accent); font-weight: 600; }
-  #sl-app .sl-pill span { opacity: .7; font-size: .9em; margin-left: .3em; }
+  #sl-app .sl-seg button:hover { color: var(--sl-text); }
+  #sl-app .sl-seg button.is-on { color: var(--sl-text); font-weight: 700; box-shadow: inset 0 -2px 0 var(--sl-accent); }
+  #sl-app .sl-status { display: flex; align-items: center; gap: 8px; margin: .6em 0 0; font-size: .86rem; color: var(--sl-muted); min-height: 1.8em; }
+  #sl-app .sl-status b { color: var(--sl-accent); font-weight: 800; font-variant-numeric: tabular-nums; }
+  #sl-app .sl-chip {
+    display: inline-flex; gap: 6px; background: var(--sl-accent-soft); border: 1px solid var(--sl-accent-line); color: var(--sl-accent);
+    font-size: .79rem; font-weight: 600; line-height: 1.5; padding: .2em .7em; margin: 0; border-radius: 999px; cursor: pointer;
+  }
 
   /* ── 선반 ── */
-  #sl-app .sl-shelf { margin-top: 2.6em; }
+  #sl-app .sl-shelf { margin-top: 1.7em; }
+  #sl-app .sl-shelf ~ .sl-shelf { margin-top: 2.8em; }
   #sl-app .sl-shelf-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3em .9em; margin-bottom: 1em; }
-  #sl-app .sl-shelf-head h2 {
+  #sl-app .sl-shelf-head h2, #sl-app .sl-shelf-head h3 {
     font-family: var(--sl-serif); font-size: 1.32rem; font-weight: 700; margin: 0; padding: 0; border: 0;
     color: var(--sl-text); letter-spacing: -0.02em;
   }
-  #sl-app .sl-shelf-head h2 span { font-family: inherit; color: var(--sl-amber); font-size: .8em; margin-left: .35em; font-variant-numeric: tabular-nums; }
+  #sl-app .sl-shelf-head h3 { font-size: 1.08rem; }
+  #sl-app .sl-shelf-head span { font-family: 'Pretendard Variable', Pretendard, sans-serif; color: var(--c); font-size: .82em; margin-left: .4em; font-variant-numeric: tabular-nums; }
   #sl-app .sl-shelf-head p { margin: 0; font-size: .88rem; color: var(--sl-faint); }
-  #sl-app .sl-grid { display: grid; gap: 1em; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); }
+  #sl-app .sl-forks { margin-top: 1.9em; }
+  #sl-app .sl-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); }
 
   #sl-app .sl-card {
-    background: var(--sl-card); border: 1px solid var(--sl-border); border-radius: 14px;
-    padding: 1.1em 1.15em 1.05em; box-shadow: var(--sl-shadow);
-    display: flex; flex-direction: column; transition: border-color .12s ease;
+    position: relative; overflow: hidden; display: flex; flex-direction: column;
+    background: var(--sl-card); border: 1px solid var(--sl-border); border-radius: 10px;
+    padding: 17px 20px 15px; transition: border-color .18s, background .18s;
   }
-  #sl-app .sl-card:hover { border-color: var(--sl-accent-line); }
-  #sl-app .sl-top { display: flex; flex-wrap: wrap; gap: .4em; margin-bottom: .65em; }
-  #sl-app .sl-kind {
-    font-size: .74rem; font-weight: 600; color: var(--sl-accent); background: var(--sl-accent-soft);
-    border: 1px solid var(--sl-accent-line); border-radius: 6px; padding: .16em .5em;
+  #sl-app .sl-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: var(--sl-aurora); opacity: 0; transition: opacity .22s; pointer-events: none;
   }
-  #sl-app .sl-cat { font-size: .74rem; color: var(--sl-muted); background: var(--sl-chip); border-radius: 6px; padding: .2em .5em; }
-  #sl-app .sl-flag { font-size: .74rem; color: var(--sl-amber); border: 1px solid currentColor; border-radius: 6px; padding: .12em .45em; opacity: .9; }
-  #sl-app .sl-card h3 { font-size: 1.1rem; font-weight: 700; margin: 0 0 .15em; line-height: 1.35; color: var(--sl-text); }
-  #sl-app .sl-repo { font-family: var(--sl-mono); font-size: .76rem; color: var(--sl-faint); margin: 0 0 .7em; word-break: break-all; }
-  #sl-app .sl-note { color: var(--sl-muted); font-size: .92rem; line-height: 1.62; margin: 0 0 .7em; }
-  #sl-app .sl-use, #sl-app .sl-caution {
-    font-size: .88rem; line-height: 1.55; margin: 0 0 .55em; padding-left: .75em;
-    border-left: 2px solid var(--sl-accent-line); color: var(--sl-text);
+  #sl-app .sl-card:hover { border-color: var(--sl-border-strong); background: var(--sl-card-hover); }
+  #sl-app .sl-card:hover::before, #sl-app .sl-card.is-on::before { opacity: 1; }
+  #sl-app .sl-card.is-on { border-color: var(--sl-accent-line); }
+  #sl-app .sl-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; font-size: .76rem; color: var(--sl-faint); margin: 0 0 9px; }
+  #sl-app .sl-kind { font-size: .7rem; font-weight: 700; padding: 1.5px 7px; border-radius: 5px; background: var(--sl-accent-soft); color: var(--sl-accent); }
+  #sl-app .sl-flag { font-size: .7rem; font-weight: 600; padding: 1px 7px; border-radius: 5px; border: 1px solid var(--sl-border-strong); }
+  #sl-app .sl-title { font-family: var(--sl-serif); font-size: 1.1rem; font-weight: 700; line-height: 1.45; margin: 0 0 8px; letter-spacing: -0.02em; }
+  #sl-app .sl-link, #sl-app .sl-link:visited { color: var(--sl-text); text-decoration: none; transition: color .15s; }
+  #sl-app .sl-link::after { content: ''; position: absolute; inset: 0; }
+  #sl-app .sl-link:focus-visible { outline: none; }
+  #sl-app .sl-card:has(.sl-link:focus-visible) { outline: 2px solid var(--sl-accent); outline-offset: 2px; }
+  #sl-app .sl-card:hover .sl-link { color: var(--sl-accent); }
+  #sl-app .sl-note {
+    font-size: .89rem; color: var(--sl-muted); line-height: 1.64; margin: 0 0 13px;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
   }
-  #sl-app .sl-caution { border-left-color: var(--sl-amber); color: var(--sl-muted); }
-  #sl-app .sl-use b, #sl-app .sl-caution b { font-weight: 600; font-size: .82em; color: var(--sl-faint); margin-right: .5em; }
-  #sl-app .sl-meta {
-    display: flex; flex-wrap: wrap; gap: .25em .85em; align-items: center;
-    font-size: .8rem; color: var(--sl-faint); margin: auto 0 .85em; padding-top: .45em; font-variant-numeric: tabular-nums;
-  }
-  #sl-app .sl-meta .sl-star { color: var(--sl-amber); font-weight: 600; }
-  #sl-app .sl-meta .sl-up { color: var(--sl-accent); }
-  #sl-app .sl-actions { display: flex; flex-wrap: wrap; gap: .5em; align-items: center; }
-  #sl-app .sl-btn, #sl-app .sl-btn:visited {
-    display: inline-block; cursor: pointer; font-size: .85rem; font-family: inherit; font-weight: 600; line-height: 1.4;
-    text-decoration: none; border-radius: 8px; padding: .42em .8em; margin: 0;
-    border: 1px solid var(--sl-accent); background: var(--sl-accent); color: var(--sl-accent-ink);
-    transition: filter .12s ease, background .12s ease;
-  }
-  #sl-app .sl-btn:hover { filter: brightness(1.08); color: var(--sl-accent-ink); text-decoration: none; }
-  #sl-app .sl-btn.sl-ghost, #sl-app .sl-btn.sl-ghost:visited { background: transparent; color: var(--sl-accent); }
-  #sl-app .sl-btn.sl-ghost:hover { background: var(--sl-accent-soft); color: var(--sl-accent); filter: none; }
-  #sl-app .sl-more, #sl-app .sl-more:visited { font-size: .84rem; color: var(--sl-muted); text-decoration: underline; text-underline-offset: 3px; margin-left: .2em; }
-  #sl-app .sl-more:hover { color: var(--sl-accent); }
+  #sl-app .sl-foot-row { display: flex; align-items: baseline; gap: 12px; margin-top: auto; font-size: .78rem; color: var(--sl-faint); font-variant-numeric: tabular-nums; }
+  #sl-app .sl-foot-row .sl-by { margin-left: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #sl-app .sl-star { color: var(--sl-amber); font-weight: 700; }
+  #sl-app .sl-up { color: var(--sl-accent); }
 
-  /* ── 틸더스 순위 ── */
-  #sl-app .sl-rank { list-style: none; margin: 0; padding: 0; border: 1px solid var(--sl-border); border-radius: 14px; background: var(--sl-panel); }
+  /* ── 틸더스 순위 — 막대가 하이프 ── */
+  #sl-app .sl-rank { list-style: none; margin: 0; padding: 0; }
   #sl-app .sl-rank li {
-    display: grid; grid-template-columns: 2.2em minmax(0, 1fr) auto; gap: .2em 1em; align-items: baseline;
-    padding: .78em 1.1em; margin: 0; border-top: 1px solid var(--sl-border);
+    display: grid; grid-template-columns: 1.6em minmax(0, 1fr) minmax(90px, 26%) 5.2em; gap: 0 16px; align-items: center;
+    padding: .72em 0; margin: 0; border-top: 1px solid var(--sl-border); font-size: .84rem; color: var(--sl-faint); font-variant-numeric: tabular-nums;
   }
-  #sl-app .sl-rank li:first-child { border-top: 0; }
-  #sl-app .sl-rank .sl-no { font-family: var(--sl-serif); font-weight: 700; color: var(--sl-amber); font-variant-numeric: tabular-nums; }
+  #sl-app .sl-rank .sl-no { font-weight: 700; color: var(--sl-muted); }
   #sl-app .sl-rank a, #sl-app .sl-rank a:visited { color: var(--sl-text); text-decoration: none; font-weight: 600; font-size: .95rem; line-height: 1.45; }
-  #sl-app .sl-rank a:hover { color: var(--sl-accent); text-decoration: underline; text-underline-offset: 3px; }
-  #sl-app .sl-rank .sl-rk { display: block; font-size: .78rem; color: var(--sl-faint); font-weight: 400; margin-top: .15em; }
-  #sl-app .sl-rank .sl-nums { font-size: .8rem; color: var(--sl-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
-  #sl-app .sl-rank .sl-nums b { color: var(--sl-text); font-weight: 600; }
+  #sl-app .sl-rank a:hover { color: var(--sl-accent); }
+  #sl-app .sl-rank small { display: block; font-size: .78rem; margin-top: .1em; }
+  #sl-app .sl-hype { display: flex; align-items: center; gap: 9px; }
+  #sl-app .sl-hype i { display: block; height: 9px; border-radius: 2px; background: var(--sl-accent); flex: none; width: calc((100% - 32px) * var(--w)); }
+  #sl-app .sl-hype b { color: var(--sl-text); font-weight: 700; }
+  #sl-app .sl-shelf-head a, #sl-app .sl-shelf-head a:visited { color: var(--sl-muted); text-decoration: underline; text-underline-offset: 3px; }
 
-  #sl-app .sl-empty { color: var(--sl-muted); text-align: center; padding: 3em 1em; }
+  #sl-app .sl-empty { color: var(--sl-muted); text-align: center; padding: 3em 1em; margin-top: 1.7em; border: 1px dashed var(--sl-border-strong); border-radius: 10px; }
   #sl-app .sl-foot { margin-top: 2.8em; padding-top: 1.1em; border-top: 1px solid var(--sl-border); font-size: .86rem; color: var(--sl-faint); line-height: 1.8; }
   #sl-app .sl-foot p { margin: 0 0 .3em; }
   #sl-app .sl-foot a, #sl-app .sl-foot a:visited { color: var(--sl-accent); text-decoration: none; }
   #sl-app .sl-foot a:hover { text-decoration: underline; }
 
+  /* ── 읽기 패널 (모바일은 전체 화면) ── */
+  #sl-app .sl-reader { position: fixed; inset: 0; z-index: 1200; display: flex; justify-content: flex-end; }
+  #sl-app .sl-backdrop { position: absolute; inset: 0; background: rgba(4,8,16,.58); opacity: 0; transition: opacity .2s; }
+  #sl-app .sl-panel {
+    position: relative; width: min(620px, 94vw); height: 100vh; height: 100dvh; background: var(--sl-card);
+    border-left: 1px solid var(--sl-border-strong); box-shadow: -18px 0 40px rgba(2,8,20,.35);
+    display: flex; flex-direction: column; outline: none;
+    transform: translateX(28px); opacity: 0; transition: transform .24s cubic-bezier(.16,1,.3,1), opacity .2s;
+  }
+  #sl-app .sl-reader.is-in .sl-backdrop { opacity: 1; }
+  #sl-app .sl-reader.is-in .sl-panel { transform: none; opacity: 1; }
+  #sl-app .sl-bar { display: flex; align-items: center; gap: 6px; flex: none; padding: 9px 12px; border-bottom: 1px solid var(--sl-border); }
+  #sl-app .sl-pos { font-size: .8rem; color: var(--sl-faint); font-variant-numeric: tabular-nums; margin: 0 auto 0 6px; }
+  #sl-app .sl-ibtn {
+    display: inline-flex; align-items: center; justify-content: center; min-width: 40px; height: 40px; padding: 0 9px; margin: 0; box-sizing: border-box;
+    background: none; border: 0; border-radius: 10px; color: var(--sl-muted); font-size: .84rem; font-weight: 600; cursor: pointer;
+  }
+  #sl-app .sl-ibtn:hover { color: var(--sl-text); background: var(--sl-chip); }
+  #sl-app .sl-ibtn:disabled { opacity: .3; cursor: default; background: none; }
+  #sl-app .sl-scroll { flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; padding: 24px 30px 44px; }
+  #sl-app .sl-panel h2 { font-family: var(--sl-serif); font-size: clamp(1.4rem, 2.4vw, 1.75rem); font-weight: 700; line-height: 1.35; letter-spacing: -0.025em; margin: 0 0 4px; padding: 0; border: 0; color: var(--sl-text); }
+  #sl-app .sl-repo { font-family: var(--sl-mono); font-size: .8rem; color: var(--sl-faint); margin: 0 0 14px; word-break: break-all; }
+  #sl-app .sl-lede { font-size: 1rem; color: var(--sl-text); line-height: 1.8; margin: 0 0 18px; }
+  #sl-app .sl-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  #sl-app .sl-btn, #sl-app .sl-btn:visited {
+    display: inline-flex; align-items: center; cursor: pointer; font-size: .86rem; font-weight: 700; line-height: 1.4; text-decoration: none;
+    border-radius: 999px; padding: .55em 1.1em; margin: 0; border: 1px solid var(--sl-accent); background: var(--sl-accent); color: var(--sl-accent-ink);
+  }
+  #sl-app .sl-btn:hover { filter: brightness(1.08); }
+  #sl-app .sl-btn.sl-ghost, #sl-app .sl-btn.sl-ghost:visited { background: none; border-color: var(--sl-border-strong); color: var(--sl-muted); }
+  #sl-app .sl-btn.sl-ghost:hover { color: var(--sl-text); border-color: var(--sl-accent); filter: none; }
+  #sl-app .sl-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 12px 18px; margin: 22px 0 0; padding: 15px 0; border-top: 1px solid var(--sl-border); border-bottom: 1px solid var(--sl-border); }
+  #sl-app .sl-facts div { min-width: 0; }
+  #sl-app .sl-facts dt { font-size: .74rem; font-weight: 500; color: var(--sl-faint); margin: 0; }
+  #sl-app .sl-facts dd { font-size: .95rem; font-weight: 600; color: var(--sl-text); margin: 2px 0 0; font-variant-numeric: tabular-nums; }
+  #sl-app .sl-facts dd small { display: block; font-size: .78rem; font-weight: 500; color: var(--sl-accent); }
+  #sl-app .sl-sec { margin-top: 24px; }
+  #sl-app .sl-sec h3 { font-family: var(--sl-serif); font-size: 1.04rem; font-weight: 700; margin: 0 0 7px; padding: 0; color: var(--sl-text); }
+  #sl-app .sl-sec p { font-size: .95rem; line-height: 1.8; margin: 0; color: var(--sl-muted); }
+  #sl-app .sl-sec p a, #sl-app .sl-sec p a:visited { color: var(--sl-accent); }
+  #sl-app .sl-near { display: grid; gap: 0; }
+  #sl-app .sl-near button {
+    --c: var(--sl-pick);
+    display: flex; align-items: center; gap: 11px; width: 100%; margin: 0; padding: 10px 2px; background: none; border: 0; border-top: 1px solid var(--sl-border); border-radius: 0;
+    color: var(--sl-text); font-size: .92rem; font-weight: 600; line-height: 1.4; text-align: left; cursor: pointer;
+  }
+  #sl-app .sl-near button.sl-mine { --c: var(--sl-mine); }
+  #sl-app .sl-near button.sl-fork { --c: var(--sl-fork); }
+  #sl-app .sl-near i { width: 7px; height: 18px; border-radius: 2px; background: var(--c); flex: none; }
+  #sl-app .sl-near small { margin-left: auto; color: var(--sl-faint); font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  #sl-app .sl-near button:hover { color: var(--sl-accent); }
+
+  #sl-app button:focus-visible, #sl-app .sl-btn:focus-visible { outline: 2px solid var(--sl-accent); outline-offset: 2px; }
+
+  @media (max-width: 1180px) {
+    #sl-app .sl-books { overflow-x: auto; justify-content: flex-start; scrollbar-width: none; }
+    #sl-app .sl-books::-webkit-scrollbar { display: none; }
+  }
   @media (max-width: 600px) {
-    #sl-app { padding: 1em 1em 3.5em; }
+    #sl-app { padding: 1em .9em 3.5em; }
+    #sl-app .sl-hero { padding: .6em 0 1.1em; }
+    #sl-app .sl-hero h1 { font-size: 1.6rem; }
+    #sl-app .sl-sub { font-size: .92rem; }
+    #sl-app .sl-case { margin: 16px -.9em 0; }
+    #sl-app .sl-books { padding: 12px .9em 0; min-height: 0; }
+    #sl-app .sl-controls { margin: .6em -.9em 0; padding: .6em .9em; }
+    #sl-app .sl-search { flex-basis: 100%; font-size: 16px; }
+    #sl-app .sl-seg { padding-left: 0; border-left: 0; }
     #sl-app .sl-grid { grid-template-columns: 1fr; }
-    #sl-app .sl-rank li { grid-template-columns: 1.8em minmax(0, 1fr); }
-    #sl-app .sl-rank .sl-nums { grid-column: 2; }
+    #sl-app .sl-rank li { grid-template-columns: 1.4em minmax(0, 1fr); gap: 6px 10px; }
+    #sl-app .sl-rank .sl-hype { grid-column: 2; }
+    #sl-app .sl-rank .sl-rstar { grid-column: 2; display: none; }
+    #sl-app .sl-panel { width: 100vw; border-left: 0; }
+    #sl-app .sl-scroll { padding: 20px 20px 40px; }
   }
   @media (prefers-reduced-motion: reduce) { #sl-app * { transition: none !important; } }
 </style>
 
 <div id="sl-app">
   <header class="sl-hero">
-    <h1>스킬 라이브러리</h1>
-    <p class="sl-sub">직접 만들었거나 써 보고 고른 에이전트 스킬, 플러그인, MCP를 모았습니다.</p>
-    <p class="sl-sub">교실과 교무실에서 어떤 때 쓰는지 한 줄씩 붙였고, 별 수와 갱신일은 GitHub에서 가져옵니다.</p>
-    <div class="sl-stats">
-      <span class="sl-stat"><b id="sl-n-mine">–</b>직접 만든 것</span>
-      <span class="sl-stat"><b id="sl-n-pick">–</b>써 보고 고른 것</span>
-      <span class="sl-stat"><b id="sl-date">–</b>기준일</span>
+    <div class="sl-hero-row">
+      <div>
+        <h1>스킬 라이브러리</h1>
+        <p class="sl-sub">직접 만들고, 포크하고, 써 보고 고른 에이전트 스킬 <b id="sl-total">…</b>개를 꽂아 두었습니다. 책등을 누르면 교실과 교무실에서 어떤 때 쓰는지 볼 수 있습니다.</p>
+      </div>
+      <p class="sl-key" aria-hidden="true">
+        <span class="sl-mine"><i></i>직접 만든 것</span><span class="sl-fork"><i></i>포크해 둔 것</span><span class="sl-pick"><i></i>써 보고 고른 것</span><span>키가 클수록 GitHub 별이 많음</span>
+      </p>
+    </div>
+    <div class="sl-case" id="sl-case">
+      <div class="sl-books" id="sl-books" role="group" aria-label="분류별로 꽂은 스킬. 책등 하나가 스킬 하나"></div>
+      <div class="sl-tip" id="sl-tip" hidden></div>
     </div>
   </header>
 
   <div class="sl-controls">
-    <label class="sl-sr" for="sl-search">스킬 찾기</label>
-    <input id="sl-search" class="sl-search" type="search" placeholder="이름, 설명, 쓰는 상황으로 찾기" autocomplete="off">
-    <div id="sl-pills" class="sl-pills" role="group" aria-label="분류"></div>
+    <div class="sl-toolbar">
+      <label class="sl-vh" for="sl-search">스킬 찾기</label>
+      <input id="sl-search" class="sl-search" type="search" placeholder="이름, 설명, 쓰는 상황으로 찾기" autocomplete="off" enterkeyhint="search">
+      <div class="sl-seg" id="sl-groups" role="group" aria-label="선반">
+        <button type="button" data-group="" class="is-on" aria-pressed="true">전체</button>
+        <button type="button" data-group="mine" aria-pressed="false">직접 만든 것</button>
+        <button type="button" data-group="fork" aria-pressed="false">포크</button>
+        <button type="button" data-group="pick" aria-pressed="false">고른 것</button>
+      </div>
+    </div>
+    <div class="sl-status"><span id="sl-count" role="status" aria-live="polite"></span><button type="button" class="sl-chip" id="sl-chip" hidden></button></div>
   </div>
 
-  <section class="sl-shelf" id="sl-shelf-mine">
-    <div class="sl-shelf-head"><h2>직접 만든 것<span id="sl-c-mine"></span></h2><p>학교 일을 하며 다듬어 공개한 저장소</p></div>
-    <div id="sl-grid-mine" class="sl-grid"></div>
+  <section class="sl-shelf" id="sl-shelf-own">
+    <div class="sl-mine" id="sl-box-mine">
+      <div class="sl-shelf-head"><h2>직접 만든 것<span id="sl-c-mine"></span></h2><p>학교 일을 하며 다듬어 공개한 저장소</p></div>
+      <div id="sl-grid-mine" class="sl-grid"></div>
+    </div>
+    <div class="sl-forks sl-fork" id="sl-box-fork">
+      <div class="sl-shelf-head"><h3>포크해 둔 것<span id="sl-c-fork"></span></h3><p>원본을 만든 분은 카드마다 적었습니다. 별 수는 원본 저장소의 것입니다</p></div>
+      <div id="sl-grid-fork" class="sl-grid"></div>
+    </div>
   </section>
 
-  <section class="sl-shelf" id="sl-shelf-pick">
-    <div class="sl-shelf-head"><h2>써 보고 고른 것<span id="sl-c-pick"></span></h2><p>다른 분이 만든 공개 저장소. 만든 사람은 저장소 주소에 그대로 있습니다</p></div>
+  <section class="sl-shelf sl-pick" id="sl-box-pick">
+    <div class="sl-shelf-head"><h2>써 보고 고른 것<span id="sl-c-pick"></span></h2><p>다른 분이 만든 공개 저장소</p></div>
     <div id="sl-grid-pick" class="sl-grid"></div>
   </section>
 
@@ -213,9 +339,23 @@ description: "직접 만들었거나 써 보고 고른 에이전트 스킬, 플�
   </section>
 
   <footer class="sl-foot">
+    <p id="sl-date"></p>
     <p>설치하기 전에 저장소의 라이선스와 스킬이 요구하는 권한을 직접 확인해 주세요. 별 수는 관심의 크기일 뿐 안전을 보증하지 않습니다.</p>
     <p>붙여 넣어 바로 쓰는 프롬프트는 <a href="/prompts/">프롬프트 라이브러리</a>에 있습니다.</p>
   </footer>
+
+  <div class="sl-reader" id="sl-reader" hidden>
+    <div class="sl-backdrop" id="sl-backdrop"></div>
+    <aside class="sl-panel" id="sl-panel" role="dialog" aria-modal="true" aria-labelledby="sl-p-title" tabindex="-1">
+      <div class="sl-bar">
+        <button type="button" class="sl-ibtn" id="sl-close" aria-label="닫기 (Esc)" title="닫기 (Esc)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+        <span class="sl-pos" id="sl-pos"></span>
+        <button type="button" class="sl-ibtn" id="sl-prev" aria-label="이전 스킬 (←)" title="이전 스킬 (←)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button type="button" class="sl-ibtn" id="sl-next" aria-label="다음 스킬 (→)" title="다음 스킬 (→)"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+      <div class="sl-scroll" id="sl-scroll"></div>
+    </aside>
+  </div>
 </div>
 
 {% raw %}
@@ -224,7 +364,9 @@ description: "직접 만들었거나 써 보고 고른 에이전트 스킬, 플�
   var app = document.getElementById('sl-app');
   if (!app) return;
   var $ = function (id) { return document.getElementById(id); };
-  var DATA = [], TU = null, CATS = [], KINDS = {}, GEN = '', activeCat = '전체', query = '';
+  var GROUPS = ['mine', 'fork', 'pick'];
+  var DATA = [], VIEW = [], BY = {}, TU = null, CATS = [], KINDS = {}, GEN = '';
+  var cat = '', group = '', query = '', current = null, pushed = false, lastFocus = null;
   var STALE_DAYS = 180;
 
   function esc(s) {
@@ -234,88 +376,183 @@ description: "직접 만들었거나 써 보고 고른 에이전트 스킬, 플�
   }
   // 링크는 https 절대 주소나 사이트 내부 경로만 허용한다
   function href(u) { return /^(https:\/\/|\/(?!\/))/.test(u || '') ? esc(u) : '#'; }
+  function hl(s) {
+    s = String(s == null ? '' : s);
+    var i = query ? s.toLowerCase().indexOf(query) : -1;
+    return i < 0 ? esc(s) : esc(s.slice(0, i)) + '<mark>' + esc(s.substr(i, query.length)) + '</mark>' + esc(s.slice(i + query.length));
+  }
+  function known(n) { return typeof n === 'number'; }
   function stars(n) {
-    n = Number(n) || 0;
     if (n < 1000) return String(n);
     if (n < 10000) return (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k';
     return Math.round(n / 1000) + 'k';
   }
+  function owner(p) { return String(p.fork_of || p.repo).split('/')[0]; }
   function daysBetween(a, b) { return Math.round((new Date(b) - new Date(a)) / 864e5); }
-
-  function matches(p) {
-    if (activeCat !== '전체' && p.category !== activeCat) return false;
-    if (!query) return true;
-    var hay = [p.title, p.repo, p.note, p.use, p.category, KINDS[p.kind]].join(' ').toLowerCase();
-    return hay.indexOf(query) !== -1;
+  function flagOf(p) {
+    if (p.archived) return '보관됨';
+    // 포크는 내가 맞춰 둔 날짜라 원본이 멈췄다는 뜻이 아니다
+    if (!p.fork_of && p.pushed_at && GEN && daysBetween(p.pushed_at, GEN) > STALE_DAYS) return '갱신 뜸';
+    return '';
   }
-
-  function cardHTML(p) {
-    var flags = '';
-    if (p.archived) flags += '<span class="sl-flag">보관됨</span>';
-    else if (p.pushed_at && GEN && daysBetween(p.pushed_at, GEN) > STALE_DAYS) flags += '<span class="sl-flag">갱신 뜸</span>';
-    var meta = '<span class="sl-star">★ ' + stars(p.stars) + '</span>';
-    var up = (typeof p.stars_base === 'number') ? p.stars - p.stars_base : 0;
-    if (up > 0) meta += '<span class="sl-up">▲ ' + stars(up) + ' (' + esc(String(p.stars_base_date).slice(5)) + ' 이후)</span>';
-    if (p.license) meta += '<span>' + esc(p.license) + '</span>';
-    if (p.pushed_at) meta += '<span>' + esc(p.pushed_at.slice(0, 7)) + ' 갱신</span>';
-    var extra = '';
-    if (p.post) extra += '<a class="sl-more" href="' + href(p.post.url) + '" title="' + esc(p.post.title) + '">다룬 글</a>';
-    (p.links || []).forEach(function (l) {
-      extra += '<a class="sl-more" href="' + href(l.url) + '" target="_blank" rel="noopener">' + esc(l.label) + '</a>';
-    });
-    return '<article class="sl-card">' +
-      '<div class="sl-top"><span class="sl-kind">' + esc(KINDS[p.kind] || p.kind) + '</span>' +
-        '<span class="sl-cat">' + esc(p.category) + '</span>' + flags + '</div>' +
-      '<h3>' + esc(p.title) + '</h3>' +
-      '<p class="sl-repo">' + esc(p.repo) + '</p>' +
-      '<p class="sl-note">' + esc(p.note) + '</p>' +
-      (p.use ? '<p class="sl-use"><b>이럴 때</b>' + esc(p.use) + '</p>' : '') +
-      (p.caution ? '<p class="sl-caution"><b>알아 둘 점</b>' + esc(p.caution) + '</p>' : '') +
-      '<div class="sl-meta">' + meta + '</div>' +
-      '<div class="sl-actions">' +
-        '<a class="sl-btn" href="' + href(p.url) + '" target="_blank" rel="noopener">GitHub에서 보기</a>' +
-        '<button type="button" class="sl-btn sl-ghost" data-copy="' + esc(p.url) + '">주소 복사</button>' +
-        extra +
-      '</div></article>';
+  function metaHTML(p) {
+    var f = flagOf(p);
+    return '<span class="sl-kind">' + esc(KINDS[p.kind] || p.kind) + '</span><span>' + esc(p.category) + '</span>' +
+      (f ? '<span class="sl-flag">' + f + '</span>' : '');
   }
+  // 손대지 않은 포크는 떠 둔 때에 멈춰 있으므로 원본을 먼저 안내한다
+  function forkFirst(p) { return !p.fork_of || !!p.fork_note; }
+  function originUrl(p) { return p.fork_of_url || 'https://github.com/' + p.fork_of; }
+  function linkOf(p) { return p ? '?s=' + encodeURIComponent(p.repo) : location.pathname; }
 
-  function renderPills() {
-    var counts = { '전체': DATA.length };
-    DATA.forEach(function (p) { counts[p.category] = (counts[p.category] || 0) + 1; });
-    var order = ['전체'].concat(CATS.filter(function (c) { return counts[c]; }));
-    $('sl-pills').innerHTML = order.map(function (c) {
-      var on = c === activeCat;
-      return '<button type="button" class="sl-pill' + (on ? ' is-on' : '') + '" aria-pressed="' + on + '" data-cat="' + esc(c) + '">' +
-        esc(c) + '<span>' + counts[c] + '</span></button>';
+  // ── 책꽂이 ──
+  function height(p) { return Math.round(118 + 23 * Math.log(1 + (p.stars || 0)) / Math.LN10); }
+  function buildBooks() {
+    $('sl-books').innerHTML = CATS.map(function (c) {
+      var list = DATA.filter(function (p) { return p.category === c; });
+      if (!list.length) return '';
+      return '<div class="sl-bay"><div class="sl-bay-books">' + list.map(function (p) {
+        return '<button type="button" class="sl-spine sl-' + p.group + (known(p.stars) ? '' : ' is-unk') + '" style="--h:' + height(p) + 'px" data-open="' + esc(p.repo) + '" aria-label="' + esc(p.title) + '"><span>' + esc(p.title) + '</span></button>';
+      }).join('') + '</div><button type="button" class="sl-bay-label" aria-pressed="false" data-cat="' + esc(c) + '">' + esc(c) + '</button></div>';
     }).join('');
   }
-
-  function render() {
-    var shown = 0;
-    ['mine', 'pick'].forEach(function (shelf) {
-      var list = DATA.filter(function (p) { return p.shelf === shelf && matches(p); });
-      shown += list.length;
-      $('sl-grid-' + shelf).innerHTML = list.map(cardHTML).join('');
-      $('sl-c-' + shelf).textContent = list.length;
-      $('sl-shelf-' + shelf).hidden = !list.length;
+  function syncBooks() {
+    app.querySelectorAll('.sl-spine').forEach(function (b) {
+      var p = BY[b.getAttribute('data-open')];
+      b.classList.toggle('is-off', VIEW.indexOf(p) < 0);
+      b.classList.toggle('is-on', p === current);
     });
-    var filtering = !!query || activeCat !== '전체';
-    $('sl-empty').hidden = shown > 0;
+    app.querySelectorAll('.sl-bay-label').forEach(function (b) {
+      var on = b.getAttribute('data-cat') === cat;
+      b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on);
+    });
+  }
+  function hideTip() { $('sl-tip').hidden = true; }
+  function showTip(b) {
+    var p = BY[b.getAttribute('data-open')], tip = $('sl-tip');
+    tip.innerHTML = esc(p.title) + '<small>' + esc(owner(p)) + (known(p.stars) ? ' · ★ ' + stars(p.stars) : ' · 별 수 집계 전') + '</small>';
+    tip.hidden = false;
+    var m = $('sl-case').getBoundingClientRect(), r = b.getBoundingClientRect();
+    var left = r.left - m.left + r.width / 2 - tip.offsetWidth / 2;
+    tip.style.left = Math.max(0, Math.min(left, m.width - tip.offsetWidth)) + 'px';
+    tip.style.top = (r.top - m.top - tip.offsetHeight - 12) + 'px';
+  }
+
+  // ── 카드 ──
+  function cardHTML(p) {
+    return '<article class="sl-card' + (p === current ? ' is-on' : '') + '" data-repo="' + esc(p.repo) + '">' +
+      '<div class="sl-meta">' + metaHTML(p) + '</div>' +
+      '<h3 class="sl-title"><a class="sl-link" href="' + linkOf(p) + '" data-open="' + esc(p.repo) + '">' + hl(p.title) + '</a></h3>' +
+      '<p class="sl-note">' + hl(p.note) + '</p>' +
+      '<div class="sl-foot-row">' + (known(p.stars) ? '<span class="sl-star">★ ' + stars(p.stars) + '</span>' : '') +
+        (p.pushed_at && !p.fork_of ? '<span>' + esc(p.pushed_at.slice(0, 7).replace('-', '.')) + ' 갱신</span>' : '') +
+        '<span class="sl-by">' + (p.fork_of ? (p.fork_note ? '고쳐 씀, 원본 ' : '원본 ') : '') + esc(owner(p)) + '</span></div></article>';
+  }
+  function matches(p) {
+    if (cat && p.category !== cat) return false;
+    if (group && p.group !== group) return false;
+    if (!query) return true;
+    return [p.title, p.repo, p.fork_of, p.note, p.use, p.category, KINDS[p.kind]].join(' ').toLowerCase().indexOf(query) !== -1;
+  }
+  function render() {
+    VIEW = [];
+    GROUPS.forEach(function (g) {
+      var list = DATA.filter(function (p) { return p.group === g && matches(p); });
+      VIEW = VIEW.concat(list);
+      $('sl-grid-' + g).innerHTML = list.map(cardHTML).join('');
+      $('sl-c-' + g).textContent = list.length;
+      $('sl-box-' + g).hidden = !list.length;
+    });
+    $('sl-shelf-own').hidden = $('sl-box-mine').hidden && $('sl-box-fork').hidden;
+    $('sl-empty').hidden = VIEW.length > 0;
+    $('sl-count').innerHTML = '<b>' + VIEW.length + '</b>개';
+    $('sl-chip').hidden = !cat;
+    $('sl-chip').innerHTML = esc(cat) + '<span aria-hidden="true">×</span>';
+    $('sl-chip').setAttribute('aria-label', cat + ' 분류 풀기');
+    app.querySelectorAll('#sl-groups button').forEach(function (b) {
+      var on = b.getAttribute('data-group') === group;
+      b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on);
+    });
     // 틸더스 순위는 내 목록과 분류 체계가 달라, 걸러 보는 동안에는 숨긴다
-    $('sl-shelf-tu').hidden = filtering || !(TU && TU.items && TU.items.length);
+    $('sl-shelf-tu').hidden = !!(query || cat || group) || !(TU && TU.items && TU.items.length);
+    syncBooks();
   }
 
   function renderTuilders(page) {
     if (!TU || !TU.items || !TU.items.length) return;
-    $('sl-tu-sub').innerHTML = '교육 서비스 빌더 커뮤니티 <a class="sl-more" style="margin:0" href="' + href(page) +
-      '" target="_blank" rel="noopener">틸더스 애셋·스킬</a>의 하이프 상위 · ' + esc(TU.fetched_at) + ' 기준';
+    var max = Math.max.apply(null, TU.items.map(function (t) { return Number(t.hype) || 0; })) || 1;
+    $('sl-tu-sub').innerHTML = '교육 서비스 빌더 커뮤니티 <a href="' + href(page) + '" target="_blank" rel="noopener">틸더스 애셋·스킬</a>의 하이프 상위, ' + esc(String(TU.fetched_at).replace(/-/g, '.')) + ' 기준';
     $('sl-rank').innerHTML = TU.items.map(function (t, i) {
       return '<li><span class="sl-no">' + (i + 1) + '</span>' +
-        '<span><a href="' + href(t.url) + '" target="_blank" rel="noopener">' + esc(t.title) + '</a>' +
-        '<span class="sl-rk">' + esc(t.kind_name) + (t.repo ? ' · ' + esc(t.repo) : '') + '</span></span>' +
-        '<span class="sl-nums">하이프 <b>' + esc(t.hype) + '</b> · 추천 <b>' + esc(t.recommend) + '</b> · ★ ' + stars(t.stars) + '</span></li>';
+        '<span><a href="' + href(t.url) + '" target="_blank" rel="noopener">' + esc(t.title) + '</a><small>' + esc(t.kind_name) + '</small></span>' +
+        '<span class="sl-hype"><i style="--w:' + ((Number(t.hype) || 0) / max).toFixed(3) + '"></i><b><span class="sl-vh">하이프 </span>' + esc(t.hype) + '</b></span>' +
+        '<span class="sl-rstar">★ ' + stars(Number(t.stars) || 0) + '</span></li>';
     }).join('');
   }
+
+  // ── 읽기 패널 ──
+  function fact(k, v) { return v ? '<div><dt>' + k + '</dt><dd>' + v + '</dd></div>' : ''; }
+  function fill(p) {
+    var up = known(p.stars) && known(p.stars_base) ? p.stars - p.stars_base : 0;
+    var near = DATA.filter(function (q) { return q.category === p.category && q !== p; });
+    var ghost = function (on) { return '<a class="sl-btn' + (on ? '' : ' sl-ghost') + '" target="_blank" rel="noopener" href="'; };
+    var mineA = ghost(forkFirst(p)) + href(p.url) + '">내 포크 보기</a>', origA = p.fork_of ? ghost(!forkFirst(p)) + href(originUrl(p)) + '">원본 보기</a>' : '';
+    $('sl-scroll').innerHTML =
+      '<div class="sl-meta">' + metaHTML(p) + '</div><h2 id="sl-p-title">' + esc(p.title) + '</h2>' +
+      '<p class="sl-repo">' + esc(p.repo) + '</p><p class="sl-lede">' + esc(p.note) + '</p>' +
+      '<div class="sl-actions">' + (p.fork_of ? (forkFirst(p) ? mineA + origA : origA + mineA) : '<a class="sl-btn" href="' + href(p.url) + '" target="_blank" rel="noopener">GitHub에서 보기</a>') +
+        '<button type="button" class="sl-btn sl-ghost" data-copy="' + esc(forkFirst(p) ? p.url : originUrl(p)) + '">주소 복사</button>' +
+        (p.links || []).map(function (l) { return '<a class="sl-btn sl-ghost" href="' + href(l.url) + '" target="_blank" rel="noopener">' + esc(l.label) + '</a>'; }).join('') + '</div>' +
+      '<dl class="sl-facts">' +
+        fact(p.fork_of ? '원본의 별' : '별', known(p.stars) ? p.stars.toLocaleString('ko-KR') + (up > 0 ? '<small>' + esc(String(p.stars_base_date).slice(5).replace('-', '.')) + ' 이후 +' + up.toLocaleString('ko-KR') + '</small>' : '') : '') +
+        fact('만든 사람', esc(owner(p))) + fact('라이선스', esc(p.license)) + fact('언어', esc(p.language)) +
+        fact(p.fork_of ? '포크 기준' : '마지막 갱신', esc(String(p.pushed_at || '').replace(/-/g, '.'))) + '</dl>' +
+      (p.use ? '<section class="sl-sec"><h3>이럴 때 씁니다</h3><p>' + esc(p.use) + '</p></section>' : '') +
+      (p.fork_of ? '<section class="sl-sec"><h3>내 포크</h3><p>' + (p.fork_note ? esc(p.fork_note) : '원본을 그대로 떠 둔 저장소입니다. 최신 기능은 원본에서 확인해 주세요.') + '</p></section>' : '') +
+      (p.caution ? '<section class="sl-sec"><h3>알아 둘 점</h3><p>' + esc(p.caution) + '</p></section>' : '') +
+      (p.post ? '<section class="sl-sec"><h3>이 블로그에서 다룬 글</h3><p><a href="' + href(p.post.url) + '">' + esc(p.post.title) + '</a></p></section>' : '') +
+      (near.length ? '<section class="sl-sec"><h3>같은 칸에 꽂힌 스킬</h3><div class="sl-near">' + near.map(function (q) {
+        return '<button type="button" class="sl-' + q.group + '" data-open="' + esc(q.repo) + '"><i></i>' + esc(q.title) + (known(q.stars) ? '<small>★ ' + stars(q.stars) + '</small>' : '') + '</button>';
+      }).join('') + '</div></section>' : '');
+    var i = VIEW.indexOf(p);
+    $('sl-pos').textContent = i >= 0 ? (i + 1) + ' / ' + VIEW.length : '';
+    $('sl-prev').disabled = i <= 0;
+    $('sl-next').disabled = i < 0 || i >= VIEW.length - 1;
+    $('sl-scroll').scrollTop = 0;
+  }
+  function lockScroll(on) {
+    var de = document.documentElement, sw = window.innerWidth - de.clientWidth;
+    de.style.overflow = on ? 'hidden' : '';
+    document.body.style.paddingRight = on && sw > 0 ? sw + 'px' : '';
+  }
+  function mark() {
+    app.querySelectorAll('.sl-card').forEach(function (c) { c.classList.toggle('is-on', !!current && c.getAttribute('data-repo') === current.repo); });
+    syncBooks();
+  }
+  function open(p, fromUrl) {
+    var was = !$('sl-reader').hidden;
+    if (!was) lastFocus = document.activeElement;
+    current = p; hideTip(); fill(p); mark();
+    if (!was) {
+      $('sl-reader').hidden = false; lockScroll(true);
+      requestAnimationFrame(function () { requestAnimationFrame(function () { $('sl-reader').classList.add('is-in'); }); });
+    }
+    $('sl-panel').focus({ preventScroll: true });
+    if (fromUrl) return;
+    if (was) history.replaceState(history.state, '', linkOf(p));
+    else { history.pushState({ slReader: 1 }, '', linkOf(p)); pushed = true; }
+  }
+  function close(fromUrl) {
+    if ($('sl-reader').hidden) return;
+    $('sl-reader').classList.remove('is-in'); $('sl-reader').hidden = true; lockScroll(false);
+    current = null; mark();
+    if (lastFocus && lastFocus.isConnected) lastFocus.focus({ preventScroll: true });
+    hideTip();
+    if (fromUrl) { pushed = false; return; }
+    if (pushed) { pushed = false; history.back(); } else history.replaceState(history.state, '', linkOf(null));
+  }
+  function step(d) { var i = VIEW.indexOf(current); if (i >= 0 && VIEW[i + d]) open(VIEW[i + d]); }
+  function fromUrl() { return BY[new URLSearchParams(location.search).get('s') || '']; }
 
   function copyText(txt, done) {
     var fallback = function () {
@@ -330,34 +567,70 @@ description: "직접 만들었거나 써 보고 고른 에이전트 스킬, 플�
   }
 
   app.addEventListener('click', function (ev) {
-    var pill = ev.target.closest('.sl-pill');
-    if (pill) { activeCat = pill.getAttribute('data-cat'); renderPills(); render(); return; }
-    var btn = ev.target.closest('[data-copy]');
-    if (btn) copyText(btn.getAttribute('data-copy'), function () {
-      btn.textContent = '복사됨';
-      setTimeout(function () { btn.textContent = '주소 복사'; }, 1400);
+    var t = ev.target, b;
+    if ((b = t.closest('[data-open]'))) {
+      if (b.tagName === 'A' && (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.button)) return;
+      ev.preventDefault(); open(BY[b.getAttribute('data-open')]); return;
+    }
+    if ((b = t.closest('.sl-bay-label'))) { var c = b.getAttribute('data-cat'); cat = c === cat ? '' : c; render(); return; }
+    if (t.closest('#sl-chip')) { cat = ''; render(); $('sl-search').focus({ preventScroll: true }); return; }
+    if ((b = t.closest('#sl-groups button'))) { group = b.getAttribute('data-group'); render(); return; }
+    if ((b = t.closest('[data-copy]'))) copyText(b.getAttribute('data-copy'), function () {
+      b.textContent = '복사됨'; setTimeout(function () { b.textContent = '주소 복사'; }, 1400);
     });
   });
-  $('sl-search').addEventListener('input', function () {
-    query = this.value.trim().toLowerCase();
-    render();
+  $('sl-search').addEventListener('input', function () { query = this.value.trim().toLowerCase(); render(); });
+  var books = $('sl-books');
+  books.addEventListener('mouseover', function (ev) { var b = ev.target.closest('.sl-spine'); if (b) showTip(b); else hideTip(); });
+  books.addEventListener('mouseleave', hideTip);
+  books.addEventListener('focusin', function (ev) { if (ev.target.matches('.sl-spine:focus-visible')) showTip(ev.target); });
+  books.addEventListener('focusout', hideTip);
+  books.addEventListener('scroll', hideTip, { passive: true });
+  $('sl-close').addEventListener('click', function () { close(); });
+  $('sl-backdrop').addEventListener('click', function () { close(); });
+  $('sl-prev').addEventListener('click', function () { step(-1); });
+  $('sl-next').addEventListener('click', function () { step(1); });
+  document.addEventListener('keydown', function (ev) {
+    if ($('sl-reader').hidden) return;
+    if (ev.key === 'Escape') { ev.preventDefault(); close(); }
+    else if (ev.key === 'ArrowLeft') step(-1);
+    else if (ev.key === 'ArrowRight') step(1);
+    else if (ev.key === 'Tab') {
+      var f = [].filter.call($('sl-panel').querySelectorAll('a[href], button'), function (e) { return !e.disabled; });
+      var a = document.activeElement, first = f[0], last = f[f.length - 1];
+      if (ev.shiftKey && (a === first || a === $('sl-panel'))) { ev.preventDefault(); last.focus(); }
+      else if (!ev.shiftKey && a === last) { ev.preventDefault(); first.focus(); }
+    }
   });
+  window.addEventListener('popstate', function () { var p = fromUrl(); if (p) open(p, true); else close(true); });
 
-  fetch('/assets/skill-library.json')
+  // 붙는 찾기 줄의 배경은 페이지 배경과 같아야 한다. 테마가 바뀌면 다시 읽는다
+  function syncBg() {
+    var bg = getComputedStyle(document.body).backgroundColor;
+    if (!bg || bg === 'transparent' || bg === 'rgba(0, 0, 0, 0)') bg = getComputedStyle(document.documentElement).backgroundColor;
+    if (bg && bg !== 'rgba(0, 0, 0, 0)') app.style.setProperty('--sl-bg', bg);
+  }
+  syncBg();
+  if ('MutationObserver' in window) {
+    new MutationObserver(function () { requestAnimationFrame(syncBg); })
+      .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] });
+  }
+
+  fetch('/assets/skill-library.json', { cache: 'no-cache' })
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function (doc) {
-      DATA = doc.items || [];
-      TU = doc.tuilders || null;
       var meta = doc.meta || {};
+      DATA = doc.items || []; TU = doc.tuilders || null;
       CATS = meta.categories || []; KINDS = meta.kinds || {};
       GEN = (meta.generated_at || '').slice(0, 10);
-      $('sl-n-mine').textContent = DATA.filter(function (p) { return p.shelf === 'mine'; }).length;
-      $('sl-n-pick').textContent = DATA.filter(function (p) { return p.shelf === 'pick'; }).length;
-      $('sl-date').textContent = GEN || '–';
-      renderPills(); renderTuilders(meta.tuilders_page); render();
+      DATA.forEach(function (p) { p.group = p.fork_of ? 'fork' : p.shelf; BY[p.repo] = p; });
+      $('sl-total').textContent = DATA.length;
+      $('sl-date').textContent = GEN ? '별 수와 갱신일은 ' + GEN.replace(/-/g, '.') + '에 GitHub에서 가져왔습니다.' : '';
+      buildBooks(); renderTuilders(meta.tuilders_page); render();
+      var p = fromUrl(); if (p) open(p, true);
     })
     .catch(function () {
-      $('sl-shelf-mine').hidden = true; $('sl-shelf-pick').hidden = true;
+      $('sl-shelf-own').hidden = true; $('sl-box-pick').hidden = true;
       var e = $('sl-empty'); e.textContent = '목록을 불러오지 못했습니다. 잠시 뒤 새로 고쳐 주세요.'; e.hidden = false;
     });
 })();

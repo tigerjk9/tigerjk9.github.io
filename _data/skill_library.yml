@@ -2,9 +2,14 @@
 # 고친 뒤: py -X utf8 scripts/build_skill_library.py → assets/skill-library.json 커밋.
 # 별 수·라이선스·갱신일은 빌드가 GitHub에서 가져오므로 여기에 적지 않는다.
 #
-# shelf    mine(직접 만든 것) | pick(써 보고 고른 것)
+# repo     저장소 owner/name. 포크 항목은 내 포크(tigerjk9/이름)를 적는다
+# shelf    mine(직접 만든 것, 내가 포크해 둔 것) | pick(써 보고 고른 것)
+# fork_of  포크한 원본 owner/name (포크일 때만, shelf: mine에서만 쓴다)
+#          별·라이선스·언어·보관 여부는 원본에서, 주소·갱신일은 내 포크에서 가져온다.
+#          한 스킬은 한 곳에만 둔다. 포크를 올렸으면 원본을 pick에 또 올리지 않는다
 # kind     skill | plugin | mcp | tool
 # category 아래 categories 중 하나
+# fork_note 포크에서 내가 바꾼 것 (선택). 적으면 패널이 원본보다 내 포크를 먼저 안내한다
 # note     무엇을 하는지 (필수)      use      어떤 때 쓰는지 (선택)
 # caution  설치 전에 알아야 할 점 (선택)
 # title    카드 제목. 없으면 저장소 이름
@@ -61,9 +66,10 @@ items:
       - label: 데모 바로 걷기
         url: https://tigerjk9.github.io/spatial-sound-skill/demo/
 
-  # ── 써 보고 고른 것 ───────────────────────────────────────────
-  - repo: chrisryugj/kordoc
-    shelf: pick
+  # ── 내가 포크해 둔 것 (원본은 fork_of) ──────────────────────────
+  - repo: tigerjk9/kordoc
+    shelf: mine
+    fork_of: chrisryugj/kordoc
     kind: tool
     category: 한글 문서
     note: HWP, HWPX, PDF, 오피스 문서, 스캔 이미지를 마크다운으로 바꾸고, 마크다운을 HWPX 공문서로 되돌립니다. 라이브러리, CLI, MCP 서버로 쓸 수 있습니다.
@@ -72,37 +78,35 @@ items:
       title: kordoc, HWP·HWPX·PDF 문서를 마크다운으로 바꾸는 오픈소스 도구
       url: /post/kordoc-document-tool/
 
-  - repo: yoorrard/hangeul-gosu
-    shelf: pick
+  - repo: tigerjk9/hangeul-gosu
+    shelf: mine
+    fork_of: yoorrard/hangeul-gosu
+    fork_note: 한글에서 직접 손본 문서를 바탕으로 조판 규칙 13가지와 점검 항목 12개를 더하고 적용 범위를 나눈 판입니다. 엔진 코드는 원본과 같습니다.
     kind: skill
     category: 한글 문서
     title: 한글 고수
     note: 보고서, 계획서, 제안서, 안내문을 한글(HWPX) 문서로 만들고 점검합니다. 표와 도식을 한글 표와 도형으로 그리고 문장, 수치, 개인정보를 확인합니다.
     use: 표와 도식이 들어가는 계획서를 한글 파일로 바로 받아야 할 때
 
-  - repo: NomaDamas/k-skill
-    shelf: pick
+  - repo: tigerjk9/k-skill
+    shelf: mine
+    fork_of: NomaDamas/k-skill
     kind: skill
     category: 학교 업무
     note: 한국 생활과 업무에 맞춘 에이전트 스킬 모음입니다. SRT·KTX, 미세먼지, 우편번호, 한글 문서처럼 국내 서비스를 다루는 스킬이 들어 있습니다.
     use: 에이전트가 국내 서비스와 한글 문서를 다루게 하고 싶을 때
 
-  - repo: chrisryugj/korean-law-mcp
-    shelf: pick
+  - repo: tigerjk9/korean-law-mcp
+    shelf: mine
+    fork_of: chrisryugj/korean-law-mcp
     kind: mcp
     category: 학교 업무
     note: 법령, 판례, 조례를 법제처 원문에서 찾고 AI 답변의 인용을 검증하는 MCP 서버입니다.
     use: 학칙이나 생활규정을 고치면서 근거 법령과 조문을 확인할 때
 
-  - repo: epoko77-ai/im-not-ai
-    shelf: pick
-    kind: skill
-    category: 한국어 글쓰기
-    note: AI가 쓴 한글을 사람 글처럼 다듬는 윤문 스킬입니다. 번역투, 기계적인 대구, 어색한 어휘를 비롯한 80여 가지 패턴을 찾아 고칩니다. 이 블로그의 한국어 윤문 기준으로 씁니다.
-    use: 가정통신문, 안내문, 블로그 초안을 내보내기 전에 한 번 다듬을 때
-
-  - repo: snflkd/fluent-korean
-    shelf: pick
+  - repo: tigerjk9/fluent-korean
+    shelf: mine
+    fork_of: snflkd/fluent-korean
     kind: plugin
     category: 한국어 글쓰기
     note: Claude Code가 명확한 한국어로 답하게 하는 output-style 플러그인입니다.
@@ -111,8 +115,9 @@ items:
       title: 클로드의 한국어 구사 능력, fluent-korean으로 개선한다
       url: /post/claude-korean-fluent-output-style/
 
-  - repo: JangHyun-bin/korean-report-skills
-    shelf: pick
+  - repo: tigerjk9/korean-report-skills
+    shelf: mine
+    fork_of: JangHyun-bin/korean-report-skills
     kind: skill
     category: 한국어 글쓰기
     note: Claude가 만든 한국어 문서의 문장 표현과 디자인을 보완하는 스킬입니다.
@@ -121,12 +126,156 @@ items:
       title: AI가 쓴 한국어 문서의 어색함은 취향이 아니라 규약의 문제다
       url: /post/korean-report-skills-ai-slop/
 
-  - repo: obra/superpowers
-    shelf: pick
+  - repo: tigerjk9/superpowers
+    shelf: mine
+    fork_of: obra/superpowers
     kind: plugin
     category: 개발 워크플로
     note: 브레인스토밍, 계획, 테스트 주도 개발, 검증을 스킬로 묶은 개발 방법론입니다. 에이전트가 코드를 쓰기 전에 설계부터 묻게 합니다.
     use: 바이브코딩 결과물이 매번 들쭉날쭉해서 절차를 고정하고 싶을 때
+
+  - repo: tigerjk9/impeccable
+    shelf: mine
+    fork_of: pbakaus/impeccable
+    kind: skill
+    category: 디자인·영상
+    note: polish, bolder, critique, audit 같은 디자인 어휘를 에이전트에게 주는 스킬입니다. AI가 만든 티가 나는 화면을 배포 전에 걸러냅니다.
+    use: 바이브코딩으로 만든 화면이 다 비슷해 보일 때
+    post:
+      title: AI 생성 UI의 고질적 문제를 해결하는 임페커블
+      url: /post/impeccable-ai-ui-design/
+
+  - repo: tigerjk9/diagram-design
+    shelf: mine
+    fork_of: cathrynlavery/diagram-design
+    kind: skill
+    category: 디자인·영상
+    note: 코딩 에이전트가 HTML과 SVG만으로 에디토리얼 다이어그램을 그리게 하는 스킬입니다. 한 파일로 완결되고 그림자를 쓰지 않습니다.
+    use: 수업 자료나 글에 넣을 개념도를 깔끔하게 뽑을 때
+    post:
+      title: diagram-design, 코딩 에이전트가 그리는 에디토리얼 다이어그램 42종
+      url: /post/ai-diagram-design/
+
+  - repo: tigerjk9/showreel
+    shelf: mine
+    fork_of: revfactory/showreel
+    kind: skill
+    category: 디자인·영상
+    note: 기획, 조사, 대본, 내레이션, 음악, 렌더, 믹싱, 자동 검수까지 한 번에 도는 한국어 모션그래픽 영상 스킬입니다.
+    use: 행사나 수업 소개 영상을 코드로 만들 때
+    caution: 내레이션에 ElevenLabs를 씁니다.
+
+  - repo: tigerjk9/code-video
+    shelf: mine
+    fork_of: Changroro/code-video
+    kind: skill
+    category: 디자인·영상
+    note: 주제와 화풍을 주면 에이전트가 자료를 조사하고 짧은 영상을 코드로 그려 MP4로 내보내는 스킬입니다. 영상 생성 모델과 스톡 영상을 쓰지 않고, 음악과 효과음도 코드로 합성합니다.
+    use: 학교 행사나 수업 결과물을 30초 안팎의 소개 영상으로 만들 때
+    caution: Node.js 18 이상, ffmpeg, Google Chrome, uv가 필요합니다.
+    post:
+      title: code-video, 주제만 주면 코드로 홍보 영상을 그리는 에이전트 스킬
+      url: /post/code-video-ai-agent/
+
+  - repo: tigerjk9/html-anything
+    shelf: mine
+    fork_of: nexu-io/html-anything
+    kind: tool
+    category: 디자인·영상
+    title: HTML Anything
+    note: 마크다운, CSV, 엑셀, 메모를 붙여 넣으면 내 컴퓨터의 코딩 에이전트가 HTML 한 파일로 디자인해 주는 로컬 편집기입니다. 발표 자료, 포스터, 이력서, 데이터 보고서 템플릿이 들어 있습니다.
+    use: 써 둔 원고나 표를 포스터나 발표 화면으로 바꿀 때
+    caution: Claude Code, Codex 같은 코딩 에이전트 CLI에 로그인되어 있어야 합니다.
+    post:
+      title: "마크다운은 초안일 뿐: AI 에이전트, 교실 콘텐츠를 HTML로 디자인한다"
+      url: /post/html-anything-agentic-html-editor/
+
+  - repo: tigerjk9/ui-ux-pro-max-skill
+    shelf: mine
+    fork_of: nextlevelbuilder/ui-ux-pro-max-skill
+    kind: skill
+    category: 디자인·영상
+    title: UI UX Pro Max
+    note: 만들려는 서비스의 업종에 맞춰 화면 구성, 스타일, 색, 글꼴을 골라 디자인 시스템으로 정리해 주는 스킬입니다. 피해야 할 디자인과 내보내기 전 점검 목록도 함께 줍니다.
+    use: 웹앱을 만들기 전에 색과 글꼴, 화면 구성부터 정하고 싶을 때
+    caution: 검색 스크립트를 돌리려면 Python 3이 필요합니다.
+    post:
+      title: AI로 만든 사이트가 자꾸 AI 티 나는 이유, 도구 4개 조합으로 끊는 법
+      url: /post/anti-ai-slop-4-tools-workflow/
+
+  - repo: tigerjk9/claude-hud
+    shelf: mine
+    fork_of: jarrodwatts/claude-hud
+    kind: plugin
+    category: 개발 워크플로
+    title: Claude HUD
+    note: Claude Code 입력창 아래에 컨텍스트 사용량과 사용 한도를 늘 보여 주는 플러그인입니다. 설정하면 실행 중인 도구, 하위 에이전트, 할 일 진행 상황도 볼 수 있습니다.
+    use: 긴 작업을 하면서 컨텍스트가 얼마나 찼는지 바로 확인하고 싶을 때
+
+  - repo: tigerjk9/andrej-karpathy-skills
+    shelf: mine
+    fork_of: forrestchang/andrej-karpathy-skills
+    kind: plugin
+    category: 개발 워크플로
+    title: 카파시 코딩 지침
+    note: 안드레이 카파시가 지적한 LLM 코딩 실수를 줄이려고 만든 지침입니다. 먼저 생각하기, 단순하게 짜기, 필요한 곳만 고치기, 목표를 정하고 검증하기의 네 원칙을 담았습니다. 플러그인으로 설치하거나 CLAUDE.md에 붙여 씁니다.
+    use: 에이전트가 시키지 않은 코드까지 고치거나 일을 크게 벌일 때
+    post:
+      title: LLM 코드 실수를 줄이는 4가지 교육 원칙
+      url: /post/llm-coding-guidelines/
+
+  - repo: tigerjk9/ralph-loop-quickstart
+    shelf: mine
+    fork_of: coleam00/ralph-loop-quickstart
+    kind: tool
+    category: 개발 워크플로
+    title: Ralph Loop Quickstart
+    note: Claude Code를 반복 실행해 할 일 목록을 하나씩 끝내게 하는 시작용 템플릿입니다. 매번 새 컨텍스트로 시작하고, 요구사항 문서를 만드는 명령과 반복 실행 스크립트가 들어 있습니다.
+    use: 만들 것이 분명한 시제품을 에이전트에게 처음부터 끝까지 맡길 때
+    caution: 사람 확인 없이 되풀이해 실행합니다. 최대 반복 횟수를 정하고 권한 설정을 먼저 확인하세요.
+
+  - repo: tigerjk9/skills
+    shelf: mine
+    fork_of: revfactory/skills
+    kind: skill
+    category: 개발 워크플로
+    title: Robin의 Claude Code 스킬
+    note: Robin(revfactory) 님이 만들어 쓰는 Claude Code 스킬 모음입니다. A4 인쇄물 디자인, 한글 파일 변환, 에이전트 팀 리서치, 이미지 생성, 작업 일지 스킬이 들어 있습니다.
+    use: 흑백으로 뽑을 활동지를 만들거나 한 주제를 여러 에이전트로 조사할 때
+    caution: 이미지 생성 스킬은 Gemini, OpenAI, Codex 가운데 해당 서비스의 계정이나 API 키가 필요합니다.
+
+  - repo: tigerjk9/prompt-master
+    shelf: mine
+    fork_of: nidhinjs/prompt-master
+    kind: skill
+    category: 하네스·스킬 제작
+    title: Prompt Master
+    note: 쓰려는 AI 도구에 맞춰 프롬프트를 새로 쓰거나 고쳐 주는 스킬입니다. Claude, ChatGPT 같은 대화형 모델과 코딩 에이전트, 이미지·영상 생성 도구를 다룹니다.
+    use: 같은 요청을 여러 번 고쳐 물어도 원하는 결과가 나오지 않을 때
+    post:
+      title: "AI 프롬프트의 지혜: 교실 효율을 높이는 예리한 질문법"
+      url: /post/prompt-master-ai-efficiency/
+
+  - repo: tigerjk9/puvles-writer-skill
+    shelf: mine
+    fork_of: lifeofpi-ux/puvles-writer-skill
+    kind: skill
+    category: 집필·출판
+    title: 퍼블리스 라이터
+    note: 출판 플랫폼 퍼블리스에서 Claude Code가 책의 목차와 본문을 쓰고 발행하게 하는 스킬입니다. 편집기에 바로 쓰거나, 내 컴퓨터에서 마크다운으로 쓴 뒤 한 번에 올릴 수 있습니다.
+    use: 퍼블리스로 책을 내면서 원고 작성과 등록을 에이전트에게 맡길 때
+    caution: 원격 디버깅 포트를 연 Chrome에 퍼블리스 로그인이 되어 있어야 합니다. 작업이 끝나면 그 Chrome을 닫으세요.
+    post:
+      title: "퍼블리스 라이터 스킬: AI 에이전트의 책 자동 집필"
+      url: /post/puvles-ai-book-writing/
+
+  # ── 써 보고 고른 것 ───────────────────────────────────────────
+  - repo: epoko77-ai/im-not-ai
+    shelf: pick
+    kind: skill
+    category: 한국어 글쓰기
+    note: AI가 쓴 한글을 사람 글처럼 다듬는 윤문 스킬입니다. 번역투, 기계적인 대구, 어색한 어휘를 비롯한 80여 가지 패턴을 찾아 고칩니다. 이 블로그의 한국어 윤문 기준으로 씁니다.
+    use: 가정통신문, 안내문, 블로그 초안을 내보내기 전에 한 번 다듬을 때
 
   - repo: Yeachan-Heo/oh-my-claudecode
     shelf: pick
@@ -141,34 +290,6 @@ items:
     category: 개발 워크플로
     note: 코드 리뷰, QA, 위험 명령 차단, 근거가 붙은 PR까지 다루는 스킬 묶음입니다. 헤드리스 브라우저로 배포한 화면을 직접 열어 확인합니다.
     use: 만든 웹앱을 내보내기 전에 화면 단위로 점검할 때
-
-  - repo: pbakaus/impeccable
-    shelf: pick
-    kind: skill
-    category: 디자인·영상
-    note: polish, bolder, critique, audit 같은 디자인 어휘를 에이전트에게 주는 스킬입니다. AI가 만든 티가 나는 화면을 배포 전에 걸러냅니다.
-    use: 바이브코딩으로 만든 화면이 다 비슷해 보일 때
-    post:
-      title: AI 생성 UI의 고질적 문제를 해결하는 임페커블
-      url: /post/impeccable-ai-ui-design/
-
-  - repo: cathrynlavery/diagram-design
-    shelf: pick
-    kind: skill
-    category: 디자인·영상
-    note: 코딩 에이전트가 HTML과 SVG만으로 에디토리얼 다이어그램을 그리게 하는 스킬입니다. 한 파일로 완결되고 그림자를 쓰지 않습니다.
-    use: 수업 자료나 글에 넣을 개념도를 깔끔하게 뽑을 때
-    post:
-      title: diagram-design, 코딩 에이전트가 그리는 에디토리얼 다이어그램 42종
-      url: /post/ai-diagram-design/
-
-  - repo: revfactory/showreel
-    shelf: pick
-    kind: skill
-    category: 디자인·영상
-    note: 기획, 조사, 대본, 내레이션, 음악, 렌더, 믹싱, 자동 검수까지 한 번에 도는 한국어 모션그래픽 영상 스킬입니다.
-    use: 행사나 수업 소개 영상을 코드로 만들 때
-    caution: 내레이션에 ElevenLabs를 씁니다.
 
   - repo: revfactory/harness
     shelf: pick
