@@ -2,6 +2,7 @@
 title: "AI는 하나하나는 맞히는데, 함께 일어나는 일은 왜 놓칠까?"
 date: 2026-12-28 10:37:07 +0900
 categories: [AI, 교육]
+tags: [AI교육, 연구논문, 상호작용, 과학교육]
 description: "Wen 등(2026)의 더하기 착각 감사."
 permalink: /post/paper-additive-illusion/
 ---

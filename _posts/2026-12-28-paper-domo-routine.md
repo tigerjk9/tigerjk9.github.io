@@ -2,6 +2,7 @@
 title: "아이는 친구라 부르고 부모는 중재자라 부르는 AI는 무엇을 바꿀까?"
 date: 2026-12-28 10:35:07 +0900
 categories: [AI, 교육]
+tags: [AI교육, 연구논문, 루틴, 자기조절]
 description: "Cha 등(2026)의 Domo 3주 배포 연구."
 permalink: /post/paper-domo-routine/
 ---

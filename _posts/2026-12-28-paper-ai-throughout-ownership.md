@@ -2,6 +2,7 @@
 title: "AI를 내내 켜 두면 글은 좋아지고 주인은 흐려질까?"
 date: 2026-12-28 10:33:07 +0900
 categories: [AI, 교육]
+tags: [AI교육, 연구논문, 소유권, 몰입]
 description: "Dahmani 등(2026)의 AI 사용 시점 실험."
 permalink: /post/paper-ai-throughout-ownership/
 ---
