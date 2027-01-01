@@ -1,6 +1,6 @@
 {
  "meta": {
-  "generated_at": "2026-12-31T23:08:43+09:00",
+  "generated_at": "2027-01-01T17:49:38+09:00",
   "categories": [
    "학교 업무",
    "한글 문서",
@@ -106,7 +106,7 @@
    "pushed_at": "2026-12-15",
    "archived": false,
    "stars_base": 4,
-   "stars_base_date": "2026-12-30"
+   "stars_base_date": "2026-12-31"
   },
   {
    "repo": "tigerjk9/Harness-Engineering",
@@ -159,10 +159,10 @@
    "stars": 7,
    "license": "MIT",
    "language": "JavaScript",
-   "pushed_at": "2026-12-31",
+   "pushed_at": "2027-01-01",
    "archived": false,
    "stars_base": 7,
-   "stars_base_date": "2026-12-30"
+   "stars_base_date": "2026-12-31"
   },
   {
    "repo": "tigerjk9/book-publisher-workflow",
@@ -217,7 +217,7 @@
    "pushed_at": "2026-12-18",
    "archived": false,
    "stars_base": 1,
-   "stars_base_date": "2026-12-30"
+   "stars_base_date": "2026-12-31"
   },
   {
    "repo": "tigerjk9/spatial-sound-skill",
@@ -273,7 +273,9 @@
    "license": "MIT",
    "language": "JavaScript",
    "pushed_at": "2026-12-30",
-   "archived": false
+   "archived": false,
+   "stars_base": 1,
+   "stars_base_date": "2026-12-31"
   },
   {
    "repo": "tigerjk9/collect-answers-skill",
@@ -335,7 +337,9 @@
    "license": "MIT",
    "language": "JavaScript",
    "pushed_at": "2026-12-31",
-   "archived": false
+   "archived": false,
+   "stars_base": 0,
+   "stars_base_date": "2026-12-31"
   },
   {
    "repo": "tigerjk9/illusion-factory",
@@ -389,7 +393,9 @@
    "license": "MIT",
    "language": "JavaScript",
    "pushed_at": "2026-12-31",
-   "archived": false
+   "archived": false,
+   "stars_base": 0,
+   "stars_base_date": "2026-12-31"
   },
   {
    "repo": "tigerjk9/source-trace",
@@ -441,7 +447,9 @@
    "license": "MIT",
    "language": "Python",
    "pushed_at": "2027-01-01",
-   "archived": false
+   "archived": false,
+   "stars_base": 0,
+   "stars_base_date": "2026-12-31"
   },
   {
    "repo": "tigerjk9/camera-stand-in",
@@ -504,6 +512,72 @@
    "license": "MIT",
    "language": "JavaScript",
    "pushed_at": "2027-01-01",
+   "archived": false,
+   "stars_base": 0,
+   "stars_base_date": "2026-12-31"
+  },
+  {
+   "repo": "tigerjk9/lesson-cut",
+   "fork_of": "",
+   "fork_of_url": "",
+   "fork_note": "",
+   "shelf": "mine",
+   "kind": "skill",
+   "category": "디자인·영상",
+   "title": "수업 영상 편집",
+   "note": "40분 수업 녹화를 누가 볼지에 맞춰 짧게 줄이고, 학생 얼굴을 가린 뒤 완성된 영상에 남은 얼굴이 없는지 다시 찾는 스킬입니다. 장면은 선생님이 화면에서 고르고, 자막 달기와 이름 지우기까지 내 컴퓨터에서 합니다.",
+   "use": "수업 나눔이나 학부모 공개에 쓸 짧은 영상을 수업 녹화에서 만들 때",
+   "caution": "돌아선 얼굴이나 아주 작은 얼굴은 놓칠 수 있어, 나누기 전에 끝까지 한 번 직접 보아야 합니다. 목소리와 옷은 그대로 남고, 얼굴을 가려도 동의 절차는 따로 밟아야 합니다. 받아 적은 말과 얼굴을 가린 사진은 Claude가 읽습니다. 실제 교실에서 찍은 영상과 맥, 윈도에서는 아직 시험하지 못했습니다.",
+   "post": null,
+   "links": [],
+   "detail": [
+    {
+     "title": "영상 하나가 나오기까지",
+     "list": [
+      "수업의 말을 받아 적고 도입, 활동, 발표, 정리로 나눕니다.",
+      "볼 사람에 맞춰 장면을 권하고 까닭을 한 문장씩 적습니다.",
+      "선생님이 브라우저에서 장면을 보며 넣고 빼고 길이를 맞춥니다.",
+      "고른 장면을 다른 도구로 한 번 더 들어, 두 번 들은 것이 다른 곳만 모아 자막을 고칩니다.",
+      "머리를 통째로 가리고, 완성된 영상에서 남은 얼굴을 다시 찾습니다."
+     ],
+     "image": {
+      "src": "/assets/lesson-cut-1.jpg",
+      "alt": "장면을 고르는 화면. 왼쪽에 영상과 받아 적은 말이, 오른쪽에 수업 장면 목록이 있고 고른 장면은 노란색으로 칠해져 있다",
+      "caption": "장면을 고르는 화면입니다. 노란 곳만 영상에 들어갑니다."
+     }
+    },
+    {
+     "title": "같은 수업도 볼 사람에 따라 달라집니다",
+     "text": "수업 나눔용은 생각을 일으킨 질문, 학생의 답과 그 답을 받은 교사의 말을 고릅니다. 학부모용은 아이들이 설명하고 만드는 장면을 고르고, 꾸중을 듣거나 답을 몰라 난처한 장면은 뺍니다. 한 수업에서 여러 편을 만들 수 있습니다."
+    },
+    {
+     "title": "가리고, 다시 찾습니다",
+     "text": "걸어 다니는 사람을 따라가며 가립니다. 완성된 영상은 얼굴 찾는 도구 둘이 처음부터 다시 봅니다. 가리개가 생기기 직전과 사라진 직후처럼 놓치기 쉬운 순간은 사진으로 모아 줍니다. 이름표나 칠판의 이름처럼 더 가릴 곳은 영상 위에 네모를 그려 알려 주면 됩니다. 이름 목록을 주면 자막에서 이름을 지우고 그 순간의 소리도 끕니다.",
+     "image": {
+      "src": "/assets/lesson-cut-2.jpg",
+      "alt": "강의실에 앉은 네 사람의 머리가 모두 네모 조각으로 가려져 있고, 왼쪽 위에 모둠 발표라는 장면 이름이, 아래에 한국어 자막이 있다",
+      "caption": "공개된 강의실 영상(Intel IoT DevKit sample videos, CC BY 4.0)에 가리개와 자막을 더한 것입니다."
+     }
+    },
+    {
+     "title": "걸리는 시간과 필요한 것",
+     "text": "Python 3.10 이상이 있어야 합니다. 처음에 도구를 0.8GB 내려받고 디스크는 1.8GB를 씁니다. 그래픽 카드 없는 컴퓨터에서 40분 영상을 받아 적는 데 7분, 영상을 완성하는 데는 만들 길이의 두세 배가 걸렸습니다."
+    },
+    {
+     "title": "설치한 뒤 이렇게 시켜 보세요",
+     "code": "npx skills add tigerjk9/lesson-cut",
+     "list": [
+      "이 수업 녹화로 수업 나눔 때 보여 줄 5분짜리 만들어 줘. 학생 얼굴은 다 가려 줘.",
+      "같은 수업으로 학부모용 1분짜리도 만들어 줘.",
+      "자르지 말고 얼굴만 가려 줘."
+     ]
+    }
+   ],
+   "url": "https://github.com/tigerjk9/lesson-cut",
+   "stars": 0,
+   "license": "MIT",
+   "language": "Python",
+   "pushed_at": "2027-01-01",
    "archived": false
   },
   {
@@ -554,8 +628,8 @@
    "language": "TypeScript",
    "pushed_at": "2026-04-01",
    "archived": false,
-   "stars_base": 3432,
-   "stars_base_date": "2026-12-30"
+   "stars_base": 3441,
+   "stars_base_date": "2026-12-31"
   },
   {
    "repo": "tigerjk9/hangeul-gosu",
@@ -600,7 +674,7 @@
    "pushed_at": "2026-12-15",
    "archived": false,
    "stars_base": 191,
-   "stars_base_date": "2026-12-30"
+   "stars_base_date": "2026-12-31"
   },
   {
    "repo": "tigerjk9/k-skill",
@@ -646,8 +720,8 @@
    "language": "JavaScript",
    "pushed_at": "2026-04-01",
    "archived": false,
-   "stars_base": 8784,
-   "stars_base_date": "2026-12-30"
+   "stars_base": 8789,
+   "stars_base_date": "2026-12-31"
   },
   {
    "repo": "tigerjk9/korean-law-mcp",
@@ -692,8 +766,8 @@
    "language": "TypeScript",
    "pushed_at": "2026-04-01",
    "archived": false,
-   "stars_base": 3101,
-   "stars_base_date": "2026-12-30"
+   "stars_base": 3106,
+   "stars_base_date": "2026-12-31"
   },
   {
    "repo": "tigerjk9/fluent-korean",
@@ -737,8 +811,8 @@
    "language": "",
    "pushed_at": "2026-08-21",
    "archived": false,
-   "stars_base": 1615,
-   "stars_base_date": "2026-12-30"
+   "stars_base": 1618,
+   "stars_base_date": "2026-12-31"
   },
   {
    "repo": "tigerjk9/korean-report-skills",
@@ -789,7 +863,7 @@
    "pushed_at": "2026-08-16",
    "archived": false,
    "stars_base": 102,
-   "stars_base_date": "2026-12-30"
+   "stars_base_date": "2026-12-31"
   },
   {
    "repo": "tigerjk9/superpowers",
@@ -832,8 +906,8 @@
    "language": "Shell",
    "pushed_at": "2026-03-17",
    "archived": false,
-   "stars_base": 345647,
-   "stars_base_date": "2026-12-30"
+   "stars_base": 346454,
+   "stars_base_date": "2026-12-31"
   },
   {
    "repo": "tigerjk9/impeccable",
@@ -884,8 +958,8 @@
    "language": "Rust",
    "pushed_at": "2026-04-07",
    "archived": false,
-   "stars_base": 133158,
-   "stars_base_date": "2026-12-30"
+   "stars_base": 134494,
+   "stars_base_date": "2026-12-31"
   },
   {
    "repo": "tigerjk9/diagram-design",
@@ -933,8 +1007,8 @@
    "language": "HTML",
    "pushed_at": "2026-10-01",
    "archived": false,
-   "stars_base": 84739,
-   "stars_base_date": "2026-12-30"
+   "stars_base": 84954,
+   "stars_base_date": "2026-12-31"
   },
   {
    "repo": "tigerjk9/showreel",
@@ -980,7 +1054,7 @@
    "pushed_at": "2026-10-11",
    "archived": false,
    "stars_base": 89,
-   "stars_base_date": "2026-12-30"
+   "stars_base_date": "2026-12-31"
   },
   {
    "repo": "tigerjk9/code-video",
@@ -1028,7 +1102,9 @@
    "license": "MIT",
    "language": "Python",
    "pushed_at": "2026-09-29",
-   "archived": false
+   "archived": false,
+   "stars_base": 73,
+   "stars_base_date": "2026-12-31"
   },
   {
    "repo": "tigerjk9/html-anything",
@@ -1073,7 +1149,9 @@
    "license": "Apache-2.0",
    "language": "TypeScript",
    "pushed_at": "2026-09-15",
-   "archived": false
+   "archived": false,
+   "stars_base": 21850,
+   "stars_base_date": "2026-12-31"
   },
   {
    "repo": "tigerjk9/ui-ux-pro-max-skill",
@@ -1122,7 +1200,9 @@
    "license": "MIT",
    "language": "Python",
    "pushed_at": "2026-03-28",
-   "archived": false
+   "archived": false,
+   "stars_base": 177126,
+   "stars_base_date": "2026-12-31"
   },
   {
    "repo": "tigerjk9/claude-hud",
@@ -1162,7 +1242,9 @@
    "license": "MIT",
    "language": "JavaScript",
    "pushed_at": "2026-03-15",
-   "archived": false
+   "archived": false,
+   "stars_base": 29464,
+   "stars_base_date": "2026-12-31"
   },
   {
    "repo": "tigerjk9/andrej-karpathy-skills",
@@ -1206,7 +1288,9 @@
    "license": "",
    "language": "",
    "pushed_at": "2026-02-16",
-   "archived": false
+   "archived": false,
+   "stars_base": 244246,
+   "stars_base_date": "2026-12-31"
   },
   {
    "repo": "tigerjk9/ralph-loop-quickstart",
@@ -1250,7 +1334,9 @@
    "license": "",
    "language": "Shell",
    "pushed_at": "2026-01-21",
-   "archived": false
+   "archived": false,
+   "stars_base": 163,
+   "stars_base_date": "2026-12-31"
   },
   {
    "repo": "tigerjk9/skills",
@@ -1296,7 +1382,9 @@
    "license": "",
    "language": "Python",
    "pushed_at": "2026-05-05",
-   "archived": false
+   "archived": false,
+   "stars_base": 164,
+   "stars_base_date": "2026-12-31"
   },
   {
    "repo": "tigerjk9/prompt-master",
@@ -1339,7 +1427,9 @@
    "license": "MIT",
    "language": "",
    "pushed_at": "2026-04-28",
-   "archived": false
+   "archived": false,
+   "stars_base": 17626,
+   "stars_base_date": "2026-12-31"
   },
   {
    "repo": "tigerjk9/puvles-writer-skill",
@@ -1381,7 +1471,9 @@
    "license": "",
    "language": "JavaScript",
    "pushed_at": "2026-09-16",
-   "archived": false
+   "archived": false,
+   "stars_base": 1,
+   "stars_base_date": "2026-12-31"
   },
   {
    "repo": "epoko77-ai/im-not-ai",
@@ -1427,8 +1519,8 @@
    "language": "Python",
    "pushed_at": "2026-12-15",
    "archived": false,
-   "stars_base": 7221,
-   "stars_base_date": "2026-12-30"
+   "stars_base": 7238,
+   "stars_base_date": "2026-12-31"
   },
   {
    "repo": "Yeachan-Heo/oh-my-claudecode",
@@ -1475,8 +1567,8 @@
    "language": "JavaScript",
    "pushed_at": "2026-12-31",
    "archived": false,
-   "stars_base": 41469,
-   "stars_base_date": "2026-12-30"
+   "stars_base": 41484,
+   "stars_base_date": "2026-12-31"
   },
   {
    "repo": "garrytan/gstack",
@@ -1517,8 +1609,8 @@
    "language": "TypeScript",
    "pushed_at": "2026-12-31",
    "archived": false,
-   "stars_base": 146436,
-   "stars_base_date": "2026-12-30"
+   "stars_base": 146656,
+   "stars_base_date": "2026-12-31"
   },
   {
    "repo": "revfactory/harness",
@@ -1564,8 +1656,8 @@
    "language": "JavaScript",
    "pushed_at": "2026-12-15",
    "archived": false,
-   "stars_base": 9489,
-   "stars_base_date": "2026-12-30"
+   "stars_base": 9491,
+   "stars_base_date": "2026-12-31"
   },
   {
    "repo": "anthropics/skills",
@@ -1610,12 +1702,12 @@
    "language": "Python",
    "pushed_at": "2026-12-22",
    "archived": false,
-   "stars_base": 213556,
-   "stars_base_date": "2026-12-30"
+   "stars_base": 213953,
+   "stars_base_date": "2026-12-31"
   }
  ],
  "tuilders": {
-  "fetched_at": "2026-12-31",
+  "fetched_at": "2027-01-01",
   "items": [
    {
     "title": "한글 데스크톱 스킬",
@@ -1633,7 +1725,7 @@
     "recommend": 1,
     "url": "https://tuilders.com/assets/grill-me",
     "repo": "mattpocock/skills",
-    "stars": 361828
+    "stars": 363238
    },
    {
     "title": "safe-anything · 배포 전 API 키 유출·보안 구멍을 찾아주는 로컬 스캐너",
@@ -1669,7 +1761,7 @@
     "recommend": 2,
     "url": "https://tuilders.com/assets/universal-lpc",
     "repo": "LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator",
-    "stars": 2348
+    "stars": 2350
    },
    {
     "title": "PixelLab · 픽셀 아트 MCP",
