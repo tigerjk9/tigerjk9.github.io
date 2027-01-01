@@ -303,6 +303,86 @@ html[data-theme="light"] .side-more:visited { color: #0969da; }
 
 html[data-theme="light"] .tax-list time { color: #6b7280; }
 
+/* 카테고리·태그 페이지 접기 (assets/js/taxonomy-fold.js).
+   글 목록은 HTML에 다 있고, 스크립트가 .tax-ready를 붙인 뒤에만 접힌다. */
+.tax-ready {
+  .taxonomy__section.is-away,
+  .taxonomy__section:not(.is-open) .back-to-top { display: none; }
+
+  &:not(.is-all):not(.is-filtering) .taxonomy__index > li.is-away,
+  &.is-filtering .taxonomy__index > li.is-miss { display: none; }
+
+  @each $n in 3, 4, 5 {
+    &.tax-fold--#{$n} .taxonomy__section.is-folded {
+      .entries-list > .list__item:nth-child(n + #{$n + 1}),
+      .tax-list > li:nth-child(n + #{$n + 1}) { display: none; }
+    }
+  }
+
+  .taxonomy__section { margin-bottom: 1.1em; padding-bottom: 0.9em; }
+  .taxonomy__section + .taxonomy__section { margin-top: 1.1em; }
+  .taxonomy__index { margin-bottom: 0.6em; }
+}
+
+.archive__subtitle .taxonomy__count {
+  margin-left: 0.35em;
+  font-size: 0.72em;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.tax-more,
+.tax-next,
+.tax-all {
+  display: inline-block;
+  margin: 0.5em 0 0;
+  padding: 0.4em 1em;
+  border: 1px solid rgba(128, 128, 128, 0.35);
+  border-radius: 999px;
+  background: none;
+  color: #8ab4f8;
+  font: inherit;
+  font-size: 0.78em;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+
+  &:hover { border-color: currentColor; }
+  &:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+}
+.tax-all { margin: 0 0 1.6em; }
+.tax-next { display: block; margin: 1.6em auto 0; padding: 0.6em 1.4em; font-size: 0.85em; }
+
+.tax-filter {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 1.2em 0 0;
+  padding: 0.65em 0.9em;
+  border: 1px solid rgba(128, 128, 128, 0.4);
+  border-radius: 10px;
+  background: rgba(128, 128, 128, 0.06);
+  color: inherit;
+  font: inherit;
+  font-size: 0.9em;
+  box-shadow: none;
+  outline: none;
+
+  &:focus { border-color: #8ab4f8; box-shadow: 0 0 0 3px rgba(138, 180, 248, 0.2); }
+}
+.tax-none { margin: 0.8em 0 1.6em; font-size: 0.85em; color: #8b949e; }
+.tax-none[hidden], .tax-all[hidden] { display: none; }
+
+html[data-theme="light"] {
+  .tax-more, .tax-next, .tax-all { color: #0969da; }
+  .tax-filter:focus { border-color: #0969da; box-shadow: 0 0 0 3px rgba(9, 105, 218, 0.15); }
+  .tax-none { color: #6b7280; }
+}
+
+@media (max-width: 600px) {
+  .tax-filter { font-size: 16px; }
+}
+
 /* --- 사이드바 섹션 접기/펼치기 --- */
 
 .sidebar-section {

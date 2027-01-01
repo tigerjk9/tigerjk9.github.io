@@ -2,10 +2,14 @@
   글 많은 순으로 색인과 섹션을 낸다. 전에는 (1..최대 글 수) × 전체 분류 이중 반복이라
   반복마다 찍히는 줄바꿈·들여쓰기만 태그 페이지에서 13MB였다(전체 18MB).
   "100000+글수|이름"을 정렬해 한 번만 돈다. compact=true면 글을 제목·날짜 한 줄로 낸다.
+  글 목록은 전부 HTML에 두고(뇌 지도가 여기서 선을 센다) assets/js/taxonomy-fold.js가 접는다.
+  fold_posts: 분류마다 먼저 보일 글 수(3~5), fold_sections: 처음 보일 분류 수(0이면 전부),
+  fold_index: 색인에 먼저 보일 분류 수(0이면 전부). 스크립트가 꺼져 있으면 전부 펼쳐진 채다.
 {%- endcomment -%}
 {%- capture pt_raw -%}{%- for item in include.taxonomies -%}{{ item[1].size | plus: 100000 }}|{{ item[0] }};;{%- endfor -%}{%- endcapture -%}
 {%- assign pt_items = pt_raw | split: ';;' | sort | reverse -%}
 {%- assign entries_layout = page.entries_layout | default: 'list' -%}
+<div class="tax-fold" id="tax-fold" data-word="{{ include.fold_word | default: '분류' }}" data-posts="{{ include.fold_posts | default: 5 }}" data-sections="{{ include.fold_sections | default: 0 }}" data-index="{{ include.fold_index | default: 0 }}">
 <ul class="taxonomy__index">
   {%- for pt_item in pt_items -%}
     {%- assign pt_pair = pt_item | split: '|' -%}
@@ -17,7 +21,7 @@
   {%- assign pt_name = pt_pair[1] -%}
   {%- assign pt_posts = include.taxonomies[pt_name] -%}
   <section id="{{ pt_name | slugify }}" class="taxonomy__section">
-    <h2 class="archive__subtitle">{{ pt_name }}</h2>
+    <h2 class="archive__subtitle">{{ pt_name }} <span class="taxonomy__count">{{ pt_pair[0] | minus: 100000 }}</span></h2>
     {%- if include.compact %}
     <ul class="tax-list">
       {%- for post in pt_posts %}
@@ -34,3 +38,4 @@
     <a href="#page-title" class="back-to-top">{{ site.data.ui-text[site.locale].back_to_top | default: 'Back to Top' }} &uarr;</a>
   </section>
 {% endfor %}
+</div>
