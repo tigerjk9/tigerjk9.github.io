@@ -9,7 +9,7 @@ description: "직접 만들고, 포크하고, 골라 쓰는 에이전트 스킬,
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap">
 <style>
-  /* ===== 스킬 라이브러리 — 리서치 허브와 같은 토큰·카드·읽기 패널, 얼굴은 책꽂이, 모든 셀렉터 #sl-app 스코프 ===== */
+  /* ===== 스킬 라이브러리 — 리서치 허브와 같은 토큰·카드·읽기 패널, 얼굴은 작업 흐름 지도, 모든 셀렉터 #sl-app 스코프 ===== */
   #sl-app {
     --sl-card: #262c37;
     --sl-border: rgba(240,246,252,0.09);
@@ -73,46 +73,49 @@ description: "직접 만들고, 포크하고, 골라 쓰는 에이전트 스킬,
   }
   #sl-app .sl-sub { font-size: .98rem; color: var(--sl-muted); margin: 0; line-height: 1.75; max-width: 34em; text-wrap: pretty; }
   #sl-app .sl-sub b { color: var(--sl-text); font-weight: 700; font-variant-numeric: tabular-nums; }
-  #sl-app .sl-key { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; font-size: .76rem; color: var(--sl-faint); }
-  #sl-app .sl-key i { display: inline-block; width: 7px; height: 13px; border-radius: 2px; margin-right: 6px; vertical-align: -2px; background: var(--c); }
+  #sl-app .sl-key { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0; font-size: .76rem; color: var(--sl-faint); }
+  #sl-app .sl-key i { display: inline-block; width: 18px; height: 11px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; box-sizing: border-box; }
+  #sl-app .sl-key .sl-mine i { background: var(--sl-mine); }
+  #sl-app .sl-key .sl-fork i { border: 1.5px solid var(--sl-fork); }
+  #sl-app .sl-key .sl-pick i { border: 1px solid var(--sl-border-strong); background: var(--sl-chip); }
 
-  /* ── 책꽂이 — 책등 하나가 스킬 하나, 키는 별 수(로그) ── */
-  #sl-app .sl-case { position: relative; margin-top: 26px; }
-  #sl-app .sl-books { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; min-height: 268px; padding-top: 12px; box-sizing: border-box; }
-  #sl-app .sl-bay { flex: 0 0 auto; }
-  #sl-app .sl-bay-books { display: flex; align-items: flex-end; gap: 3px; min-height: 40px; }
-  #sl-app .sl-spine {
-    --c: var(--sl-pick);
-    position: relative; flex: none; width: 27px; height: var(--h, 120px); margin: 0; padding: 9px 0 14px; box-sizing: border-box;
-    background: var(--c); color: var(--sl-spine-ink); border: 0; border-radius: 3px 3px 1px 1px; cursor: pointer; overflow: hidden;
-    display: flex; align-items: center; justify-content: flex-start;
-    /* 한글을 세워 쓰면 세로 자폭이 없는 글꼴에서 글자가 겹친다. 통째로 눕힌다 */
-    writing-mode: vertical-rl; text-orientation: sideways; font-size: 12px; font-weight: 600; line-height: 27px; letter-spacing: 0; text-align: left;
-    transform-origin: 50% 100%; transition: transform .16s cubic-bezier(.16,1,.3,1), opacity .2s;
+  /* ── 작업 흐름 지도 — 일의 순서대로 놓은 칸, 이름표 하나가 스킬 하나 ── */
+  #sl-app .sl-flow { position: relative; display: grid; gap: 0 26px; margin-top: 26px; }
+  /* 단계를 꿰는 오로라 실 */
+  #sl-app .sl-flow::before { content: ''; position: absolute; left: 0; right: 0; top: 13px; height: 2px; background: var(--sl-aurora); border-radius: 2px; }
+  #sl-app .sl-stage { position: relative; min-width: 0; }
+  #sl-app .sl-stage-head { position: relative; display: inline-flex; align-items: center; gap: 9px; height: 28px; margin: 0 0 14px; padding-right: 12px; background: var(--sl-bg, #252a34); }
+  #sl-app .sl-stage-no {
+    flex: none; width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+    background: rgb(var(--n)); color: var(--sl-spine-ink); font-size: .8rem; font-weight: 800; font-variant-numeric: tabular-nums;
   }
-  #sl-app .sl-spine span { display: block; max-height: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  #sl-app .sl-spine::after { content: ''; position: absolute; left: 0; right: 0; bottom: 7px; height: 1px; background: currentColor; opacity: .45; }
-  #sl-app .sl-mine { --c: var(--sl-mine); }
-  #sl-app .sl-fork { --c: var(--sl-fork); }
-  #sl-app .sl-pick { --c: var(--sl-pick); }
-  /* 별 수를 아직 모르는 책은 빈 책등 — 짧다고 별이 적은 것으로 읽히지 않게 */
-  #sl-app .sl-spine.is-unk { background: none; color: var(--c); box-shadow: inset 0 0 0 1.5px var(--c); }
-  #sl-app .sl-spine:hover, #sl-app .sl-spine:focus-visible, #sl-app .sl-spine.is-on { transform: translateY(-9px); }
-  #sl-app .sl-spine:focus-visible { outline: 2px solid var(--sl-text); outline-offset: 1px; }
-  #sl-app .sl-spine.is-off { opacity: .16; }
-  #sl-app .sl-bay-label {
-    display: block; width: 100%; min-width: max-content; margin: 0; padding: 7px 0 0; text-align: left; cursor: pointer;
-    background: none; border: 0; border-top: 2px solid var(--sl-border-strong); border-radius: 0;
-    font-size: .74rem; line-height: 1.4; color: var(--sl-faint); white-space: nowrap; transition: color .15s, border-color .15s;
+  #sl-app .sl-stage-name { font-family: var(--sl-serif); font-size: 1.06rem; font-weight: 700; letter-spacing: -0.02em; color: var(--sl-text); white-space: nowrap; }
+  #sl-app .sl-lane + .sl-lane { margin-top: 13px; }
+  #sl-app .sl-lane-label {
+    display: inline-block; margin: 0 0 6px; padding: 2px 0; background: none; border: 0; border-radius: 0; cursor: pointer;
+    font-size: .74rem; line-height: 1.4; color: var(--sl-faint); white-space: nowrap; box-shadow: inset 0 -1px 0 transparent; transition: color .15s, box-shadow .15s;
   }
-  #sl-app .sl-bay-label:hover { color: var(--sl-text); }
-  #sl-app .sl-bay-label.is-on { color: var(--sl-text); font-weight: 700; border-top-color: var(--sl-accent); }
-  #sl-app .sl-tip {
-    position: absolute; z-index: 5; pointer-events: none; max-width: 270px;
-    background: var(--sl-text); color: var(--sl-bg, #252a34); border-radius: 7px; padding: 7px 10px;
-    font-size: .8rem; font-weight: 600; line-height: 1.45; box-shadow: var(--sl-shadow);
+  #sl-app .sl-lane-label:hover { color: var(--sl-text); }
+  #sl-app .sl-lane-label.is-on { color: var(--sl-text); font-weight: 700; box-shadow: inset 0 -2px 0 var(--sl-accent); }
+  #sl-app .sl-tiles { display: flex; flex-wrap: wrap; gap: 6px; }
+  #sl-app .sl-stage.is-slim .sl-tiles { flex-direction: column; align-items: flex-start; }
+  #sl-app .sl-tile {
+    max-width: 100%; margin: 0; padding: .4em .72em; box-sizing: border-box; cursor: pointer; text-align: left;
+    background: var(--sl-chip); color: var(--sl-muted); border: 1px solid var(--sl-border); border-radius: 7px;
+    font-size: .84rem; font-weight: 500; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    transition: transform .14s cubic-bezier(.16,1,.3,1), opacity .2s, border-color .15s, color .15s;
   }
-  #sl-app .sl-tip small { display: block; font-weight: 500; opacity: .7; font-size: .9em; font-variant-numeric: tabular-nums; }
+  #sl-app .sl-tile.sl-fork { background: none; color: var(--sl-text); border: 1.5px solid var(--sl-fork); font-weight: 600; }
+  #sl-app .sl-tile.sl-fork.is-mod { background: color-mix(in srgb, var(--sl-fork) 22%, transparent); }
+  #sl-app .sl-tile.sl-mine { background: var(--sl-mine); color: var(--sl-spine-ink); border-color: transparent; font-size: .95rem; font-weight: 700; padding: .42em .8em; }
+  #sl-app .sl-tile:hover, #sl-app .sl-tile.is-on { transform: translateY(-2px); color: var(--sl-text); border-color: var(--sl-accent); }
+  #sl-app .sl-tile.sl-mine:hover, #sl-app .sl-tile.sl-mine.is-on { color: var(--sl-spine-ink); border-color: transparent; filter: brightness(1.08); }
+  #sl-app .sl-tile.is-off { opacity: .2; }
+  #sl-app .sl-cap { margin: 18px 0 0; min-height: 1.6em; font-size: .88rem; line-height: 1.6; color: var(--sl-faint); }
+  #sl-app .sl-cap b { color: var(--sl-text); font-weight: 700; margin-right: .6em; }
+  #sl-app .sl-cap span { color: var(--sl-muted); }
+  #sl-app .sl-cap small { margin-left: .7em; font-size: .92em; color: var(--sl-amber); font-variant-numeric: tabular-nums; }
+  @media (hover: none) { #sl-app .sl-cap { display: none; } }
 
   /* ── 찾기 ── */
   #sl-app .sl-controls {
@@ -134,8 +137,13 @@ description: "직접 만들고, 포크하고, 골라 쓰는 에이전트 스킬,
   }
   #sl-app .sl-seg button:hover { color: var(--sl-text); }
   #sl-app .sl-seg button.is-on { color: var(--sl-text); font-weight: 700; box-shadow: inset 0 -2px 0 var(--sl-accent); }
-  #sl-app .sl-status { display: flex; align-items: center; gap: 8px; margin: .6em 0 0; font-size: .86rem; color: var(--sl-muted); min-height: 1.8em; }
+  #sl-app .sl-status { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: .6em 0 0; font-size: .86rem; color: var(--sl-muted); min-height: 1.8em; }
   #sl-app .sl-status b { color: var(--sl-accent); font-weight: 800; font-variant-numeric: tabular-nums; }
+  #sl-app .sl-sits { display: flex; flex-wrap: wrap; gap: 2px 4px; margin-left: auto; }
+  #sl-app .sl-sit { background: none; border: 0; border-radius: 6px; margin: 0; padding: .2em .5em; color: var(--sl-faint); font-size: .84rem; line-height: 1.5; cursor: pointer; }
+  #sl-app .sl-sit::before { content: '#'; opacity: .6; }
+  #sl-app .sl-sit:hover { color: var(--sl-accent); }
+  #sl-app .sl-sit.is-on { color: var(--sl-accent); font-weight: 700; }
   #sl-app .sl-chip {
     display: inline-flex; gap: 6px; background: var(--sl-accent-soft); border: 1px solid var(--sl-accent-line); color: var(--sl-accent);
     font-size: .79rem; font-weight: 600; line-height: 1.5; padding: .2em .7em; margin: 0; border-radius: 999px; cursor: pointer;
@@ -258,19 +266,25 @@ description: "직접 만들고, 포크하고, 골라 쓰는 에이전트 스킬,
   #sl-app .sl-near small { margin-left: auto; color: var(--sl-faint); font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
   #sl-app .sl-near button:hover { color: var(--sl-accent); }
 
+  #sl-app button:focus:not(:focus-visible) { outline: none; }
   #sl-app button:focus-visible, #sl-app .sl-btn:focus-visible { outline: 2px solid var(--sl-accent); outline-offset: 2px; }
 
-  @media (max-width: 1180px) {
-    #sl-app .sl-books { overflow-x: auto; justify-content: flex-start; scrollbar-width: none; }
-    #sl-app .sl-books::-webkit-scrollbar { display: none; }
+  /* 좁은 화면에서는 실이 세로로 서고 단계가 아래로 쌓인다 */
+  @media (max-width: 860px) {
+    #sl-app .sl-flow { grid-template-columns: minmax(0, 1fr) !important; gap: 20px 0; }
+    #sl-app .sl-flow::before { left: 13px; right: auto; top: 0; bottom: 0; width: 2px; height: auto; background: linear-gradient(180deg, rgba(var(--sl-a1),.95), rgba(var(--sl-a2),.8) 34%, rgba(var(--sl-a3),.8) 66%, rgba(var(--sl-a4),.95)); }
+    #sl-app .sl-stage-head { background: none; margin-bottom: 10px; }
+    #sl-app .sl-stage-no { box-shadow: 0 0 0 4px var(--sl-bg, #252a34); }
+    #sl-app .sl-lane { padding-left: 40px; }
+    #sl-app .sl-stage.is-slim .sl-tiles { flex-direction: row; }
   }
   @media (max-width: 600px) {
     #sl-app { padding: 1em .9em 3.5em; }
     #sl-app .sl-hero { padding: .6em 0 1.1em; }
     #sl-app .sl-hero h1 { font-size: 1.6rem; }
     #sl-app .sl-sub { font-size: .92rem; }
-    #sl-app .sl-case { margin: 16px -.9em 0; }
-    #sl-app .sl-books { padding: 12px .9em 0; min-height: 0; }
+    #sl-app .sl-flow { margin-top: 18px; }
+    #sl-app .sl-sits { margin-left: 0; flex-basis: 100%; }
     #sl-app .sl-controls { margin: .6em -.9em 0; padding: .6em .9em; }
     #sl-app .sl-search { flex-basis: 100%; font-size: 16px; }
     #sl-app .sl-seg { padding-left: 0; border-left: 0; }
@@ -292,13 +306,11 @@ description: "직접 만들고, 포크하고, 골라 쓰는 에이전트 스킬,
         <p class="sl-sub">직접 만들고, 포크하고, 골라 쓰는 에이전트 스킬 <b id="sl-total">…</b>개.</p>
       </div>
       <p class="sl-key" aria-hidden="true">
-        <span class="sl-mine"><i></i>직접 만든 것</span><span class="sl-fork"><i></i>포크해 둔 것</span><span class="sl-pick"><i></i>써 보고 고른 것</span><span>높이는 GitHub 별 수</span>
+        <span class="sl-mine"><i></i>직접 만든 것</span><span class="sl-fork"><i></i>포크해 둔 것</span><span class="sl-pick"><i></i>써 보고 고른 것</span>
       </p>
     </div>
-    <div class="sl-case" id="sl-case">
-      <div class="sl-books" id="sl-books" role="group" aria-label="분류별로 꽂은 스킬. 책등 하나가 스킬 하나"></div>
-      <div class="sl-tip" id="sl-tip" hidden></div>
-    </div>
+    <div class="sl-flow" id="sl-flow" role="group" aria-label="일의 순서대로 놓은 스킬 지도"></div>
+    <p class="sl-cap" id="sl-cap" aria-hidden="true"></p>
   </header>
 
   <div class="sl-controls">
@@ -312,7 +324,7 @@ description: "직접 만들고, 포크하고, 골라 쓰는 에이전트 스킬,
         <button type="button" data-group="pick" aria-pressed="false">고른 것</button>
       </div>
     </div>
-    <div class="sl-status"><span id="sl-count" role="status" aria-live="polite"></span><button type="button" class="sl-chip" id="sl-chip" hidden></button></div>
+    <div class="sl-status"><span id="sl-count" role="status" aria-live="polite"></span><button type="button" class="sl-chip" id="sl-chip" hidden></button><span class="sl-sits" id="sl-sits" role="group" aria-label="쓰는 상황으로 찾기"></span></div>
   </div>
 
   <section class="sl-shelf" id="sl-shelf-own">
@@ -364,7 +376,8 @@ description: "직접 만들고, 포크하고, 골라 쓰는 에이전트 스킬,
   if (!app) return;
   var $ = function (id) { return document.getElementById(id); };
   var GROUPS = ['mine', 'fork', 'pick'];
-  var DATA = [], VIEW = [], BY = {}, TU = null, CATS = [], KINDS = {}, GEN = '';
+  var DATA = [], VIEW = [], BY = {}, TU = null, CATS = [], FLOW = [], KINDS = {}, GEN = '';
+  var CAP0 = '이름표에 올리면 쓰는 상황이 보입니다.';
   var cat = '', group = '', query = '', current = null, pushed = false, lastFocus = null;
   var STALE_DAYS = 180;
 
@@ -404,37 +417,57 @@ description: "직접 만들고, 포크하고, 골라 쓰는 에이전트 스킬,
   function originUrl(p) { return p.fork_of_url || 'https://github.com/' + p.fork_of; }
   function linkOf(p) { return p ? '?s=' + encodeURIComponent(p.repo) : location.pathname; }
 
-  // ── 책꽂이 ──
-  function height(p) { return Math.round(118 + 23 * Math.log(1 + (p.stars || 0)) / Math.LN10); }
-  function buildBooks() {
-    $('sl-books').innerHTML = CATS.map(function (c) {
-      var list = DATA.filter(function (p) { return p.category === c; });
-      if (!list.length) return '';
-      return '<div class="sl-bay"><div class="sl-bay-books">' + list.map(function (p) {
-        return '<button type="button" class="sl-spine sl-' + p.group + (known(p.stars) ? '' : ' is-unk') + '" style="--h:' + height(p) + 'px" data-open="' + esc(p.repo) + '" aria-label="' + esc(p.title) + '"><span>' + esc(p.title) + '</span></button>';
-      }).join('') + '</div><button type="button" class="sl-bay-label" aria-pressed="false" data-cat="' + esc(c) + '">' + esc(c) + '</button></div>';
-    }).join('');
+  // ── 작업 흐름 지도 ──
+  function tileHTML(p) {
+    return '<button type="button" class="sl-tile sl-' + p.group + (p.fork_note ? ' is-mod' : '') + '" data-open="' + esc(p.repo) + '">' + esc(p.title) + '</button>';
   }
-  function syncBooks() {
-    app.querySelectorAll('.sl-spine').forEach(function (b) {
+  function buildFlow() {
+    var used = {}, cols = [];
+    var stages = FLOW.map(function (st) { return { name: st.name, cats: (st.categories || []).filter(function (c) { used[c] = 1; return true; }) }; });
+    var rest = CATS.filter(function (c) { return !used[c]; });           // 단계에 안 넣은 분류도 빠뜨리지 않는다
+    if (rest.length) stages.push({ name: FLOW.length ? '그 밖' : '전체', cats: rest });
+    $('sl-flow').innerHTML = stages.map(function (st, i) {
+      var n = 0;
+      var lanes = st.cats.map(function (c) {
+        var list = DATA.filter(function (p) { return p.category === c; });
+        if (!list.length) return '';
+        n += list.length;
+        return '<div class="sl-lane"><button type="button" class="sl-lane-label" aria-pressed="false" data-cat="' + esc(c) + '">' + esc(c) + '</button>' +
+          '<div class="sl-tiles">' + list.map(tileHTML).join('') + '</div></div>';
+      }).join('');
+      if (!n) return '';
+      var slim = n <= 4;                          // 몇 개 안 되는 단계는 이름이 잘리지 않을 만큼만 차지한다
+      cols.push(slim ? 'max-content' : 'minmax(0, ' + n + 'fr)');
+      return '<section class="sl-stage' + (slim ? ' is-slim' : '') + '" style="--n:var(--sl-a' + ((cols.length - 1) % 4 + 1) + ')"><h2 class="sl-stage-head"><span class="sl-stage-no">' + cols.length +
+        '</span><span class="sl-stage-name">' + esc(st.name) + '</span></h2>' + lanes + '</section>';
+    }).join('');
+    $('sl-flow').style.gridTemplateColumns = cols.join(' ');
+  }
+  function syncFlow() {
+    app.querySelectorAll('.sl-tile').forEach(function (b) {
       var p = BY[b.getAttribute('data-open')];
       b.classList.toggle('is-off', VIEW.indexOf(p) < 0);
       b.classList.toggle('is-on', p === current);
     });
-    app.querySelectorAll('.sl-bay-label').forEach(function (b) {
+    app.querySelectorAll('.sl-lane-label').forEach(function (b) {
       var on = b.getAttribute('data-cat') === cat;
       b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on);
     });
+    app.querySelectorAll('.sl-sit').forEach(function (b) {
+      var on = b.getAttribute('data-q').toLowerCase() === query;
+      b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', on);
+    });
   }
-  function hideTip() { $('sl-tip').hidden = true; }
-  function showTip(b) {
-    var p = BY[b.getAttribute('data-open')], tip = $('sl-tip');
-    tip.innerHTML = esc(p.title) + '<small>' + esc(owner(p)) + (known(p.stars) ? ' · ★ ' + stars(p.stars) : ' · 별 수 집계 전') + '</small>';
-    tip.hidden = false;
-    var m = $('sl-case').getBoundingClientRect(), r = b.getBoundingClientRect();
-    var left = r.left - m.left + r.width / 2 - tip.offsetWidth / 2;
-    tip.style.left = Math.max(0, Math.min(left, m.width - tip.offsetWidth)) + 'px';
-    tip.style.top = (r.top - m.top - tip.offsetHeight - 12) + 'px';
+  // 이름표에 올리면 지도 아래 한 줄에 쓰는 상황이 뜬다
+  function cap(p) {
+    $('sl-cap').innerHTML = p ? '<b>' + esc(p.title) + '</b><span>' + esc(p.use || p.note) + '</span>' + (known(p.stars) ? '<small>★ ' + stars(p.stars) + '</small>' : '') : CAP0;
+  }
+  function hay(p) { return [p.title, p.repo, p.fork_of, p.note, p.use, p.category, KINDS[p.kind]].join(' ').toLowerCase(); }
+  function buildSits(list) {
+    $('sl-sits').innerHTML = list.filter(function (q) {
+      q = String(q).toLowerCase();
+      return DATA.some(function (p) { return hay(p).indexOf(q) !== -1; });
+    }).map(function (q) { return '<button type="button" class="sl-sit" aria-pressed="false" data-q="' + esc(q) + '">' + esc(q) + '</button>'; }).join('');
   }
 
   // ── 카드 ──
@@ -451,7 +484,7 @@ description: "직접 만들고, 포크하고, 골라 쓰는 에이전트 스킬,
     if (cat && p.category !== cat) return false;
     if (group && p.group !== group) return false;
     if (!query) return true;
-    return [p.title, p.repo, p.fork_of, p.note, p.use, p.category, KINDS[p.kind]].join(' ').toLowerCase().indexOf(query) !== -1;
+    return hay(p).indexOf(query) !== -1;
   }
   function render() {
     VIEW = [];
@@ -474,7 +507,7 @@ description: "직접 만들고, 포크하고, 골라 쓰는 에이전트 스킬,
     });
     // 틸더스 순위는 내 목록과 분류 체계가 달라, 걸러 보는 동안에는 숨긴다
     $('sl-shelf-tu').hidden = !!(query || cat || group) || !(TU && TU.items && TU.items.length);
-    syncBooks();
+    syncFlow();
   }
 
   function renderTuilders(page) {
@@ -526,12 +559,12 @@ description: "직접 만들고, 포크하고, 골라 쓰는 에이전트 스킬,
   }
   function mark() {
     app.querySelectorAll('.sl-card').forEach(function (c) { c.classList.toggle('is-on', !!current && c.getAttribute('data-repo') === current.repo); });
-    syncBooks();
+    syncFlow();
   }
   function open(p, fromUrl) {
     var was = !$('sl-reader').hidden;
     if (!was) lastFocus = document.activeElement;
-    current = p; hideTip(); fill(p); mark();
+    current = p; fill(p); mark();
     if (!was) {
       $('sl-reader').hidden = false; lockScroll(true);
       requestAnimationFrame(function () { requestAnimationFrame(function () { $('sl-reader').classList.add('is-in'); }); });
@@ -546,7 +579,6 @@ description: "직접 만들고, 포크하고, 골라 쓰는 에이전트 스킬,
     $('sl-reader').classList.remove('is-in'); $('sl-reader').hidden = true; lockScroll(false);
     current = null; mark();
     if (lastFocus && lastFocus.isConnected) lastFocus.focus({ preventScroll: true });
-    hideTip();
     if (fromUrl) { pushed = false; return; }
     if (pushed) { pushed = false; history.back(); } else history.replaceState(history.state, '', linkOf(null));
   }
@@ -571,20 +603,22 @@ description: "직접 만들고, 포크하고, 골라 쓰는 에이전트 스킬,
       if (b.tagName === 'A' && (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.button)) return;
       ev.preventDefault(); open(BY[b.getAttribute('data-open')]); return;
     }
-    if ((b = t.closest('.sl-bay-label'))) { var c = b.getAttribute('data-cat'); cat = c === cat ? '' : c; render(); return; }
+    if ((b = t.closest('.sl-lane-label'))) { var c = b.getAttribute('data-cat'); cat = c === cat ? '' : c; render(); return; }
     if (t.closest('#sl-chip')) { cat = ''; render(); $('sl-search').focus({ preventScroll: true }); return; }
+    if ((b = t.closest('.sl-sit'))) {
+      var q = b.getAttribute('data-q'); $('sl-search').value = q.toLowerCase() === query ? '' : q;
+      query = $('sl-search').value.trim().toLowerCase(); render(); return;
+    }
     if ((b = t.closest('#sl-groups button'))) { group = b.getAttribute('data-group'); render(); return; }
     if ((b = t.closest('[data-copy]'))) copyText(b.getAttribute('data-copy'), function () {
       b.textContent = '복사됨'; setTimeout(function () { b.textContent = '주소 복사'; }, 1400);
     });
   });
   $('sl-search').addEventListener('input', function () { query = this.value.trim().toLowerCase(); render(); });
-  var books = $('sl-books');
-  books.addEventListener('mouseover', function (ev) { var b = ev.target.closest('.sl-spine'); if (b) showTip(b); else hideTip(); });
-  books.addEventListener('mouseleave', hideTip);
-  books.addEventListener('focusin', function (ev) { if (ev.target.matches('.sl-spine:focus-visible')) showTip(ev.target); });
-  books.addEventListener('focusout', hideTip);
-  books.addEventListener('scroll', hideTip, { passive: true });
+  var flow = $('sl-flow');
+  flow.addEventListener('mouseover', function (ev) { var b = ev.target.closest('.sl-tile'); cap(b ? BY[b.getAttribute('data-open')] : null); });
+  flow.addEventListener('mouseleave', function () { cap(null); });
+  flow.addEventListener('focusin', function (ev) { var b = ev.target.closest('.sl-tile'); cap(b ? BY[b.getAttribute('data-open')] : null); });
   $('sl-close').addEventListener('click', function () { close(); });
   $('sl-backdrop').addEventListener('click', function () { close(); });
   $('sl-prev').addEventListener('click', function () { step(-1); });
@@ -625,7 +659,7 @@ description: "직접 만들고, 포크하고, 골라 쓰는 에이전트 스킬,
       DATA.forEach(function (p) { p.group = p.fork_of ? 'fork' : p.shelf; BY[p.repo] = p; });
       $('sl-total').textContent = DATA.length;
       $('sl-date').textContent = GEN ? 'GitHub 수치는 ' + GEN.replace(/-/g, '.') + ' 기준.' : '';
-      buildBooks(); renderTuilders(meta.tuilders_page); render();
+      FLOW = meta.flow || []; buildFlow(); buildSits(meta.situations || []); cap(null); renderTuilders(meta.tuilders_page); render();
       var p = fromUrl(); if (p) open(p, true);
     })
     .catch(function () {

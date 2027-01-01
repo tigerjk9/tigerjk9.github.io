@@ -61,11 +61,34 @@ def warn(msg: str) -> None:
 
 
 # ── 목록 읽기·검증 ──────────────────────────────────────────────
-def load_source() -> tuple[list[str], list[dict]]:
+def load_source() -> tuple[list[str], list[dict], dict]:
     doc = yaml.safe_load(SRC.read_text(encoding="utf-8")) or {}
     cats = doc.get("categories") or []
     items = doc.get("items") or []
     errors, seen, origins = [], set(), {}
+    # 지도의 단계: 분류는 한 단계에만, 빠진 분류 없이
+    flow = doc.get("flow") or []
+    staged: dict[str, str] = {}
+    for st in flow:
+        name = str((st or {}).get("name") or "").strip()
+        if not name:
+            errors.append("flow: name이 빈 단계가 있다")
+        for c in (st or {}).get("categories") or []:
+            if c not in cats:
+                errors.append(f"flow '{name}': '{c}'가 categories에 없다")
+            elif c in staged:
+                errors.append(f"flow '{name}': '{c}'는 이미 '{staged[c]}'에 있다")
+            else:
+                staged[c] = name
+    if flow:
+        for c in cats:
+            if c not in staged:
+                errors.append(f"flow: 분류 '{c}'가 어느 단계에도 없다")
+    extra = {
+        "flow": [{"name": str(st["name"]).strip(), "categories": list(st.get("categories") or [])}
+                 for st in flow if (st or {}).get("name")],
+        "situations": [str(x).strip() for x in doc.get("situations") or [] if str(x).strip()],
+    }
     for i, it in enumerate(items, 1):
         repo = str(it.get("repo") or "")
         where = repo or f"{i}번째 항목"
@@ -108,7 +131,7 @@ def load_source() -> tuple[list[str], list[dict]]:
         for e in errors:
             print("  -", e, file=sys.stderr)
         sys.exit(1)
-    return cats, items
+    return cats, items, extra
 
 
 # ── 네트워크 ────────────────────────────────────────────────────
@@ -179,7 +202,7 @@ def fetch_tuilders(n: int) -> list[dict]:
 
 # ── 조립 ────────────────────────────────────────────────────────
 def build(args: argparse.Namespace) -> None:
-    cats, src = load_source()
+    cats, src, extra = load_source()
     if args.check:
         print(f"목록 검증 통과: {len(src)}개 항목, {len(cats)}개 분류")
         return
@@ -273,6 +296,8 @@ def build(args: argparse.Namespace) -> None:
         "meta": {
             "generated_at": datetime.now(KST).isoformat(timespec="seconds"),
             "categories": cats,
+            "flow": extra["flow"],
+            "situations": extra["situations"],
             "kinds": KINDS,
             "tuilders_page": TUILDERS_PAGE,
         },
