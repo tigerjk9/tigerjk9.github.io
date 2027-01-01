@@ -7,10 +7,57 @@ toc: false
 standalone: true
 ---
 
-## 닷커넥터의 서재 <span class="lec-count">{{ site.data.published_books | size }}</span>
+{%- assign P = site.data.published_books -%}
+{%- assign L = site.data.lectures -%}
+{%- assign R = site.data.resources -%}
+{%- assign B = site.data.books -%}
+{%- assign l_lock = 0 -%}{%- for x in L -%}{%- if x.locked -%}{%- assign l_lock = l_lock | plus: 1 -%}{%- endif -%}{%- endfor -%}
+{%- assign r_lock = 0 -%}{%- for x in R -%}{%- if x.locked -%}{%- assign r_lock = r_lock | plus: 1 -%}{%- endif -%}{%- endfor -%}
+{%- assign b_lock = 0 -%}{%- for x in B -%}{%- if x.locked -%}{%- assign b_lock = b_lock | plus: 1 -%}{%- endif -%}{%- endfor -%}
+{%- assign total = P.size | plus: L.size | plus: R.size | plus: B.size -%}
+{%- assign open_n = total | minus: l_lock | minus: r_lock | minus: b_lock -%}
+<div id="lec-hub">
 
+<header class="lh-hero">
+<p class="lh-sub">책, 강의, 교실 자료, 원고 <b>{{ total }}</b>건. <b>{{ open_n }}</b>건은 바로 열립니다.</p>
+<div class="lh-tiles" id="lh-tiles" role="group" aria-label="종류로 고르기">
+<button type="button" class="lh-tile" data-shelf="pub" aria-pressed="false">
+<span class="lh-fan lh-fan--tall" aria-hidden="true">{% for x in P limit: 3 %}<img src="{{ x.cover }}" alt="" decoding="async">{% endfor %}</span>
+<span class="lh-tile-head"><span class="lh-tile-name">서재</span><b>{{ P.size }}</b></span>
+<span class="lh-tile-note">서점에서 파는 책</span>
+<span class="lh-bar"><i style="width:100%"></i></span>
+</button>
+<button type="button" class="lh-tile" data-shelf="lec" aria-pressed="false">
+<span class="lh-fan" aria-hidden="true">{% for x in L limit: 3 %}<img src="{{ x.thumbnail }}" alt="" decoding="async">{% endfor %}</span>
+<span class="lh-tile-head"><span class="lh-tile-name">강의</span><b>{{ L.size }}</b></span>
+<span class="lh-tile-note">열림 {{ L.size | minus: l_lock }}{% if l_lock > 0 %} · 잠금 {{ l_lock }}{% endif %}</span>
+<span class="lh-bar"><i style="width:{{ L.size | minus: l_lock | times: 100 | divided_by: L.size }}%"></i></span>
+</button>
+<button type="button" class="lh-tile" data-shelf="res" aria-pressed="false">
+<span class="lh-fan" aria-hidden="true">{% for x in R limit: 3 %}<img src="{{ x.thumbnail }}" alt="" decoding="async">{% endfor %}</span>
+<span class="lh-tile-head"><span class="lh-tile-name">교실 자료</span><b>{{ R.size }}</b></span>
+<span class="lh-tile-note">열림 {{ R.size | minus: r_lock }}{% if r_lock > 0 %} · 잠금 {{ r_lock }}{% endif %}</span>
+<span class="lh-bar"><i style="width:{{ R.size | minus: r_lock | times: 100 | divided_by: R.size }}%"></i></span>
+</button>
+<button type="button" class="lh-tile" data-shelf="book" aria-pressed="false">
+<span class="lh-fan" aria-hidden="true">{% for x in B limit: 3 %}<img src="{{ x.cover }}" alt="" decoding="async">{% endfor %}</span>
+<span class="lh-tile-head"><span class="lh-tile-name">원고</span><b>{{ B.size }}</b></span>
+<span class="lh-tile-note">열림 {{ B.size | minus: b_lock }}{% if b_lock > 0 %} · 잠금 {{ b_lock }}{% endif %}</span>
+<span class="lh-bar"><i style="width:{{ B.size | minus: b_lock | times: 100 | divided_by: B.size }}%"></i></span>
+</button>
+</div>
+</header>
+
+<div class="lh-controls">
+<input type="search" class="lh-search" id="lh-search" placeholder="제목, 대상, 태그로 찾기" aria-label="자료 찾기" autocomplete="off">
+<button type="button" class="lh-toggle" id="lh-open" aria-pressed="false"><i aria-hidden="true"></i>열린 자료만</button>
+<p class="lh-status"><span id="lh-count" role="status" aria-live="polite"></span><button type="button" class="lh-chip" id="lh-chip" hidden></button></p>
+</div>
+
+<section class="lh-sec" id="닷커넥터의-서재" data-shelf="pub">
+<h2>닷커넥터의 서재 <span class="lec-count">{{ P.size }}</span></h2>
 <div class="pub-book-grid">
-{% for pb in site.data.published_books %}
+{% for pb in P %}
   {% if pb.url %}<a href="{{ pb.url }}" class="pub-book-card" target="_blank" rel="noopener">{% else %}<div class="pub-book-card">{% endif %}
     <div class="pub-cover"><img src="{{ pb.cover }}" alt="{{ pb.title }} 표지" loading="lazy"></div>
     {% if pb.badge %}<span class="pub-badge">{{ pb.badge }}</span>{% endif %}
@@ -24,22 +71,20 @@ standalone: true
   {% if pb.url %}</a>{% else %}</div>{% endif %}
 {% endfor %}
 </div>
+</section>
 
-## 워크숍 강의 <span class="lec-count">{{ site.data.lectures | size }}</span>
-
-{% if site.data.lectures.size == 0 %}
-<p class="lec-empty">아직 등록된 강의가 없다.</p>
-{% else %}
+<section class="lh-sec" id="워크숍-강의" data-shelf="lec">
+<h2>워크숍 강의 <span class="lec-count">{{ L.size }}</span></h2>
 <div class="lecture-card-grid">
-{% for lecture in site.data.lectures %}
-  <a href="{% if lecture.locked %}#{% else %}{{ lecture.hub_url }}{% endif %}" class="lecture-card lecture-card--media{% if lecture.locked %} is-locked{% endif %}"{% if lecture.locked %} data-locked="{{ lecture.locked_payload }}"{% endif %}>
+{% for lecture in L %}
+  <a href="{% if lecture.locked %}#{% else %}{{ lecture.hub_url }}{% endif %}" class="lecture-card lecture-card--media{% if lecture.locked %} is-locked{% endif %}"{% if lecture.locked %} data-locked="{{ lecture.locked_payload }}"{% endif %} data-tags="{{ lecture.tags | join: ' ' | escape }}">
     {% if lecture.thumbnail %}<div class="card-thumb"><img src="{{ lecture.thumbnail }}" alt="{{ lecture.title }}" loading="lazy"></div>{% endif %}
     {% if lecture.curator %}<span class="card-badge">교육자 큐레이션</span>{% endif %}
     <div class="card-body">
       <div class="card-title">{{ lecture.title }}</div>
       {% if lecture.subtitle %}<div class="card-sub">{{ lecture.subtitle }}</div>{% endif %}
       <div class="card-meta">
-        <span>{{ lecture.audience }}</span>{% if lecture.duration_min %} <span class="dot"></span> <span>{{ lecture.duration_min }}분</span>{% endif %}{% if lecture.feature_count %} <span class="dot"></span> <span>{{ lecture.feature_count }}개 기능</span>{% elsif lecture.slide_count %} <span class="dot"></span> <span>{{ lecture.slide_count }}장 · {{ lecture.chapter_count }}챕터</span>{% elsif lecture.chapter_count %} <span class="dot"></span> <span>{{ lecture.chapter_count }}개 장</span>{% endif %}
+        <span>{{ lecture.audience }}</span>{% if lecture.duration_min %} <span class="dot"></span> <span>{{ lecture.duration_min }}분</span>{% endif %}{% if lecture.feature_count %} <span class="dot"></span> <span>{{ lecture.feature_count }}개 기능</span>{% endif %}{% if lecture.slide_count %} <span class="dot"></span> <span>슬라이드 {{ lecture.slide_count }}장</span>{% endif %}{% if lecture.chapter_count %} <span class="dot"></span> <span>{{ lecture.chapter_count }}챕터</span>{% endif %}
       </div>
       {% if lecture.locked %}<div class="lock-note"><i class="fas fa-lock" aria-hidden="true"></i> 비밀번호 보호</div>{% endif %}
     </div>
@@ -49,18 +94,18 @@ standalone: true
       <div><span class="credit-label credit-curator">큐레이션</span> <span class="credit-name">{{ lecture.curator }}</span></div>
     </div>
     {% elsif lecture.author %}
-    <div class="card-credit"><div><span class="credit-label">원작</span> <span class="credit-name">{{ lecture.author }}</span></div></div>
+    <div class="card-credit{% if lecture.author contains '닷커넥터' %} is-own{% endif %}"><div><span class="credit-label">원작</span> <span class="credit-name">{{ lecture.author }}</span></div></div>
     {% endif %}
   </a>
 {% endfor %}
 </div>
-{% endif %}
+</section>
 
-## 교실 자료 <span class="lec-count">{{ site.data.resources | size }}</span>
-
+<section class="lh-sec" id="교실-자료" data-shelf="res">
+<h2>교실 자료 <span class="lec-count">{{ R.size }}</span></h2>
 <div class="lecture-card-grid">
-{% for res in site.data.resources %}
-  <a href="{% if res.locked %}#{% else %}{{ res.url }}{% endif %}" class="lecture-card lecture-card--media{% if res.locked %} is-locked{% endif %}"{% if res.locked %} data-locked="{{ res.locked_payload }}"{% endif %}>
+{% for res in R %}
+  <a href="{% if res.locked %}#{% else %}{{ res.url }}{% endif %}" class="lecture-card lecture-card--media{% if res.locked %} is-locked{% endif %}"{% if res.locked %} data-locked="{{ res.locked_payload }}"{% endif %} data-tags="{{ res.tags | join: ' ' | escape }}">
     {% if res.thumbnail %}<div class="card-thumb"><img src="{{ res.thumbnail }}" alt="{{ res.title }}" loading="lazy"></div>{% endif %}
     {% if res.curator %}<span class="card-badge">교육자 큐레이션</span>{% endif %}
     <div class="card-body">
@@ -77,16 +122,17 @@ standalone: true
       <div><span class="credit-label credit-curator">아카이빙</span> <span class="credit-name">{{ res.curator }}</span></div>
     </div>
     {% elsif res.author %}
-    <div class="card-credit"><div><span class="credit-label">자료</span> <span class="credit-name">{{ res.author }}</span></div></div>
+    <div class="card-credit{% if res.author contains '닷커넥터' %} is-own{% endif %}"><div><span class="credit-label">자료</span> <span class="credit-name">{{ res.author }}</span></div></div>
     {% endif %}
   </a>
 {% endfor %}
 </div>
+</section>
 
-## 도서 원고 <span class="lec-count">{{ site.data.books | size }}</span>
-
+<section class="lh-sec" id="도서-원고" data-shelf="book">
+<h2>도서 원고 <span class="lec-count">{{ B.size }}</span></h2>
 <div class="lecture-card-grid">
-{% for book in site.data.books %}
+{% for book in B %}
   <a href="{% if book.locked %}#{% else %}{{ book.url }}{% endif %}" class="lecture-card lecture-card--media book-card{% if book.locked %} is-locked{% endif %}"{% if book.locked %} data-locked="{{ book.locked_payload }}"{% elsif book.external %} target="_blank" rel="noopener"{% endif %}>
     <div class="card-thumb"><img src="{{ book.cover }}" alt="{{ book.title }} 표지" loading="lazy"></div>
     {% if book.status == "최신" %}<span class="card-badge">최신</span>
@@ -99,11 +145,71 @@ standalone: true
       {% if book.locked %}<div class="lock-note"><i class="fas fa-lock" aria-hidden="true"></i> 비밀번호 보호</div>{% endif %}
     </div>
     {% if book.author %}
-    <div class="card-credit"><div><span class="credit-label">저자</span> <span class="credit-name">{{ book.author }}</span></div></div>
+    <div class="card-credit{% if book.author contains '닷커넥터' %} is-own{% endif %}"><div><span class="credit-label">저자</span> <span class="credit-name">{{ book.author }}</span></div></div>
     {% endif %}
   </a>
 {% endfor %}
 </div>
+</section>
+
+<p class="lh-empty" id="lh-empty" hidden>맞는 자료가 없습니다.</p>
+</div>
+
+<script>
+(function () {
+  // 자료실 찾기: 종류(타일), 검색어, 열린 자료만. 카드는 서버에서 그려 두고 여기서는 가리기만 한다.
+  var hub = document.getElementById('lec-hub');
+  if (!hub) return;
+  var NAMES = { pub: '서재', lec: '강의', res: '교실 자료', book: '원고' };
+  var secs = [].slice.call(hub.querySelectorAll('.lh-sec'));
+  var cards = [];
+  secs.forEach(function (sec) {
+    [].forEach.call(sec.querySelectorAll('.pub-book-card, .lecture-card'), function (el) {
+      cards.push({ el: el, sec: sec, shelf: sec.getAttribute('data-shelf'), locked: el.hasAttribute('data-locked'),
+        text: (el.textContent + ' ' + (el.getAttribute('data-tags') || '')).replace(/\s+/g, ' ').toLowerCase() });
+    });
+  });
+  var shelf = '', query = '', openOnly = false;
+  var $ = function (id) { return document.getElementById(id); };
+  function apply() {
+    var n = 0;
+    secs.forEach(function (sec) { sec._n = 0; });
+    cards.forEach(function (c) {
+      var ok = (!shelf || c.shelf === shelf) && (!openOnly || !c.locked) && (!query || c.text.indexOf(query) !== -1);
+      c.el.hidden = !ok;
+      if (ok) { n++; c.sec._n++; }
+    });
+    secs.forEach(function (sec) {
+      sec.hidden = !sec._n;
+      sec.querySelector('.lec-count').textContent = sec._n;
+    });
+    $('lh-empty').hidden = n > 0;
+    $('lh-count').innerHTML = '<b>' + n + '</b>건';
+    $('lh-chip').hidden = !shelf;
+    if (shelf) { $('lh-chip').textContent = NAMES[shelf] + ' ×'; $('lh-chip').setAttribute('aria-label', NAMES[shelf] + ' 고르기 풀기'); }
+    [].forEach.call(hub.querySelectorAll('.lh-tile'), function (b) {
+      var on = b.getAttribute('data-shelf') === shelf;
+      b.classList.toggle('is-on', on); b.classList.toggle('is-off', !!shelf && !on); b.setAttribute('aria-pressed', on);
+    });
+    $('lh-open').classList.toggle('is-on', openOnly); $('lh-open').setAttribute('aria-pressed', openOnly);
+    var qs = [];
+    if (shelf) qs.push('shelf=' + shelf);
+    if (openOnly) qs.push('open=1');
+    try { history.replaceState(null, '', location.pathname + (qs.length ? '?' + qs.join('&') : '') + location.hash); } catch (e) {}
+  }
+  $('lh-tiles').addEventListener('click', function (ev) {
+    var b = ev.target.closest('.lh-tile'); if (!b) return;
+    var s = b.getAttribute('data-shelf'); shelf = s === shelf ? '' : s; apply();
+  });
+  $('lh-chip').addEventListener('click', function () { shelf = ''; apply(); });
+  $('lh-open').addEventListener('click', function () { openOnly = !openOnly; apply(); });
+  $('lh-search').addEventListener('input', function () { query = this.value.trim().toLowerCase(); apply(); });
+  var m = /[?&]shelf=(pub|lec|res|book)\b/.exec(location.search);
+  if (m) shelf = m[1];
+  openOnly = /[?&]open=1\b/.test(location.search);
+  apply();
+})();
+</script>
 
 {% raw %}
 <script>

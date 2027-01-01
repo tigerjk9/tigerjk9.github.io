@@ -743,10 +743,297 @@ a.gyoan-btn--download:visited {
   .gyoan-btn { justify-content: center; }
 }
 
+// --- 자료실 허브 (/lectures/) — 종류 타일·찾기 줄·촘촘한 카드 ---------------
+// 전부 #lec-hub 아래로 가둔다. 카드 컴포넌트 자체는 위 공통 규칙을 그대로 쓴다.
+#lec-hub {
+  --lh-bg: #252a34;
+  --lh-accent: #{$lec-accent};
+
+  [hidden] { display: none !important; }
+
+  .lh-hero { margin: 0.2rem 0 0; }
+  .lh-sub {
+    margin: 0 0 1.1rem;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--muted, #9aa3b2);
+    b { color: inherit; font-weight: 800; font-variant-numeric: tabular-nums; }
+  }
+
+  // 종류 타일: 표지 석 장을 겹쳐 놓고, 아래 막대는 열린 자료의 비율
+  .lh-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.9rem; }
+  .lh-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    min-width: 0;
+    margin: 0;
+    padding: 1rem 1rem 0.9rem;
+    border: 1px solid $lec-line;
+    border-radius: $lec-radius;
+    background: $lec-surface;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: transform 0.16s ease, border-color 0.16s ease, opacity 0.2s ease;
+
+    &:hover { transform: translateY(-2px); border-color: rgba(96, 165, 250, 0.55); }
+    &:focus-visible { outline: 2px solid var(--lh-accent); outline-offset: 3px; }
+    &.is-on { border-color: var(--lh-accent); box-shadow: inset 0 0 0 1px var(--lh-accent); }
+    &.is-off { opacity: 0.5; }
+  }
+  .lh-fan {
+    display: flex;
+    align-items: flex-end;
+    height: 92px;
+    margin-bottom: 0.85rem;
+    padding-left: 4px;
+
+    img {
+      position: relative;
+      height: 62px;
+      width: auto;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      border-radius: 5px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.38), 0 0 0 1px rgba(127, 127, 127, 0.25);
+      transform-origin: bottom left;
+      transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    img:nth-child(1) { z-index: 3; transform: rotate(-4deg); }
+    img:nth-child(2) { z-index: 2; margin-left: -58px; transform: translateY(-12px) rotate(1deg); }
+    img:nth-child(3) { z-index: 1; margin-left: -58px; transform: translateY(-22px) rotate(6deg); }
+  }
+  .lh-fan--tall img { height: 88px; aspect-ratio: auto; object-fit: contain; }
+  .lh-fan--tall img:nth-child(2) { margin-left: -30px; transform: translateY(-2px) rotate(2deg); }
+  .lh-fan--tall img:nth-child(3) { margin-left: -30px; transform: translateY(-2px) rotate(9deg); }
+  .lh-tile:hover .lh-fan img:nth-child(2) { transform: translate(8px, -14px) rotate(3deg); }
+  .lh-tile:hover .lh-fan img:nth-child(3) { transform: translate(16px, -24px) rotate(9deg); }
+  .lh-tile:hover .lh-fan--tall img:nth-child(2) { transform: translate(8px, -2px) rotate(5deg); }
+  .lh-tile:hover .lh-fan--tall img:nth-child(3) { transform: translate(16px, -2px) rotate(13deg); }
+
+  .lh-tile-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 1.08rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    b { color: var(--lh-accent); font-size: 1.2rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+  }
+  .lh-tile-note { margin-top: 0.15rem; font-size: 0.78rem; color: var(--muted, #8a8a8a); font-variant-numeric: tabular-nums; }
+  .lh-bar {
+    display: block;
+    height: 4px;
+    margin-top: 0.65rem;
+    border-radius: 2px;
+    background: rgba(127, 127, 127, 0.22);
+    overflow: hidden;
+    i { display: block; height: 100%; border-radius: 2px; background: var(--lh-accent); }
+  }
+
+  // 찾기 줄
+  .lh-controls {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.9rem;
+    margin: 1.4rem -0.6rem 0;
+    padding: 0.7rem 0.6rem 0.6rem;
+    background: var(--lh-bg);
+  }
+  .lh-search {
+    flex: 1 1 260px;
+    width: auto;
+    min-width: 0;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0.7em 0.95em;
+    border: 1px solid $lec-line-strong;
+    border-radius: 10px;
+    background: $lec-surface;
+    color: inherit;
+    font: inherit;
+    font-size: 0.96rem;
+    box-shadow: none;
+    outline: none;
+    &:focus { border-color: var(--lh-accent); box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.22); }
+  }
+  .lh-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0.55em 0.2em;
+    border: 0;
+    background: none;
+    color: var(--muted, #9aa3b2);
+    font: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+
+    i {
+      position: relative;
+      width: 30px;
+      height: 18px;
+      border-radius: 9px;
+      background: rgba(127, 127, 127, 0.35);
+      transition: background 0.15s;
+      &::after {
+        content: "";
+        position: absolute;
+        left: 2px;
+        top: 2px;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: #fff;
+        transition: transform 0.15s;
+      }
+    }
+    &.is-on { color: inherit; font-weight: 700; }
+    &.is-on i { background: var(--lh-accent); }
+    &.is-on i::after { transform: translateX(12px); }
+    &:focus-visible { outline: 2px solid var(--lh-accent); outline-offset: 3px; border-radius: 6px; }
+  }
+  .lh-status {
+    flex: 0 0 100%;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 1.7em;
+    margin: 0;
+    font-size: 0.86rem;
+    color: var(--muted, #9aa3b2);
+    b { color: var(--lh-accent); font-weight: 800; font-variant-numeric: tabular-nums; }
+  }
+  .lh-chip {
+    margin: 0;
+    padding: 0.15em 0.7em;
+    border: 1px solid var(--lh-accent);
+    border-radius: 999px;
+    background: none;
+    color: var(--lh-accent);
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  // 섹션
+  .lh-sec > h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin: 1.7rem 0 0.2rem;
+    padding-bottom: 0.55rem;
+    border-bottom: 1px solid $lec-line;
+    font-size: 1.32rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .lecture-card-grid { grid-template-columns: repeat(auto-fill, minmax(236px, 1fr)); margin-bottom: 1rem; }
+  .pub-book-grid { margin-bottom: 1rem; }
+  .lecture-card .card-sub {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+  .lh-empty {
+    margin: 1.7rem 0 0;
+    padding: 3em 1em;
+    border: 1px dashed $lec-line-strong;
+    border-radius: 10px;
+    color: var(--muted, #9aa3b2);
+    text-align: center;
+  }
+}
+
+@media (max-width: 900px) {
+  #lec-hub .lh-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem; }
+}
+
+// 좁은 화면: 책은 석 줄 표지 벽, 강의·자료·원고는 그림이 왼쪽에 붙는 줄 카드
+@media (max-width: 600px) {
+  #lec-hub {
+    .lh-sub { font-size: 0.92rem; margin-bottom: 0.9rem; }
+    .lh-tile { padding: 0.75rem 0.75rem 0.7rem; }
+    .lh-fan { height: 66px; margin-bottom: 0.6rem; }
+    .lh-fan img { height: 44px; }
+    .lh-fan img:nth-child(2), .lh-fan img:nth-child(3) { margin-left: -44px; }
+    .lh-fan--tall img { height: 62px; }
+    .lh-fan--tall img:nth-child(2), .lh-fan--tall img:nth-child(3) { margin-left: -22px; }
+    .lh-tile-head { font-size: 0.98rem; b { font-size: 1.05rem; } }
+    .lh-controls { margin: 1rem -0.3rem 0; padding: 0.6rem 0.3rem 0.5rem; }
+    .lh-search { flex-basis: 100%; font-size: 16px; }
+    .lh-status { flex: 1 1 auto; justify-content: flex-end; }
+    .lh-sec > h2 { font-size: 1.16rem; margin-top: 1.3rem; }
+
+    .pub-book-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.55rem; }
+    .pub-book-card { padding: 0.35rem 0.35rem 0.55rem; }
+    .pub-book-card .pub-title {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
+      overflow: hidden;
+      margin-top: 0.45rem;
+      font-size: 0.74rem;
+      line-height: 1.35;
+    }
+    .pub-book-card .pub-sub, .pub-book-card .pub-meta, .pub-book-card .pub-buy { display: none; }
+    .pub-book-card .pub-badge, .pub-book-card .pub-series { top: 0.55rem; padding: 2px 6px; font-size: 0.54rem; }
+    .pub-book-card .pub-badge { left: 0.55rem; }
+    .pub-book-card .pub-series { right: 0.55rem; }
+
+    .lecture-card-grid { grid-template-columns: minmax(0, 1fr); gap: 0.55rem; }
+    .lecture-card--media {
+      display: grid;
+      grid-template-columns: 35% minmax(0, 1fr);
+      align-items: start;
+
+      .card-thumb { margin: 0.7rem 0 0.7rem 0.7rem; border-radius: 7px; }
+      .card-body { padding: 0.65rem 0.8rem 0.7rem 0.75rem; min-width: 0; }
+      .card-body:last-child { padding-bottom: 0.7rem; }
+      .card-title { font-size: 0.9rem; line-height: 1.38; margin-bottom: 0.2rem; }
+      .card-sub { font-size: 0.74rem; margin-bottom: 0.25rem; }
+      .card-meta { font-size: 0.72rem; }
+      .lock-note { margin-top: 0.35rem; }
+      .card-credit {
+        grid-column: 1 / -1;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 0.9rem;
+        margin: 0 0.75rem 0.6rem;
+        padding-top: 0.45rem;
+        font-size: 0.7rem;
+        .credit-label { min-width: 0; }
+      }
+      // 블로그 주인이 만든 자료는 크레딧을 접는다. 남의 원작·큐레이션 표기는 그대로 둔다
+      .card-credit.is-own { display: none; }
+      .lock-note { padding: 1px 7px; font-size: 0.66rem; }
+      .card-badge { top: 1rem; left: 1rem; right: auto; padding: 2px 6px; font-size: 0.54rem; }
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #lec-hub .lh-tile, #lec-hub .lh-fan img { transition: none; }
+}
+
 // --- 라이트 모드 ---------------------------------------------------------
 // 전역 `html[data-theme="light"] a { color: #0078c8 }`(특이성 0,1,1)가
 // 카드 앵커 텍스트를 덮는 함정 방어 — 카드 셀렉터를 같거나 높은 특이성으로 고정한다.
 html[data-theme="light"] {
+  #lec-hub { --lh-bg: #fff; --lh-accent: #0369a1; }
+  #lec-hub .lh-tile { background: rgba(255, 255, 255, 0.7); }
+  #lec-hub .lh-search:focus { box-shadow: 0 0 0 3px rgba(3, 105, 161, 0.16); }
+
   a.pub-book-card,
   a.pub-book-card:visited,
   a.lecture-card,
