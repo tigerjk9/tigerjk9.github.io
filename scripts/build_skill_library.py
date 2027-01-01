@@ -123,6 +123,12 @@ def load_source() -> tuple[list[str], list[dict], dict]:
         for ln in it.get("links") or []:
             if not (ln.get("label") and str(ln.get("url", "")).startswith("https://")):
                 errors.append(f"{where}: links 항목은 label과 https url이 필요하다")
+        for sec in it.get("detail") or []:
+            if not sec.get("title") or not any(sec.get(k) for k in ("text", "list", "code", "image")):
+                errors.append(f"{where}: detail 항목은 title과 text·list·code·image 중 하나가 필요하다")
+            img = sec.get("image")
+            if img and not (str(img.get("src", "")).startswith("/assets/") and img.get("alt")):
+                errors.append(f"{where}: detail의 image는 /assets/로 시작하는 src와 alt가 필요하다")
     for origin, where in origins.items():
         if origin in seen:
             errors.append(f"{where}: 원본 {origin}이(가) 목록에 따로 있다. 한 곳에만 둔다")
@@ -261,6 +267,7 @@ def build(args: argparse.Namespace) -> None:
             "caution": (it.get("caution") or "").strip(),
             "post": it.get("post") or None,
             "links": it.get("links") or [],
+            **({"detail": it["detail"]} if it.get("detail") else {}),
             "url": own["url"],
             "stars": stats["stars"],
             "license": stats["license"] or "",
