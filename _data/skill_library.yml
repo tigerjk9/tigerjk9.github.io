@@ -104,6 +104,15 @@ items:
       - label: 데모에서 만들어 보기
         url: https://tigerjk9.github.io/illusion-factory/?lang=ko
 
+  - repo: tigerjk9/source-trace
+    shelf: mine
+    kind: skill
+    category: 집필·출판
+    title: 원문 대조
+    note: 다 쓴 글을 원문 PDF와 문장마다 맞대어 보는 스킬입니다. 숫자, 인용, 주장마다 판정을 내리고 원문의 그 줄을 노랗게 그어 보여 줍니다. 틀린 곳과 근거 없는 곳이 먼저 나옵니다. 영어와 한국어 글에 씁니다.
+    use: AI가 쓴 논문 요약이나 보고서, 발표 원고를 내보내기 전에 지어낸 곳이 없는지 볼 때
+    caution: 파이썬과 poppler가 필요합니다. 글자가 없는 스캔본과 그림 속 글자는 찾지 못하고, 원문 자체가 옳은지는 보지 않습니다.
+
   # ── 내가 포크해 둔 것 (원본은 fork_of) ──────────────────────────
   - repo: tigerjk9/kordoc
     shelf: mine
