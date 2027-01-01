@@ -257,6 +257,9 @@ description: "직접 만들고, 포크하고, 골라 쓰는 에이전트 스킬,
   #sl-app .sl-sec ul { margin: 0; padding: 0 0 0 1.15em; font-size: .95rem; line-height: 1.7; color: var(--sl-muted); }
   #sl-app .sl-sec li { margin: 0 0 5px; }
   #sl-app .sl-sec code { display: block; margin: 0 0 11px; padding: 9px 12px; font-size: .84rem; line-height: 1.5; color: var(--sl-text); background: transparent; border: 1px solid var(--sl-border-strong); border-radius: 6px; overflow-wrap: anywhere; }
+  #sl-app .sl-sec code span { display: block; padding-left: 1.4em; text-indent: -1.4em; }
+  #sl-app .sl-sec code span + span { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--sl-border); }
+  #sl-app .sl-sec p + code { margin-top: 9px; }
   #sl-app .sl-sec figure { display: block; margin: 14px 0 0; }
   #sl-app .sl-sec figure img { display: block; width: 100%; height: auto; border: 1px solid var(--sl-border); }
   #sl-app .sl-sec figcaption { margin: 7px 0 0; font-size: .82rem; line-height: 1.6; color: var(--sl-muted); }
@@ -419,7 +422,7 @@ description: "직접 만들고, 포크하고, 골라 쓰는 에이전트 스킬,
       (f ? '<span class="sl-flag">' + f + '</span>' : '');
   }
   // 손대지 않은 포크는 떠 둔 때에 멈춰 있으므로 원본을 먼저 안내한다
-  function forkFirst(p) { return !p.fork_of || !!p.fork_note; }
+  function forkFirst(p) { return !p.fork_of || !!p.fork_note || !!p.fork_keep; }
   function originUrl(p) { return p.fork_of_url || 'https://github.com/' + p.fork_of; }
   function linkOf(p) { return p ? '?s=' + encodeURIComponent(p.repo) : location.pathname; }
 
@@ -531,7 +534,7 @@ description: "직접 만들고, 포크하고, 골라 쓰는 에이전트 스킬,
   // ── 읽기 패널 ──
   function fact(k, v) { return v ? '<div><dt>' + k + '</dt><dd>' + v + '</dd></div>' : ''; }
   function detailHTML(d) {
-    return '<section class="sl-sec"><h3>' + esc(d.title) + '</h3>' + (d.text ? '<p>' + esc(d.text) + '</p>' : '') + (d.code ? '<code>' + esc(d.code) + '</code>' : '') +
+    return '<section class="sl-sec"><h3>' + esc(d.title) + '</h3>' + (d.text ? '<p>' + esc(d.text) + '</p>' : '') + (d.code ? '<code>' + d.code.split('\n').map(function (l) { return '<span>' + esc(l) + '</span>'; }).join('\n') + '</code>' : '') +
       (d.list ? '<ul>' + d.list.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : '') +
       (d.image ? '<figure><img src="' + href(d.image.src) + '" alt="' + esc(d.image.alt) + '" loading="lazy">' + (d.image.caption ? '<figcaption>' + esc(d.image.caption) + '</figcaption>' : '') + '</figure>' : '') + '</section>';
   }
@@ -551,7 +554,7 @@ description: "직접 만들고, 포크하고, 골라 쓰는 에이전트 스킬,
         fact('만든 사람', esc(owner(p))) + fact('라이선스', esc(p.license)) + fact('언어', esc(p.language)) +
         fact(p.fork_of ? '포크 기준' : '마지막 갱신', esc(String(p.pushed_at || '').replace(/-/g, '.'))) + '</dl>' +
       (p.use ? '<section class="sl-sec"><h3>이럴 때 씁니다</h3><p>' + esc(p.use) + '</p></section>' : '') +
-      (p.fork_of ? '<section class="sl-sec"><h3>내 포크</h3><p>' + (p.fork_note ? esc(p.fork_note) : '고치지 않은 사본입니다. 최신판은 원본에 있습니다.') + '</p></section>' : '') +
+      (p.fork_of ? '<section class="sl-sec"><h3>내 포크</h3><p>' + (p.fork_note || p.fork_keep ? esc(p.fork_note || p.fork_keep) : '고치지 않은 사본입니다. 최신판은 원본에 있습니다.') + '</p></section>' : '') +
       (p.detail || []).map(detailHTML).join('') +
       (p.caution ? '<section class="sl-sec"><h3>알아 둘 점</h3><p>' + esc(p.caution) + '</p></section>' : '') +
       (p.post ? '<section class="sl-sec"><h3>이 블로그에서 다룬 글</h3><p><a href="' + href(p.post.url) + '">' + esc(p.post.title) + '</a></p></section>' : '') +

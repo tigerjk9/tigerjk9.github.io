@@ -258,6 +258,7 @@ def build(args: argparse.Namespace) -> None:
             "fork_of": fork_of,
             "fork_of_url": f"https://github.com/{fork_of}" if fork_of else "",
             "fork_note": (it.get("fork_note") or "").strip(),
+            **({"fork_keep": it["fork_keep"].strip()} if it.get("fork_keep") else {}),
             "shelf": it["shelf"],
             "kind": it["kind"],
             "category": it["category"],
