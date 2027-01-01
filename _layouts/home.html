@@ -4,7 +4,8 @@ layout: archive
 
 {{ content }}
 
-{% unless paginator and paginator.page > 1 %}{% include category-brain.html home=true %}{% endunless %}
+{% unless paginator and paginator.page > 1 %}{% include category-brain.html home=true %}
+{% include home-rooms.html %}{% endunless %}
 
 {% assign total_posts = site.posts | size %}
 

@@ -2910,6 +2910,73 @@ html[data-theme="light"] .taxonomy__count { color: #6b7280; }
   }
 }
 
+/* 홈의 코너 타일 (_includes/home-rooms.html). 뇌 지도 아래, 최근 포스트 위 */
+#home-rooms {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6em;
+  margin: -0.6em 0 2em;
+
+  a.hr-tile,
+  a.hr-tile:visited {
+    display: flex;
+    align-items: center;
+    gap: 0.75em;
+    min-width: 0;
+    padding: 0.75em 0.85em;
+    border: 1px solid rgba(128, 128, 128, 0.24);
+    border-radius: 12px;
+    background: rgba(128, 128, 128, 0.05);
+    color: inherit;
+    text-decoration: none;
+    transition: transform 0.16s ease, border-color 0.16s ease;
+  }
+  a.hr-tile:hover { transform: translateY(-2px); border-color: var(--c); }
+  a.hr-tile:focus-visible { outline: 2px solid var(--c); outline-offset: 2px; }
+
+  svg { flex: none; width: 28px; height: 28px; color: var(--c); }
+  .hr-text { display: flex; flex-direction: column; min-width: 0; }
+  b { font-size: 0.82em; font-weight: 700; line-height: 1.35; letter-spacing: -0.01em; }
+  .hr-text span {
+    font-size: 0.68em;
+    line-height: 1.45;
+    color: #8b949e;
+    font-variant-numeric: tabular-nums;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .hr-research { --c: #6cb8ff; }
+  .hr-graph { --c: #ff9a5a; }
+  .hr-vibe { --c: #2ec4cc; }
+  .hr-lib { --c: #e6b84a; }
+  .hr-skill { --c: #a99bff; }
+  .hr-atlas { --c: #f08fb0; }
+
+  @media (max-width: 600px) {
+    gap: 0.5em;
+    margin-bottom: 1.6em;
+
+    a.hr-tile { flex-direction: column; gap: 0.4em; padding: 0.7em 0.3em 0.6em; text-align: center; }
+    svg { width: 24px; height: 24px; }
+    b { font-size: 0.76em; word-break: keep-all; }
+    .hr-text span { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { a.hr-tile { transition: none; } }
+}
+
+html[data-theme="light"] #home-rooms {
+  a.hr-tile, a.hr-tile:visited { background: #fff; color: #1f2328; }
+  .hr-text span { color: #6b7280; }
+  .hr-research { --c: #0969da; }
+  .hr-graph { --c: #c2571a; }
+  .hr-vibe { --c: #0f8b92; }
+  .hr-lib { --c: #966a12; }
+  .hr-skill { --c: #6d4fd8; }
+  .hr-atlas { --c: #c0417a; }
+}
+
 .recent-posts__heading {
   display: flex;
   align-items: baseline;
