@@ -8,11 +8,7 @@ layout: archive
 {% include home-rooms.html %}{% endunless %}
 
 {% assign total_posts = site.posts | size %}
-
-<h3 class="archive__subtitle recent-posts__heading">
-  <span>{{ site.data.ui-text[site.locale].recent_posts | default: "Recent Posts" }}</span>
-  <span class="recent-posts__total">총 {{ total_posts }}편</span>
-</h3>
+{% assign rp_first = true %}{% if paginator and paginator.page > 1 %}{% assign rp_first = false %}{% endif %}
 
 {% if paginator %}
   {% assign posts = paginator.posts %}
@@ -22,12 +18,89 @@ layout: archive
   {% assign seq_offset = 0 %}
 {% endif %}
 
+{%- comment -%}
+  줄 머리말에 쓸 주제어를 고르려고 이 쪽에 나온 태그를 한 줄로 모은다(archive-single.html이 센다).
+  최근 글이 거의 다 [AI, 교육]이라 첫 카테고리를 적으면 줄마다 "AI"만 반복됐다.
+  태그를 "|이름|"으로 이어 붙이고 끝에 "~"를 둔다. Ruby의 split이 끝의 빈 조각을 버려서다.
+{%- endcomment -%}
+{%- capture rp_tags -%}{%- for post in posts -%}{%- for tag in post.tags limit: 4 -%}|{{ tag }}|{%- endfor -%}{%- endfor -%}~{%- endcapture -%}
+
+<h3 class="archive__subtitle recent-posts__heading">
+  {% if rp_first %}
+  <span class="recent-posts__tabs" role="tablist" aria-label="글 보는 방식">
+    <button type="button" role="tab" id="rp-tab-new" aria-controls="rp-new" aria-selected="true">{{ site.data.ui-text[site.locale].recent_posts | default: "Recent Posts" }}</button>
+    <button type="button" role="tab" id="rp-tab-field" aria-controls="rp-field" aria-selected="false" tabindex="-1">분야별</button>
+  </span>
+  {% else %}
+  <span>{{ site.data.ui-text[site.locale].recent_posts | default: "Recent Posts" }}</span>
+  {% endif %}
+  <span class="recent-posts__total">총 {{ total_posts }}편</span>
+</h3>
+
 {% assign entries_layout = page.entries_layout | default: 'list' %}
+<div id="rp-new"{% if rp_first %} role="tabpanel" aria-labelledby="rp-tab-new"{% endif %}>
 <div class="entries-{{ entries_layout }} recent-posts">
   {%- for post in posts -%}
     {% assign entry_seq = total_posts | minus: seq_offset | minus: forloop.index0 %}
-    {% include archive-single.html type=entries_layout seq=entry_seq %}
+    {% include archive-single.html type=entries_layout seq=entry_seq page_tags=rp_tags page_n=posts.size %}
   {%- endfor -%}
 </div>
 
 {% include paginator.html %}
+</div>
+
+{% if rp_first %}
+{%- comment -%}
+  분야별 보기: 글 많은 카테고리 12개마다 최근 글 3편. 앞 칸에 나온 글은 건너뛴다
+  (AI와 교육이 같은 글을 공유해서 그대로 두면 두 칸이 똑같다).
+{%- endcomment -%}
+{%- capture rf_raw -%}{%- for item in site.categories -%}{{ item[1].size | plus: 100000 }}|{{ item[0] }};;{%- endfor -%}{%- endcapture -%}
+{%- assign rf_items = rf_raw | split: ';;' | sort | reverse -%}
+{%- assign rf_seen = '|' -%}
+<div id="rp-field" class="rp-field" role="tabpanel" aria-labelledby="rp-tab-field" hidden>
+  <div class="rp-field__grid">
+  {%- for rf_item in rf_items limit: 12 -%}
+    {%- assign rf_pair = rf_item | split: '|' -%}
+    {%- assign rf_name = rf_pair[1] -%}
+    {%- assign rf_n = 0 -%}
+    <section class="rp-field__cell">
+      <h4><a href="{{ '/categories/' | relative_url }}#{{ rf_name | slugify }}">{{ rf_name }} <span>{{ rf_pair[0] | minus: 100000 }}</span></a></h4>
+      <ul class="tax-list">
+      {%- for post in site.categories[rf_name] -%}
+        {%- assign rf_key = post.url | append: '|' | prepend: '|' -%}
+        {%- if rf_seen contains rf_key -%}{%- continue -%}{%- endif -%}
+        {%- assign rf_seen = rf_seen | append: post.url | append: '|' -%}
+        <li><a href="{{ post.url | relative_url }}">{{ post.title | strip_html | escape_once }}</a><time datetime="{{ post.date | date: '%Y-%m-%d' }}">{{ post.date | date: "%y.%m.%d" }}</time></li>
+        {%- assign rf_n = rf_n | plus: 1 -%}
+        {%- if rf_n >= 3 -%}{%- break -%}{%- endif -%}
+      {%- endfor -%}
+      </ul>
+    </section>
+  {%- endfor -%}
+  </div>
+  <a class="side-more" href="{{ '/categories/' | relative_url }}">카테고리 {{ site.categories | size }}개 전체 보기 <span aria-hidden="true">→</span></a>
+</div>
+<script>
+(function () {
+  // 최근 포스트 / 분야별 탭. 고른 탭은 이 창에서만 기억한다(글을 읽고 돌아왔을 때 그대로 두려고).
+  var tabs = [document.getElementById('rp-tab-new'), document.getElementById('rp-tab-field')];
+  if (!tabs[0] || !tabs[1]) return;
+  function pick(i, focus) {
+    tabs.forEach(function (t, k) {
+      var on = k === i;
+      t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+    });
+    if (focus) tabs[i].focus();
+    try { sessionStorage.setItem('rp-tab', i); } catch (e) {}
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { pick(i); });
+    t.addEventListener('keydown', function (ev) {
+      if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') { ev.preventDefault(); pick(1 - i, true); }
+    });
+  });
+  try { if (sessionStorage.getItem('rp-tab') === '1') pick(1); } catch (e) {}
+})();
+</script>
+{% endif %}

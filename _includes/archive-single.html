@@ -16,8 +16,22 @@
     <span class="entry-seq" aria-hidden="true">{{ seq_str }}</span>
     <div class="archive__item-body">
       <p class="entry-eyebrow">
-        {% if post.categories and post.categories != empty %}
-          <span class="entry-eyebrow__cat">{{ post.categories | first }}</span>
+        {%- comment -%}
+          머리말은 이 쪽의 다른 글과 가장 덜 겹치는 태그다(앞 4개 중, 같으면 먼저 적힌 것).
+          page_tags가 없거나 태그가 없으면 카테고리를 적는다. 누르면 태그 페이지의 그 태그가 열린다.
+        {%- endcomment -%}
+        {%- assign eb_tag = '' -%}{%- assign eb_n = 100000 -%}
+        {%- if include.page_tags -%}
+          {%- for tag in post.tags limit: 4 -%}
+            {%- assign eb_key = tag | prepend: '|' | append: '|' -%}
+            {%- assign eb_c = include.page_tags | split: eb_key | size -%}
+            {%- if eb_c < eb_n -%}{%- assign eb_n = eb_c -%}{%- assign eb_tag = tag -%}{%- endif -%}
+          {%- endfor -%}
+        {%- endif -%}
+        {% if eb_tag != '' %}
+          <a class="entry-eyebrow__cat" href="{{ '/tags/' | relative_url }}#{{ eb_tag | slugify }}">{{ eb_tag }}</a>
+        {% elsif post.categories and post.categories != empty %}
+          <span class="entry-eyebrow__cat">{% if include.page_tags %}{{ post.categories | last }}{% else %}{{ post.categories | first }}{% endif %}</span>
         {% endif %}
         {% assign entry_date = post.last_modified_at | default: post.date %}
         <time class="entry-eyebrow__date" datetime="{{ entry_date | date_to_xmlschema }}">{{ entry_date | date: "%Y.%m.%d" }}</time>
@@ -32,6 +46,13 @@
       {% if post.tags and post.tags != empty %}
         <p class="entry-tags">
           {%- for tag in post.tags limit: 4 -%}
+            {%- if tag == eb_tag -%}{%- continue -%}{%- endif -%}
+            {%- comment -%} 이 쪽 글의 절반 넘게 붙은 태그는 줄마다 반복되므로 뺀다(글이 4편 이상일 때만) {%- endcomment -%}
+            {%- if include.page_tags and include.page_n >= 4 -%}
+              {%- assign tg_key = tag | prepend: '|' | append: '|' -%}
+              {%- assign tg_c = include.page_tags | split: tg_key | size | minus: 1 | times: 2 -%}
+              {%- if tg_c > include.page_n -%}{%- continue -%}{%- endif -%}
+            {%- endif -%}
             <span class="entry-tags__tag">#{{ tag }}</span>
           {%- endfor -%}
         </p>
